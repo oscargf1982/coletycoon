@@ -338,8 +338,8 @@ const TRAIT={vet:['Veterana: ha visto pasar tres leyes educativas','Veterana: vi
  ent:['Entusiasta: propone proyectos los viernes a las 14:00','Entusiasta: propón proxectos os venres ás 14:00'],quem:['Quemado: cuenta los días hasta julio','Queimado: conta os días ata xullo'],
  pai:['Padre reciente: duerme cuatro horas','Pai recente: durme catro horas'],sind:['Sindicalista: cita el DOG de memoria','Sindicalista: cita o DOG de memoria'],gai:['Gaitero: afina en el recreo','Gaiteiro: afina no recreo']};
 
-const RIMG={inf:'img/room-inf.webp'};
-const PIMG={i3:'img/i3.webp',i4:'img/i4.webp',i5:'img/i5.webp',p1:'img/p1.webp',p2:'img/p2.webp',p4:'img/p4.webp',p6:'img/p6.webp',ef:'img/ef.webp',ing:'img/ing.webp',cons:'img/cons.webp',mus:'img/mus.webp',dir:'img/dir.webp'};
+const RIMG={inf:'img/room-inf.webp',aula:'img/room-aula.webp'};
+const PIMG={i3:'img/i3.webp',i4:'img/i4.webp',i5:'img/i5.webp',p1:'img/p1.webp',p2:'img/p2.webp',p3:'img/p3.webp',p4:'img/p4.webp',p5:'img/p5.webp',p6:'img/p6.webp',ef:'img/ef.webp',ing:'img/ing.webp',cons:'img/cons.webp',mus:'img/mus.webp',dir:'img/dir.webp'};
 const AVC=id=>PIMG[id]?`<img class="av" src="${PIMG[id]}" alt="">`:`<span class="av" style="background:${(TPAL[id]||{}).T||'#3a4f46'}">${(T0.find(x=>x.id===id)||{n:'?'}).n[0]}</span>`;
 const PROV={
  limp:[{id:'l1',n:'Limpiezas Brillo Total',c:1650,q:.88,rel:.97},{id:'l2',n:'Limpezas O Faragullo',c:1250,q:.72,rel:.88},{id:'l3',n:'Multiservicios Chapuzas Express',c:880,q:.52,rel:.7}],
