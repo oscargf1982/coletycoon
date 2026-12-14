@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cole Tycoon</title>
+<meta name="claude:search" content="Cole Tycoon es un juego de gestión en pixel art detallado, con vista en corte del colegio, ciclo de luz, lluvia y autobús escolar, en el que diriges un colegio de Infantil y Primaria durante el primer trimestre. Atiendes averías, familias, profesorado, comedor, calefacción, limpieza, proveedores y burocracia con cartas de decisión y humor de sala de profesores. Simulador tipo tycoon en castellano y gallego.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1715;--ui:#1a2623;--ui2:#24352f;--line:#35493f;--ink:#eef3ea;--mut:#a7b8ae;--y:#f4c542;--co:#ff7059;--ok:#7bd88f;--pix:'Pixelify Sans',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+h1,h2,h3{font-family:var(--pix);font-weight:700;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--ui);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:9px;flex:none}
+.logo b{font:700 21px/1 var(--pix)}
+.logo small{display:block;font:500 12px/1.3 var(--pix);color:var(--y)}
+.stats{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;justify-content:center}
+.st{display:flex;align-items:center;gap:7px;padding:4px 9px;border-radius:8px;flex:none}
+.st svg{width:24px;height:24px;flex:none}
+.st span{display:block;font-size:12px;color:var(--mut);line-height:1.1}
+.st b{font:700 19px/1.15 var(--pix)}
+.st.bad b{color:var(--co)}
+.tools{display:flex;gap:6px;flex:none;align-items:center}
+.ib{height:40px;min-width:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--ui2);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:800}
+.ib svg{width:20px;height:20px}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:none;padding:0 11px;height:38px;font-weight:800;color:var(--mut)}
+.lang button.on{background:var(--y);color:#17120a}
+</style>
+<header class="top">
+ <div class="logo">
+  <svg width="34" height="34" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="6" width="14" height="9" fill="#e9c46a"/><rect x="0" y="5" width="16" height="2" fill="#b5483a"/><rect x="6" y="1" width="4" height="5" fill="#e9c46a"/><rect x="7" y="2" width="2" height="2" fill="#2b2b2b"/><rect x="6" y="11" width="4" height="4" fill="#7a4b2a"/><rect x="2" y="8" width="3" height="2" fill="#6cc3e8"/><rect x="11" y="8" width="3" height="2" fill="#6cc3e8"/></svg>
+  <div><b>COLE TYCOON</b><small>CEIP Os Castiñeiros</small></div>
+ </div>
+ <div class="stats" id="stats"></div>
+ <div class="tools">
+  <div class="lang"><button data-act="lang" data-v="es" id="lg-es">ES</button><button data-act="lang" data-v="gl" id="lg-gl">GL</button></div>
+  <button class="ib" data-act="save" aria-label="Guardar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></button>
+  <button class="ib" data-act="menu" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ </div>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:86px minmax(0,1fr) 340px;gap:12px;padding:12px;max-width:1700px;margin:0 auto;align-items:start}
+.side{background:var(--ui);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;gap:3px;position:sticky;top:76px}
+.side button{border:0;background:none;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--mut);position:relative}
+.side button:hover,.side button.on{background:var(--ui2);color:var(--ink)}
+.side svg{width:24px;height:24px}
+.side .dot{position:absolute;top:5px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--co)}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#0b1210}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:rgba(14,22,20,.94);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.35;max-width:240px;display:none;z-index:3}
+.tip b{font-family:var(--pix);font-size:15px;display:block}
+.bar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--ui);padding:8px 12px;border-top:2px solid var(--line)}
+.clock b{font:700 28px/1 var(--pix);display:block}
+.clock span,.wx span{font-size:12px;color:var(--mut)}
+.wx{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid var(--line)}
+.wx svg{width:30px;height:30px}
+.wx b{font:700 17px/1 var(--pix);display:block}
+.spd{display:flex;gap:4px;margin-left:auto}
+.spd button{height:40px;min-width:44px;border-radius:8px;border:0;background:var(--ui2);font:700 15px var(--pix)}
+.spd button.on{background:var(--y);color:#17120a}
+.cafe{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--ui2);display:inline-flex;align-items:center;gap:6px;padding:0 10px;font-weight:800;font-size:13px}
+.cafe svg{width:20px;height:20px}
+.hint{font-size:13px;color:var(--mut);padding:8px 2px 0}
+</style>
+<div class="app">
+ <nav class="side" id="nav"></nav>
+ <main>
+  <div class="stage">
+   <canvas id="cv" width="640" height="380" aria-label="Vista del colegio"></canvas>
+   <div class="tip" id="tip"></div>
+   <div class="bar">
+    <div class="clock"><b id="clk">08:00</b><span id="dt">Lun 14 sep</span></div>
+    <div class="wx"><svg id="wxi" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg><div><b id="wxt">18 °C</b><span id="wxp">Monforte</span></div></div>
+    <button class="cafe" data-act="coffee"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="6" width="9" height="7" fill="#f6f1e4"/><rect x="3" y="7" width="7" height="2" fill="#6b3f22"/><rect x="11" y="7" width="3" height="4" fill="none" stroke="#f6f1e4"/><rect x="4" y="2" width="1" height="3" fill="#a7b8ae"/><rect x="7" y="1" width="1" height="3" fill="#a7b8ae"/></svg><span id="cafeL">Café</span></button>
+    <div class="spd" id="spd">
+     <button data-act="speed" data-v="0" aria-label="Pausa">II</button>
+     <button data-act="speed" data-v="1">1×</button>
+     <button data-act="speed" data-v="2">5×</button>
+     <button data-act="speed" data-v="3">20×</button>
+     <button data-act="ff" aria-label="Fin del día">»|</button>
+    </div>
+   </div>
+  </div>
+  <p class="hint" id="hint"></p>
+ </main>
+ <style>
+ .right{display:flex;flex-direction:column;gap:12px}
+ .card{background:var(--ui);border-radius:14px;padding:12px 14px}
+ .card h2{font-size:19px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+ .cnt{background:var(--co);color:#17120a;border-radius:6px;padding:1px 8px;font-size:14px}
+ .cnt.z{background:var(--ok)}
+ .empty{color:var(--mut);font-size:14px;text-align:center;padding:10px 0}
+ .it{width:100%;text-align:left;display:flex;gap:10px;align-items:center;border:0;background:var(--ui2);border-radius:10px;padding:8px 10px;margin-top:6px}
+ .it:hover{outline:1px solid var(--y)}
+ .it i{flex:none;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font:700 15px var(--pix);font-style:normal;color:#17120a}
+ .it b{display:block;font-size:14px;line-height:1.25}
+ .it span{display:block;font-size:12px;color:var(--mut)}
+ .it.urg{box-shadow:inset 3px 0 0 var(--co)}
+ .ob{margin-top:10px}
+ .ob div{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+ .ob em{font-style:normal;font-weight:800;color:var(--y);flex:none}
+ .ob em.ok{color:var(--ok)} .ob em.ko{color:var(--co)}
+ .pb{height:6px;background:#0f1715;border-radius:4px;margin-top:5px;overflow:hidden}
+ .pb i{display:block;height:100%;background:var(--ok);border-radius:4px}
+ </style>
+ <aside class="right">
+  <section class="card"><h2><span data-i="incid">Incidencias</span><span class="cnt" id="incN">0</span></h2><div id="incL"></div></section>
+  <section class="card"><h2><span data-i="inbox">Bandeja de entrada</span><span class="cnt" id="inbN">0</span></h2><div id="inbL"></div></section>
+  <section class="card"><h2><span data-i="obj">Objetivos</span><small id="dayN" style="font-size:13px;color:var(--mut)"></small></h2><div id="objL"></div></section>
+ </aside>
+</div>
+
+<style>
+@media (max-width:1180px){.app{grid-template-columns:86px minmax(0,1fr)}.right{grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media (max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr);padding:8px 8px 90px;gap:10px}
+ .right{grid-column:1;display:flex}
+ .side{position:fixed;inset:auto 0 0 0;flex-direction:row;overflow-x:auto;border-radius:0;z-index:30;padding:4px;border-top:2px solid var(--line)}
+ .side button{flex:0 0 74px}
+ .top{flex-wrap:wrap;padding:6px 10px;gap:6px}
+ .stats{order:3;flex-basis:100%;justify-content:flex-start}
+ .st{padding:2px 6px}.st b{font-size:16px}.st svg{width:20px;height:20px}
+ .logo b{font-size:17px}
+ .wx{border:0;padding:0}
+ .spd{margin-left:0}
+}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(5,10,9,.55);display:flex;justify-content:flex-end}
+.sheet[hidden],.modal[hidden],.ov[hidden]{display:none}
+.sheet>div{width:min(580px,100%);height:100%;background:var(--ui);overflow:auto;padding:16px 18px 40px;border-left:2px solid var(--line)}
+.sh-h{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-16px;background:var(--ui);padding:6px 0 10px;z-index:2}
+.sh-h h2{font-size:26px;margin:0}
+.sheet p{color:var(--mut);margin:4px 0 12px}
+.row{background:var(--ui2);border-radius:10px;padding:10px 12px;margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row .g{flex:1 1 180px}
+.row b{display:block}
+.row small{color:var(--mut);display:block;font-size:13px}
+.btn{min-height:40px;border-radius:8px;border:0;background:var(--y);color:#17120a;font-weight:800;padding:0 14px}
+.btn.s{background:#3a4f46;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.big{font:700 34px/1 var(--pix)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.kv div{background:var(--ui2);border-radius:10px;padding:10px}
+.kv span{font-size:12px;color:var(--mut);display:block}
+.kv b{font:700 22px/1.1 var(--pix)}
+.stars{color:var(--y);letter-spacing:1px}
+.prov.on{outline:2px solid var(--y)}
+.steps{display:flex;gap:4px;margin:10px 0}
+.steps div{flex:1;background:var(--ui2);border-radius:8px;padding:8px;font-size:12px;text-align:center;color:var(--mut)}
+.steps div.on{background:var(--ok);color:#10200f;font-weight:800}
+.steps div.ko{background:var(--co);color:#17120a}
+.stamp{width:100%;min-height:64px;border-radius:12px;border:3px dashed #c33d2e;background:#f6f1e4;color:#c33d2e;font:700 22px var(--pix);margin-top:8px}
+.stamp:active{transform:scale(.97)}
+.log{font-size:13px}.log div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.pos{color:var(--ok)}.neg{color:var(--co)}
+</style>
+<div class="sheet" id="sheet" hidden><div id="sheetB"></div></div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:60;background:rgba(5,10,9,.62);display:grid;place-items:center;padding:14px}
+.memo{width:min(540px,100%);max-height:92vh;overflow:auto;background:#f6f1e4;color:#1d2522;border-radius:14px;border:3px solid #1d2522;box-shadow:6px 6px 0 #000;padding:18px 18px 14px;position:relative}
+.mh{display:flex;gap:12px;align-items:center}.pt{width:84px;height:84px;image-rendering:pixelated;border:3px solid #1d2522;border-radius:10px;flex:none;background:#fff}
+.pt.im{image-rendering:auto;object-fit:cover}
+.av{width:48px;height:48px;border-radius:10px;border:2px solid var(--line);flex:none;object-fit:cover;display:grid;place-items:center;font:700 20px var(--pix);color:#fff}
+.memo .who{display:inline-block;font:700 13px var(--pix);padding:2px 9px;border-radius:5px;color:#17120a}
+.memo h3{font-size:25px;margin:10px 0 6px}
+.memo p{margin:0 0 12px;font-size:16px}
+.op{width:100%;text-align:left;border:2px solid #1d2522;background:#fff;border-radius:10px;padding:10px 12px;margin-top:8px;font-weight:800;font-size:15px;color:#1d2522}
+.op:hover,.op:focus-visible{background:#ffe9a6}
+.op .chs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.ch{font-size:12px;font-weight:800;padding:1px 7px;border-radius:5px;background:#e4ddcb;color:#3b3b32}
+.ch.u{background:#cdeed3;color:#14532d}.ch.d{background:#ffd5cc;color:#7a1c0c}
+.lat{display:block;margin:12px auto 0;border:0;background:none;text-decoration:underline;color:#4c544f;font-weight:700;min-height:40px}
+.memo .sello{position:absolute;right:14px;top:12px;transform:rotate(8deg);border:3px solid #c33d2e;color:#c33d2e;font:700 13px var(--pix);padding:2px 8px;border-radius:6px;opacity:.75}
+.toasts{position:fixed;bottom:18px;left:112px;z-index:70;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100% - 28px));pointer-events:none}
+.toast{background:#f6f1e4;color:#1d2522;border:2px solid #1d2522;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;box-shadow:3px 3px 0 #000;animation:tin .25s ease-out}
+.toast.bad{background:#ffd5cc}.toast.good{background:#d8f3dc}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+@media (max-width:760px){.toasts{left:14px;bottom:96px}}
+.ov{position:fixed;inset:0;z-index:80;background:rgba(8,14,12,.78);display:grid;place-items:center;padding:14px;overflow:auto}
+.ovb{width:min(620px,100%);background:var(--ui);border:2px solid var(--line);border-radius:18px;padding:24px;box-shadow:8px 8px 0 #000}
+.ovb h1{font-size:46px;margin:0;color:var(--y)}
+.ovb h2{font-size:24px;margin:16px 0 8px}
+.ovb ul{padding-left:20px;margin:8px 0 16px;color:var(--mut)}
+.ovb .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.grade{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.final{font:700 40px/1 var(--pix);color:var(--y);margin:14px 0 6px}
+</style>
+<div class="modal" id="modal" hidden><div class="memo" id="memo" role="dialog" aria-modal="true"></div></div>
+<div class="toasts" id="toasts"></div>
+<div class="ov" id="ov"><div class="ovb" id="ovb"></div></div>
+
+<script>
+{
+/* ================= DATOS ================= */
+const W=640,H=380,GY=304;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let lang='es';
+try{lang=localStorage.getItem('coleTycoon.lang')||'es'}catch(e){}
+
+const I={es:{
+money:'Presupuesto',cla:'Claustro',fam:'Familias',edi:'Edificio',bur:'Burocracia',ene:'Energía',
+n_centro:'Centro',n_claustro:'Claustro',n_familias:'Familias',n_comedor:'Comedor',n_prov:'Proveedores',n_cal:'Calefacción',n_bur:'Burocracia',n_fin:'Finanzas',
+incid:'Incidencias',inbox:'Bandeja de entrada',obj:'Objetivos',allok:'Todo en orden',noinbox:'Nada pendiente. Sospechoso.',day:'Día',
+later:'Dejar para luego',close:'Cerrar',expires:'caduca en',h:'h',urgent:'urgente',open:'Abierta',inrep:'En reparación',waitc:'Esperando al Concello',days:'días',
+cafe:'Café',cleanX:'Limpieza a fondo',cleanD:'La empresa manda a alguien ahora mismo. Una vez al día por estancia.',goPanel:'Abrir panel',resolve:'Resolver',
+hint:'Toca una estancia para ampliarla y ver su estado. Las averías parpadean en rojo. Con 20× el trimestre vuela: las decisiones urgentes pausan el juego.',
+o1:'Familias ≥ 70 %',o2:'Claustro ≥ 65 %',o3:'Toda la burocracia en plazo',o4:'Superar la inspección',o5:'Encauzar el caso de absentismo',o6:'Acabar sin números rojos',
+pend:'Pendiente',passed:'Superada',failed:'Suspendida',ontime:'en plazo',late:'fuera de plazo',
+mant:'Empresa de mantenimiento',conc:'Pedírselo al Concello',concD:'Gratis · tarda lo que tarde',consj:'Que lo mire Manolo (conserje)',consjD:'Gratis · 1 día · puede fallar',consjNo:'Manolo dice que «eso no es de conserje»',
+temp:'Temperatura',dirt:'Suciedad',kids:'alumnos',teacher:'Tutor/a',onleave:'de baja',subin:'sustituto en',sub:'Sustituto/a',guard:'cubierto con guardias',
+coffeeNo:'Ya llevas 3 cafés. El cuarto es delito.',tired:'Estás agotado. Tómate un café o espera a mañana.',saved:'Partida guardada',
+c_title:'Estado del centro',c_desc:'Temperatura y limpieza de cada espacio. Por debajo de 18 °C las familias y el claustro empiezan a quejarse.',
+cl_desc:'El ánimo del claustro es la media del ánimo de cada docente. Una charla en el despacho sube el ánimo, pero cansa.',talk:'Charla',bfast:'Desayuno de claustro (−60 €)',bfastD:'Churros para todos. Una vez por semana.',
+fa_desc:'La confianza de las familias sube con un buen comedor, aulas calentitas y respuestas rápidas.',news:'Publicar en la web del cole',newsD:'Fotos del huerto. Las familias lo adoran. Una vez al día.',absT:'Caso de absentismo',
+ab1:'Detección',ab2:'Contacto del tutor',ab3:'Citación o derivación',ab4:'Plan de seguimiento',absNone:'Sin casos abiertos por ahora.',
+co_desc:'El comedor se paga con la cuota de las familias. Si el catering cuesta más que la cuota, pierdes dinero cada día.',comens:'Comensales hoy',fee:'Cuota por menú',menuCost:'Coste por menú',net:'Saldo diario',quality:'Calidad',menuT:'Menú de hoy',
+pr_desc:'Cada contrato se puede cambiar una vez al mes. Lo barato sale caro… a veces.',limp:'Limpieza',cat:'Catering',gas:'Gasóleo',man:'Mantenimiento',reliab:'Fiabilidad',choose:'Contratar',current:'Contratado',changedM:'Ya cambiado este mes',permonth:'/mes',permenu:'/menú',perl:'/litro',dly:'días de espera',
+ca_desc:'La caldera gasta 14 litros por hora encendida. Si encendes antes, las aulas llegan calentitas a las 9:00.',heatOn:'Calefacción encendida',heatOff:'Calefacción apagada',turnOn:'Encender',turnOff:'Apagar',from:'Encender a las',fuel:'Depósito',order:'Pedir',arrives:'Llega en',boilerKO:'¡La caldera está averiada!',avgT:'Media en aulas',
+bu_desc:'Cada documento necesita unos cuantos sellos. Cada sello cuesta energía y diez minutos. Si se pasa el plazo, llega un requerimiento de Inspección (3 y estás fuera).',stamp:'SELLAR',deleg:'Delegar en Jefatura',delegD:'Hace la mitad, pero Carmela se enfada',dueIn:'Plazo',today:'hoy',overdue:'¡fuera de plazo!',req:'Requerimientos',noDocs:'Sin papeles pendientes. Disfruta el momento.',reward:'Premio',
+fi_desc:'Gastos de funcionamiento del centro. La Consellería ingresa otro tramo a principios de noviembre.',lastMov:'Últimos movimientos',
+start:'Empezar el trimestre',cont:'Continuar partida',newg:'Nueva partida',intro1:'Eres la nueva dirección del CEIP Os Castiñeiros. Sobrevive al primer trimestre: del 14 de septiembre al 22 de diciembre.',
+how:'Cómo se juega',h1:'El tiempo corre solo. Cambia la velocidad abajo; las decisiones urgentes pausan.',h2:'Resuelve averías, contesta a familias y docentes y elige proveedores.',h3:'Sella la burocracia antes de que caduque el plazo.',h4:'Vigila tu energía: cada decisión cansa. El café ayuda (con moderación).',
+lose:'Fin de la partida',again:'Jugar otra vez',report:'Boletín del director',final:'Nota final',grades:['Insuficiente','Insuficiente','Suficiente','Bien','Notable','Sobresaliente','Sobresaliente con mención'],
+weekend:'Fin de semana. Recargas pilas (y lavadoras).',menuTxt:'Menú',resume:'Seguir',madeby:'Centro ficticio. Cualquier parecido con tu claustro es pura coincidencia.',
+newMonth:'Nuevo mes: se cobra la limpieza',subArr:'llega su sustituto/a',back:'vuelve de la baja',fixed:'reparado',fail:'La reparación no aguantó',concNo:'El Concello dice que eso es cosa de la Consellería',
+reqT:'Requerimiento de Inspección',lit:'litros',expired:'Caducó sin respuesta',delivered:'Gasóleo descargado',delay:'El camión del gasóleo se retrasa',good:'Salió bien',bad:'Salió mal',
+rnd:'Azar',paper:'Papeleo',avg:'Avería',time:'min',none:'—'
+},gl:{
+money:'Orzamento',cla:'Claustro',fam:'Familias',edi:'Edificio',bur:'Burocracia',ene:'Enerxía',
+n_centro:'Centro',n_claustro:'Claustro',n_familias:'Familias',n_comedor:'Comedor',n_prov:'Provedores',n_cal:'Calefacción',n_bur:'Burocracia',n_fin:'Finanzas',
+incid:'Incidencias',inbox:'Caixa de entrada',obj:'Obxectivos',allok:'Todo en orde',noinbox:'Nada pendente. Sospeitoso.',day:'Día',
+later:'Deixar para logo',close:'Pechar',expires:'caduca en',h:'h',urgent:'urxente',open:'Aberta',inrep:'En reparación',waitc:'Agardando polo Concello',days:'días',
+cafe:'Café',cleanX:'Limpeza a fondo',cleanD:'A empresa manda a alguén agora mesmo. Unha vez ao día por estancia.',goPanel:'Abrir panel',resolve:'Resolver',
+hint:'Toca unha estancia para ampliala e ver o seu estado. As avarías escintilan en vermello. A 20× o trimestre voa: as decisións urxentes pausan o xogo.',
+o1:'Familias ≥ 70 %',o2:'Claustro ≥ 65 %',o3:'Toda a burocracia en prazo',o4:'Superar a inspección',o5:'Encarreirar o caso de absentismo',o6:'Rematar sen números vermellos',
+pend:'Pendente',passed:'Superada',failed:'Suspensa',ontime:'en prazo',late:'fóra de prazo',
+mant:'Empresa de mantemento',conc:'Pedirllo ao Concello',concD:'De balde · tarda o que tarde',consj:'Que o mire Manolo (conserxe)',consjD:'De balde · 1 día · pode fallar',consjNo:'Manolo di que «iso non é de conserxe»',
+temp:'Temperatura',dirt:'Sucidade',kids:'alumnos',teacher:'Titor/a',onleave:'de baixa',subin:'substituto en',sub:'Substituto/a',guard:'cuberto con gardas',
+coffeeNo:'Xa levas 3 cafés. O cuarto é delito.',tired:'Estás esgotado. Toma un café ou agarda a mañá.',saved:'Partida gardada',
+c_title:'Estado do centro',c_desc:'Temperatura e limpeza de cada espazo. Por debaixo de 18 °C as familias e o claustro comezan a queixarse.',
+cl_desc:'O ánimo do claustro é a media do ánimo de cada docente. Unha charla no despacho sobe o ánimo, pero cansa.',talk:'Charla',bfast:'Almorzo de claustro (−60 €)',bfastD:'Churros para todos. Unha vez por semana.',
+fa_desc:'A confianza das familias sobe cun bo comedor, aulas quentiñas e respostas rápidas.',news:'Publicar na web do cole',newsD:'Fotos da horta. As familias adóranas. Unha vez ao día.',absT:'Caso de absentismo',
+ab1:'Detección',ab2:'Contacto do titor',ab3:'Citación ou derivación',ab4:'Plan de seguimento',absNone:'Sen casos abertos polo de agora.',
+co_desc:'O comedor págase coa cota das familias. Se o cáterin custa máis ca a cota, perdes cartos cada día.',comens:'Comensais hoxe',fee:'Cota por menú',menuCost:'Custo por menú',net:'Saldo diario',quality:'Calidade',menuT:'Menú de hoxe',
+pr_desc:'Cada contrato pódese cambiar unha vez ao mes. O barato sae caro… ás veces.',limp:'Limpeza',cat:'Cáterin',gas:'Gasóleo',man:'Mantemento',reliab:'Fiabilidade',choose:'Contratar',current:'Contratado',changedM:'Xa cambiado este mes',permonth:'/mes',permenu:'/menú',perl:'/litro',dly:'días de espera',
+ca_desc:'A caldeira gasta 14 litros por hora acesa. Se a acendes antes, as aulas chegan quentiñas ás 9:00.',heatOn:'Calefacción acesa',heatOff:'Calefacción apagada',turnOn:'Acender',turnOff:'Apagar',from:'Acender ás',fuel:'Depósito',order:'Pedir',arrives:'Chega en',boilerKO:'A caldeira está avariada!',avgT:'Media nas aulas',
+bu_desc:'Cada documento precisa uns cantos selos. Cada selo custa enerxía e dez minutos. Se pasa o prazo, chega un requirimento de Inspección (3 e estás fóra).',stamp:'SELAR',deleg:'Delegar en Xefatura',delegD:'Fai a metade, pero Carmela anoxase',dueIn:'Prazo',today:'hoxe',overdue:'fóra de prazo!',req:'Requirimentos',noDocs:'Sen papeis pendentes. Goza o momento.',reward:'Premio',
+fi_desc:'Gastos de funcionamento do centro. A Consellería ingresa outro tramo a comezos de novembro.',lastMov:'Últimos movementos',
+start:'Comezar o trimestre',cont:'Continuar partida',newg:'Nova partida',intro1:'Es a nova dirección do CEIP Os Castiñeiros. Sobrevive ao primeiro trimestre: do 14 de setembro ao 22 de decembro.',
+how:'Como se xoga',h1:'O tempo corre só. Cambia a velocidade embaixo; as decisións urxentes pausan.',h2:'Resolve avarías, contesta a familias e docentes e escolle provedores.',h3:'Sela a burocracia antes de que caduque o prazo.',h4:'Vixía a túa enerxía: cada decisión cansa. O café axuda (con moderación).',
+lose:'Fin da partida',again:'Xogar outra vez',report:'Boletín do director',final:'Nota final',grades:['Insuficiente','Insuficiente','Suficiente','Ben','Notable','Sobresaliente','Sobresaliente con mención'],
+weekend:'Fin de semana. Recargas pilas (e lavadoras).',menuTxt:'Menú',resume:'Seguir',madeby:'Centro ficticio. Calquera parecido co teu claustro é pura coincidencia.',
+newMonth:'Novo mes: cóbrase a limpeza',subArr:'chega o seu substituto/a',back:'volve da baixa',fixed:'reparado',fail:'A reparación non aguantou',concNo:'O Concello di que iso é cousa da Consellería',
+reqT:'Requirimento de Inspección',lit:'litros',expired:'Caducou sen resposta',delivered:'Gasóleo descargado',delay:'O camión do gasóleo atrásase',good:'Saíu ben',bad:'Saíu mal',
+rnd:'Azar',paper:'Papeis',avg:'Avaría',time:'min',none:'—'
+}};
+const t=k=>(I[lang]&&I[lang][k]!=null)?I[lang][k]:(I.es[k]??k);
+const tx=o=>o==null?'':typeof o==='string'?o:Array.isArray(o)?(lang==='gl'?o[1]:o[0]):(o[lang]||o.es);
+
+/* espacios del colegio (coordenadas del lienzo) */
+const ROOMS=[
+ {id:'p4',n:['4º de Primaria','4º de Primaria'],lb:['4º','4º'],x:192,y:122,w:84,h:56,k:'aula',kids:23,top:1},
+ {id:'p5',n:['5º de Primaria','5º de Primaria'],lb:['5º','5º'],x:276,y:122,w:84,h:56,k:'aula',kids:25,top:1},
+ {id:'p6',n:['6º de Primaria','6º de Primaria'],lb:['6º','6º'],x:360,y:122,w:84,h:56,k:'aula',kids:22,top:1},
+ {id:'bib',n:['Biblioteca','Biblioteca'],lb:['BIBLIO','BIBLIO'],x:444,y:122,w:104,h:56,k:'bib',top:1},
+ {id:'p1',n:['1º de Primaria','1º de Primaria'],lb:['1º','1º'],x:192,y:184,w:84,h:56,k:'aula',kids:22},
+ {id:'p2',n:['2º de Primaria','2º de Primaria'],lb:['2º','2º'],x:276,y:184,w:84,h:56,k:'aula',kids:21},
+ {id:'p3',n:['3º de Primaria','3º de Primaria'],lb:['3º','3º'],x:360,y:184,w:84,h:56,k:'aula',kids:24},
+ {id:'prof',n:['Sala de profesores','Sala de mestres'],lb:['PROFES','MESTRES'],x:444,y:184,w:56,h:56,k:'prof'},
+ {id:'dir',n:['Dirección','Dirección'],lb:['DIR','DIR'],x:500,y:184,w:48,h:56,k:'dir'},
+ {id:'i3',n:['Infantil 3 años','Infantil 3 anos'],lb:['INF 3','INF 3'],x:192,y:246,w:64,h:56,k:'inf',kids:18},
+ {id:'i4',n:['Infantil 4 años','Infantil 4 anos'],lb:['INF 4','INF 4'],x:256,y:246,w:64,h:56,k:'inf',kids:20},
+ {id:'i5',n:['Infantil 5 años','Infantil 5 anos'],lb:['INF 5','INF 5'],x:320,y:246,w:64,h:56,k:'inf',kids:19},
+ {id:'cons',n:['Conserjería','Conserxaría'],lb:['CONS','CONS'],x:384,y:246,w:36,h:56,k:'cons'},
+ {id:'com',n:['Comedor','Comedor'],lb:['COMEDOR','COMEDOR'],x:420,y:246,w:76,h:56,k:'com'},
+ {id:'coc',n:['Cocina','Cociña'],lb:['COCINA','COCIÑA'],x:496,y:246,w:52,h:56,k:'coc'},
+ {id:'cal',n:['Sala de calderas','Sala de caldeiras'],lb:['CALDERA','CALDEIRA'],x:192,y:310,w:96,h:46,k:'cal'},
+ {id:'alm',n:['Almacén','Almacén'],lb:['ALMACEN','ALMACEN'],x:288,y:310,w:96,h:46,k:'alm'},
+ {id:'arq',n:['Archivo','Arquivo'],lb:['ARCHIVO','ARQUIVO'],x:384,y:310,w:164,h:46,k:'arq'},
+ {id:'gym',n:['Gimnasio','Ximnasio'],lb:['GIMNASIO','XIMNASIO'],x:566,y:236,w:68,h:66,k:'gym'}
+];
+const RM=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
+const CLASSES=['i3','i4','i5','p1','p2','p3','p4','p5','p6'];
+
+const T0=[
+ {id:'i3',n:'Maruxa Pazos',r:'i3',tr:'vet'},{id:'i4',n:'Antía Rey',r:'i4',tr:'nova'},{id:'i5',n:'Brais Losada',r:'i5',tr:'ent'},
+ {id:'p1',n:'Uxía Fernández',r:'p1',tr:'ent'},{id:'p2',n:'Carmela Seoane',r:'p2',tr:'vet',jefa:1},{id:'p3',n:'Xurxo Vázquez',r:'p3',tr:'quem'},
+ {id:'p4',n:'Iago Novoa',r:'p4',tr:'pai'},{id:'p5',n:'Rosa Méndez',r:'p5',tr:'nova'},{id:'p6',n:'Paco Domínguez',r:'p6',tr:'sind'},
+ {id:'ef',n:'Fermín Lago',r:'gym',tr:'ent'},{id:'ing',n:'Sabela Iglesias',r:null,tr:'nova'},{id:'mus',n:'Tucho Barreiro',r:null,tr:'gai'}
+];
+const ROLE={ef:['Educación Física','Educación Física'],ing:['Inglés','Inglés'],mus:['Música','Música']};
+const TRAIT={vet:['Veterana: ha visto pasar tres leyes educativas','Veterana: viu pasar tres leis educativas'],nova:['Recién llegada: aún cree en el calendario','Recén chegada: aínda cre no calendario'],
+ ent:['Entusiasta: propone proyectos los viernes a las 14:00','Entusiasta: propón proxectos os venres ás 14:00'],quem:['Quemado: cuenta los días hasta julio','Queimado: conta os días ata xullo'],
+ pai:['Padre reciente: duerme cuatro horas','Pai recente: durme catro horas'],sind:['Sindicalista: cita el DOG de memoria','Sindicalista: cita o DOG de memoria'],gai:['Gaitero: afina en el recreo','Gaiteiro: afina no recreo']};
+
+const RIMG={inf:'img/room-inf.webp'};
+const PIMG={i3:'img/i3.webp',i4:'img/i4.webp',i5:'img/i5.webp',p1:'img/p1.webp',p2:'img/p2.webp',p4:'img/p4.webp',p6:'img/p6.webp',ef:'img/ef.webp',ing:'img/ing.webp',cons:'img/cons.webp',mus:'img/mus.webp',dir:'img/dir.webp'};
+const AVC=id=>PIMG[id]?`<img class="av" src="${PIMG[id]}" alt="">`:`<span class="av" style="background:${(TPAL[id]||{}).T||'#3a4f46'}">${(T0.find(x=>x.id===id)||{n:'?'}).n[0]}</span>`;
+const PROV={
+ limp:[{id:'l1',n:'Limpiezas Brillo Total',c:1650,q:.88,rel:.97},{id:'l2',n:'Limpezas O Faragullo',c:1250,q:.72,rel:.88},{id:'l3',n:'Multiservicios Chapuzas Express',c:880,q:.52,rel:.7}],
+ cat:[{id:'c1',n:'Cociña da Avoa',c:5.4,q:.92,rel:.97},{id:'c2',n:'Colectividades Mesa Ancha',c:4.8,q:.72,rel:.9},{id:'c3',n:'Menús Rápidos Low Cost',c:4.15,q:.45,rel:.78}],
+ gas:[{id:'g1',n:'Gasóleos O Fol',c:1.12,q:.95,rel:.97,d:1},{id:'g2',n:'Combustibles Furancho',c:.98,q:.8,rel:.85,d:2},{id:'g3',n:'O gasóleo do primo',c:.84,q:.55,rel:.6,d:4}],
+ man:[{id:'m1',n:'Reparaciones Mans de Ouro',c:1.35,q:.95,rel:.95,d:1},{id:'m2',n:'Fontanería e Electricidade Pinga',c:1,q:.82,rel:.85,d:2},{id:'m3',n:'Manitas de Guardia',c:.7,q:.58,rel:.7,d:4}]
+};
+const FEE=4.75,FUELH=14,TANK=3000;
+const MENUS=[['Lentejas con verduras · merluza a la gallega · fruta','Lentellas con verduras · pescada á galega · froita'],['Caldo gallego · tortilla con ensalada · yogur','Caldo galego · tortilla con ensalada · iogur'],['Macarrones con tomate · pollo asado · fruta','Macarróns con tomate · polo asado · froita'],['Crema de calabaza · albóndigas · natillas','Crema de cabaza · albóndegas · natillas'],['Arroz a la cubana · abadejo · mandarinas','Arroz á cubana · abadexo · mandarinas'],['Cocido (versión jueves) · pan de Cea · fruta','Cocido (versión xoves) · pan de Cea · froita']];
+
+const INC=[
+ {id:'grifo',n:['Grifo que gotea','Billa que pinga'],sev:1,c:60,k:['aula','inf','com','coc']},
+ {id:'fluor',n:['Fluorescente que parpadea','Fluorescente que escintila'],sev:1,c:45,k:['aula','inf','bib','prof','com','gym']},
+ {id:'pers',n:['Persiana atascada','Persiana atrancada'],sev:1,c:90,k:['aula','inf','bib']},
+ {id:'puerta',n:['Puerta que no cierra','Porta que non pecha'],sev:1,c:70,k:['aula','inf','gym','cons']},
+ {id:'vater',n:['Váter atascado','Váter atascado'],sev:2,c:120,k:['aula','inf']},
+ {id:'enchufe',n:['Enchufes sin corriente','Enchufes sen corrente'],sev:2,c:150,k:['aula','prof','bib']},
+ {id:'pdi',n:['Pizarra digital sin señal','Encerado dixital sen sinal'],sev:2,c:220,k:['aula']},
+ {id:'horno',n:['Horno de la cocina averiado','Forno da cociña avariado'],sev:2,c:320,k:['coc']},
+ {id:'gotera',n:['Gotera','Goteira'],sev:3,c:420,k:['aula','bib'],rain:1,top:1},
+ {id:'caldera',n:['La caldera no arranca','A caldeira non arranca'],sev:3,c:650,k:['cal'],cold:1}
+];
+const INCM=Object.fromEntries(INC.map(i=>[i.id,i]));
+
+const WHO={dir:['Dirección','Dirección','#f4c542'],prof:['Profesorado','Profesorado','#8fd3ff'],fam:['Familias','Familias','#ffb38a'],anpa:['ANPA','ANPA','#ffa3c4'],cons:['Consellería','Consellería','#c7b8ff'],
+ conc:['Concello','Concello','#a6e3a1'],conser:['Conserjería','Conserxaría','#d9c7a0'],cat:['Catering','Cáterin','#ffd166'],alu:['Alumnado','Alumnado','#9be7d8'],prov:['Proveedor','Provedor','#e0e0e0'],insp:['Inspección','Inspección','#ff8b7b'],limp:['Limpieza','Limpeza','#b8e0ff']};
+
+/* ===== cartas de decisión ===== */
+const P=(es,gl,u,dl,rw)=>({n:[es,gl],u,dl,rw});
+const CARDS={};
+const C=(id,o)=>{CARDS[id]=Object.assign({id,w:1},o)};
+C('bienvenida',{who:'dir',fixed:1,urg:1,tt:['Primer día de curso','Primeiro día de curso'],tx:['Faltan dos interinos por llegar, la fotocopiadora pide tóner y tienes 14 correos marcados como «urgente». Bienvenido a la dirección.','Faltan dous interinos por chegar, a fotocopiadora pide tóner e tes 14 correos marcados como «urxente». Benvido á dirección.'],
+ op:[['Vamos allá','Imos alá',{}],['Primero, un café','Primeiro, un café',{e:6,m:-1}]]});
+C('impresora',{who:'prof',tt:['Ha muerto la impresora de la sala de profes','Morreu a impresora da sala de mestres'],tx:['Otra vez. Hay cola de seis docentes con un USB en la mano y la mirada perdida.','Outra vez. Hai cola de seis docentes cun USB na man e a mirada perdida.'],
+ op:[['Comprar una nueva','Mercar unha nova',{m:-380,c:4}],['Llamar al técnico','Chamar ao técnico',{m:-90,rnd:[.5,{c:2},{c:-3}]}],['Que impriman en casa','Que impriman na casa',{c:-6}]],ign:{c:-4}});
+C('piojos',{who:'fam',rep:18,tt:['Alerta de piojos en 2º','Alerta de piollos en 2º'],tx:['El grupo de WhatsApp de familias de 2º está en llamas: 47 mensajes en diez minutos y un audio de cuatro.','O grupo de WhatsApp das familias de 2º está a arder: 47 mensaxes en dez minutos e un audio de catro.'],
+ op:[['Enviar una circular con el protocolo','Enviar unha circular co protocolo',{f:5,p:P('Circular de piojos','Circular de piollos',2,3)}],['Revisar cabezas en clase','Revisar cabezas na clase',{c:-4,f:3,tm:{p2:-3}}],['No hacer nada (ya pasará)','Non facer nada (xa pasará)',{f:-6}]],ign:{f:-5}});
+C('suda',{pp:'ef',who:'fam',tt:['«El niño suda»','«O neno sua»'],tx:['Una familia pide que su hijo no haga Educación Física porque, textualmente, «suda».','Unha familia pide que o seu fillo non faga Educación Física porque, textualmente, «sua».'],
+ op:[['Explicar con cariño que sudar es parte del plan','Explicar con agarimo que suar é parte do plan',{e:-6,f:2,tm:{ef:3}}],['Pedir un justificante médico','Pedir un xustificante médico',{f:1,p:P('Expediente de exención de EF','Expediente de exención de EF',3,5)}],['Pasarle el marrón a Fermín','Pasarlle o marrón a Fermín',{tm:{ef:-8},f:1}]],ign:{f:-3}});
+C('gaita',{pp:'mus',who:'prof',tt:['Tucho quiere abrir el claustro con la gaita','Tucho quere abrir o claustro coa gaita'],tx:['Dice que mejora el clima del claustro. El clima acústico, seguro que no.','Di que mellora o clima do claustro. O clima acústico, seguro que non.'],
+ op:[['Adelante, una muiñeira','Adiante, unha muiñeira',{c:4,tm:{mus:10}}],['Mejor al final, cuando se vayan','Mellor ao final, cando marchen',{c:1,tm:{mus:-3}}],['Es un claustro, no una romería','É un claustro, non unha romaría',{tm:{mus:-12},c:-2}]],ign:{tm:{mus:-4}}});
+C('formulario',{who:'cons',rep:16,tt:['Nuevo formulario de la Consellería','Novo formulario da Consellería'],tx:['Sustituye al formulario anterior, que sustituía a otro formulario. Plazo: cinco días.','Substitúe o formulario anterior, que substituía outro formulario. Prazo: cinco días.'],
+ op:[['A la pila','Á pila',{p:P('Formulario nuevo (v. 7)','Formulario novo (v. 7)',6,5)}],['Que lo haga Jefatura','Que o faga Xefatura',{p:P('Formulario nuevo (v. 7)','Formulario novo (v. 7)',3,5),tm:{p2:-6}}]],ign:{p:P('Formulario nuevo (v. 7)','Formulario novo (v. 7)',6,3)}});
+C('llave',{pp:'cons',who:'conser',tt:['Se ha perdido la llave del gimnasio','Perdeuse a chave do ximnasio'],tx:['Manolo jura que la dejó «donde siempre». Nadie sabe dónde es «donde siempre».','Manolo xura que a deixou «onde sempre». Ninguén sabe onde é «onde sempre».'],
+ op:[['Cambiar la cerradura','Cambiar a pechadura',{m:-160,c:2}],['EF en el patio, aunque llueva','EF no patio, aínda que chova',{tm:{ef:-6},f:-3}],['Buscar entre todos en el recreo','Buscar entre todos no recreo',{e:-5,rnd:[.6,{c:3},{c:-2}]}]],ign:{tm:{ef:-5}}});
+C('cincomin',{who:'fam',rep:12,tt:['«¿Tienes cinco minutos?»','«Tes cinco minutiños?»'],tx:['Una madre te para en la puerta. Por experiencia, «cinco minutos» son cuarenta y cinco.','Unha nai párate na porta. Por experiencia, «cinco minutiños» son corenta e cinco.'],
+ op:[['Escucharla con paciencia','Escoitala con paciencia',{e:-12,f:5,min:45}],['Darle cita para el jueves','Darlle cita para o xoves',{f:-1}],['Huir con el móvil en la oreja','Fuxir co móbil na orella',{f:-5,e:2}]],ign:{f:-3},urg:1});
+C('pescado',{who:'fam',cond:()=>S.day>12,tt:['Demasiado pescado en el menú','Demasiado peixe no menú'],tx:['Un padre ha contado las merluzas del menú de octubre y ha hecho una gráfica. Con leyenda.','Un pai contou as pescadas do menú de outubro e fixo unha gráfica. Con lenda.'],
+ op:[['Pedir al catering que lo revise','Pedirlle ao cáterin que o revise',{f:3,e:-4}],['Defender la dieta atlántica con datos','Defender a dieta atlántica con datos',{e:-6,rnd:[.5,{f:4},{f:-3}]}],['Responder «Galicia, país de mar»','Responder «Galicia, país de mar»',{f:-3,c:2}]],ign:{f:-3}});
+C('natacion',{pp:'p4',who:'prof',tt:['Iago pide cambiar su horario','Iago pide cambiar o seu horario'],tx:['Quiere salir antes los martes para llevar a su hijo a natación. Eso obliga a mover tres sesiones y media vida.','Quere saír antes os martes para levar o seu fillo a natación. Iso obriga a mover tres sesións e media vida.'],
+ op:[['Rehacer el horario','Refacer o horario',{e:-10,tm:{p4:12},c:-1,p:P('Modificación de horario','Modificación de horario',4,4)}],['No es posible, lo siento','Non é posible, sintoo',{tm:{p4:-10}}],['Solo si alguien le cambia una guardia','Só se alguén lle cambia unha garda',{rnd:[.5,{c:2,tm:{p4:6}},{c:-3}]}]],ign:{tm:{p4:-8}}});
+C('pizarras',{who:'prov',tt:['Pizarras digitales «gratis»','Encerados dixitais «de balde»'],tx:['Un comercial ofrece pizarras digitales gratis a cambio de una exclusiva de licencias durante cinco años. Tiene una sonrisa en 4K.','Un comercial ofrece encerados dixitais de balde a cambio dunha exclusiva de licenzas durante cinco anos. Ten un sorriso en 4K.'],
+ op:[['Firmar sin leer','Asinar sen ler',{c:4,then:['pizarras2',12]}],['Que lo estudie el Consejo Escolar','Que o estude o Consello Escolar',{e:-4,p:P('Informe para el Consejo Escolar','Informe para o Consello Escolar',4,6)}],['Despedirlo con amabilidad','Despedilo con amabilidade',{}]],ign:{}});
+C('pizarras2',{who:'prov',w:0,urg:1,tt:['Llega la primera factura de licencias','Chega a primeira factura de licenzas'],tx:['Resulta que lo gratis eran las pizarras. El software cuesta 1.200 € al año.','Resulta que o de balde eran os encerados. O software custa 1.200 € ao ano.'],
+ op:[['Pagar y aprender la lección','Pagar e aprender a lección',{m:-1200}],['Recurrir y cruzar los dedos','Recorrer e cruzar os dedos',{p:P('Recurso a la empresa','Recurso á empresa',6,6),rnd:[.5,{f:2},{m:-1200}]}]]});
+C('excursion',{who:'prof',tt:['Excursión a la granja escuela','Excursión á granxa escola'],tx:['Faltan tres autorizaciones firmadas y el autobús sale mañana a las 9:00.','Faltan tres autorizacións asinadas e o autobús sae mañá ás 9:00.'],
+ op:[['Llamar a las familias una a una','Chamar ás familias unha a unha',{e:-10,f:3}],['Que esos tres se queden con otro grupo','Que eses tres queden con outro grupo',{f:-4,c:-2}],['Cancelar la excursión','Cancelar a excursión',{c:-6,f:-5,m:150}]],ign:{f:-4,c:-3}});
+C('encerrado',{who:'alu',urg:1,tt:['¡Un niño de Infantil se ha encerrado en el baño!','Un neno de Infantil pechouse no baño!'],tx:['Dice que no sale hasta que vuelva el dinosaurio que se fue por el váter.','Di que non sae ata que volva o dinosauro que marchou polo váter.'],
+ op:[['Negociar como en las películas','Negociar coma nas películas',{e:-8,f:3}],['Manolo y la llave maestra','Manolo e a chave mestra',{f:1,rnd:[.7,{},{inc:'vater'}]}],['Prometer otro dinosaurio','Prometer outro dinosauro',{m:-12,f:4}]],ign:{f:-6}});
+C('temporal',{who:'conc',w:0,urg:1,tt:['Temporal: el bus escolar no llega','Temporal: o bus escolar non chega'],tx:['El conductor avisa de que hay un árbol en la carretera. Veintitrés alumnos esperan en la parada bajo la lluvia.','O condutor avisa de que hai unha árbore na estrada. Vinte e tres alumnos agardan na parada baixo a chuvia.'],
+ op:[['Avisar a las familias por Abalar','Avisar as familias por Abalar',{e:-6,f:3}],['Recogidas con docentes voluntarios','Recollidas con docentes voluntarios',{c:-5,f:6}],['Esperar a que escampe','Agardar a que escampe',{f:-7}]],ign:{f:-8}});
+C('frio',{who:'fam',fixed:1,urg:1,tt:['Llega el primer frío','Chega o primeiro frío'],tx:['Hoy han amanecido 9 °C y en 1º escriben con la bufanda puesta. Las familias preguntan por la calefacción.','Hoxe amenceu a 9 °C e en 1º escriben coa bufanda posta. As familias preguntan pola calefacción.'],
+ op:[['Encender la calefacción','Acender a calefacción',{heat:480,f:3}],['Encenderla a las 7:30 para que esté caliente','Acendela ás 7:30 para que estea quente',{heat:450,f:5}],['Aguantar, el gasóleo está carísimo','Aguantar, o gasóleo está carísimo',{f:-6,c:-3}]]});
+C('calef7',{who:'anpa',cond:()=>S.heat&&S.day>20,tt:['La ANPA pide calefacción desde las 7:00','A ANPA pide calefacción dende as 7:00'],tx:['Dicen que en madrugadores el alumnado desayuna con guantes. Hay foto.','Din que en madrugadores o alumnado almorza con luvas. Hai foto.'],
+ op:[['Programar la caldera a las 7:00','Programar a caldeira ás 7:00',{heat:420,f:5}],['Las 7:30 y una manta','As 7:30 e unha manta',{heat:450,f:2}],['Imposible con este presupuesto','Imposible con este orzamento',{f:-5}]],ign:{f:-4}});
+C('xade',{who:'cons',rep:20,tt:['XADE va lentísimo','XADE vai lentísimo'],tx:['Es día de pasar faltas y cada clic tarda tres minutos. El claustro te mira como si fuera culpa tuya.','É día de pasar faltas e cada clic tarda tres minutos. O claustro mírate coma se fose culpa túa.'],
+ op:[['Pasarlas en papel y luego ya veremos','Pasalas en papel e logo xa veremos',{c:-1,p:P('Faltas pendientes de XADE','Faltas pendentes de XADE',4,4)}],['Café para todos','Café para todos',{m:-25,c:4}],['Escribir al servicio técnico','Escribir ao servizo técnico',{e:-3,rnd:[.25,{c:3},{c:-1}]}]],ign:{c:-3}});
+C('manolo',{pp:'cons',who:'conser',tt:['Manolo te recuerda que se jubila en junio','Manolo lémbrache que se xubila en xuño'],tx:['Es la decimocuarta vez esta semana. Hoy ha traído una cuenta atrás impresa y plastificada.','É a décimo cuarta vez esta semana. Hoxe trouxo unha conta atrás impresa e plastificada.'],
+ op:[['Celebrarlo con él','Celebralo con el',{c:2,e:-2}],['Pedirle que enseñe sus trucos al resto','Pedirlle que ensine os seus trucos ao resto',{c:1,flag:'manoloTrucos'}],['Asentir y seguir andando','Asentir e seguir andando',{}]]});
+C('anpa',{who:'anpa',rep:20,tt:['Reunión de la ANPA a las 19:00','Reunión da ANPA ás 19:00'],tx:['Orden del día: catorce puntos. El trece es «ruegos y preguntas», que dura dos horas.','Orde do día: catorce puntos. O trece é «rogos e preguntas», que dura dúas horas.'],
+ op:[['Ir y escuchar todo','Ir e escoitalo todo',{e:-18,f:7,rnd:[.4,{m:400},{}]}],['Mandar a la jefa de estudios','Mandar a xefa de estudos',{tm:{p2:-8},f:3}],['Excusarse','Escusarse',{f:-6}]],ign:{f:-6}});
+C('lentejas',{who:'cat',rep:10,cond:()=>catQ()<.85,tt:['Las lentejas llegaron frías','As lentellas chegaron frías'],tx:['El catering asegura que «salieron calentitas». Salieron, sí.','O cáterin asegura que «saíron quentiñas». Saíron, si.'],
+ op:[['Reclamar por escrito','Reclamar por escrito',{f:2,p:P('Reclamación al catering','Reclamación ao cáterin',2,4)}],['Calentarlas en la cocina','Quentalas na cociña',{c:-2,f:1}],['Dejarlo pasar','Deixalo pasar',{f:-6}]],ign:{f:-6}});
+C('robotica',{who:'prof',tt:['Clase de robótica en prácticas','Clase de robótica en prácticas'],tx:['La alumna en prácticas ha traído doce robots. Funcionan cuatro. Uno solo gira a la izquierda.','A alumna en prácticas trouxo doce robots. Funcionan catro. Un só xira á esquerda.'],
+ op:[['¡Adelante!','Adiante!',{f:4,c:2,e:-3}],['Comprar pilas nuevas','Mercar pilas novas',{m:-35,f:5,c:3}],['Mejor el trimestre que viene','Mellor o trimestre que vén',{c:-1}]]});
+C('deberes',{who:'fam',tt:['Polémica por los deberes de 5º','Polémica polos deberes de 5º'],tx:['Una familia dice que su hija hace deberes hasta las 22:00. Otra, que Rosa manda poquísimos.','Unha familia di que a súa filla fai deberes ata as 22:00. Outra, que Rosa manda pouquísimos.'],
+ op:[['Reunir a la tutora con las familias','Reunir a titora coas familias',{e:-10,f:5,tm:{p5:-3}}],['Proponer al claustro una política de deberes','Propoñer ao claustro unha política de deberes',{c:2,f:3,p:P('Acuerdo de deberes','Acordo de deberes',5,7)}],['Cada maestrillo con su librillo','Cada mestriño co seu libriño',{f:-5,tm:{p5:3}}]],ign:{f:-4}});
+C('atasco',{who:'fam',tt:['Atasco en la puerta','Atasco na porta'],tx:['Hay familias aparcando en doble fila, en la acera y casi dentro del aula de Infantil.','Hai familias aparcando en dobre fila, na beirarrúa e case dentro da aula de Infantil.'],
+ op:[['Pedir policía local al Concello','Pedir policía local ao Concello',{e:-4,rnd:[.6,{f:3},{f:-2}]}],['Campaña «Ven andando al cole»','Campaña «Ven andando ao cole»',{f:3,c:2,e:-6}],['Aceptar el caos','Aceptar o caos',{f:-4}]],ign:{f:-3}});
+C('sindical',{pp:'p6',who:'prof',tt:['Asamblea en el recreo','Asemblea no recreo'],tx:['Paco convoca asamblea porque el cuadrante de vigilancia de patio «vulnera derechos fundamentales».','Paco convoca asemblea porque o cadrante de vixilancia de patio «vulnera dereitos fundamentais».'],
+ op:[['Revisar el cuadrante de patio','Revisar o cadrante de patio',{e:-8,c:4,p:P('Cuadrante de vigilancias','Cadrante de vixilancias',3,4)}],['Explicar la normativa con calma','Explicar a normativa con calma',{e:-5,rnd:[.5,{c:2},{c:-3}]}],['Ignorarlo','Ignoralo',{c:-5,tm:{p6:-6}}]],ign:{c:-4}});
+C('libros',{who:'fam',cond:()=>S.day<20,tt:['Faltan libros de 3º','Faltan libros de 3º'],tx:['La editorial dice que están «en camino». Desde agosto.','A editorial di que están «en camiño». Dende agosto.'],
+ op:[['Fotocopias mientras tanto','Fotocopias mentres tanto',{m:-90,f:2}],['Llamar a la editorial cada día','Chamar á editorial cada día',{e:-8,f:3}],['Trabajar por proyectos. ¡Innovación!','Traballar por proxectos. Innovación!',{c:-3,f:1,tm:{p3:-3}}]],ign:{f:-4}});
+C('perro',{who:'alu',tt:['Hay un perro en el patio','Hai un can no patio'],tx:['Se llama «Canelo», según el alumnado, que ya le ha dado medio bocadillo de chorizo.','Chámase «Canelo», segundo o alumnado, que xa lle deu medio bocadillo de chourizo.'],
+ op:[['Avisar a la protectora','Avisar a protectora',{f:2,e:-3}],['Nombrarlo mascota oficial','Nomealo mascota oficial',{f:4,c:-2}],['Que lo saque Manolo','Que o saque Manolo',{f:-1}]],ign:{f:-2}});
+C('consejo',{who:'dir',fixed:1,urg:1,tt:['Consejo Escolar: aprobación de cuentas','Consello Escolar: aprobación de contas'],tx:['Hay que presentar las cuentas del curso. El representante del Concello llega tarde, como siempre.','Hai que presentar as contas do curso. O representante do Concello chega tarde, coma sempre.'],
+ op:[['Presentación impecable','Presentación impecable',{e:-12,f:4,p:P('Acta del Consejo Escolar','Acta do Consello Escolar',4,3)}],['Leer el Excel en voz alta','Ler o Excel en voz alta',{f:-3,c:-2}],['Pedir más fondos para calefacción','Pedir máis fondos para calefacción',{e:-6,rnd:[.5,{m:800},{f:-1}]}]]});
+C('inspAnuncio',{who:'insp',fixed:1,urg:1,tt:['Inspección anuncia visita','Inspección anuncia visita'],tx:['Vendrá el 25 de noviembre. Revisará la burocracia en plazo, las incidencias abiertas, el estado del edificio y el absentismo.','Virá o 25 de novembro. Revisará a burocracia en prazo, as incidencias abertas, o estado do edificio e o absentismo.'],
+ op:[['Entendido','Entendido',{}],['Carpetas de colores para todo','Carpetas de cores para todo',{m:-30,e:-4,flag:'carpetas'}]]});
+C('inspDia',{who:'insp',fixed:1,urg:1,dyn:'insp',op:[['Firmar el acta','Asinar a acta',{}]]});
+C('libramento',{who:'cons',fixed:1,urg:1,tt:['Llega el segundo libramiento','Chega o segundo libramento'],tx:['La Consellería ingresa 6.000 € de gastos de funcionamiento. Que no se entere el gasóleo.','A Consellería ingresa 6.000 € de gastos de funcionamento. Que non se entere o gasóleo.'],
+ op:[['¡Por fin!','Por fin!',{m:6000}]]});
+C('samain',{pp:'p6',who:'prof',fixed:1,tt:['Samaín: concurso de calabazas','Samaín: concurso de cabazas'],tx:['Paco quiere tallar veinticinco calabazas en el aula de 6º. Con cuchillos.','Paco quere tallar vinte e cinco cabazas na aula de 6º. Con coitelos.'],
+ op:[['Con herramientas de plástico y paciencia','Con ferramentas de plástico e paciencia',{c:2,f:4,e:-3}],['Que vengan talladas de casa','Que veñan talladas da casa',{f:1}],['Mejor dibujarlas','Mellor debuxalas',{c:-2,tm:{p6:-4}}]],ign:{f:-2}});
+C('magosto',{who:'anpa',fixed:1,urg:1,tt:['Magosto: la ANPA quiere hoguera en el patio','Magosto: a ANPA quere fogueira no patio'],tx:['Prometen extintor, cubo y «mucho cuidado». El castaño del patio observa nervioso.','Prometen extintor, balde e «moito coidado». O castiñeiro do patio observa nervioso.'],
+ op:[['Asador homologado','Asador homologado',{m:-120,f:8,c:3}],['Hoguera libre, que es tradición','Fogueira libre, que é tradición',{rnd:[.7,{f:10},{f:-12,c:-4}]}],['Castañas cocidas en el comedor','Castañas cocidas no comedor',{f:2}]]});
+C('evaluacion',{pp:'p2',who:'dir',fixed:1,urg:1,tt:['Semana de sesiones de evaluación','Semana de sesións de avaliación'],tx:['Nueve sesiones, nueve actas y un café que ya no hace efecto.','Nove sesións, nove actas e un café que xa non fai efecto.'],
+ op:[['A por las actas','A polas actas',{p:P('Actas de evaluación','Actas de avaliación',12,5)}],['Pedir ayuda a Jefatura','Pedir axuda a Xefatura',{tm:{p2:-6},p:P('Actas de evaluación','Actas de avaliación',7,5)}]]});
+C('villancicos',{pp:'mus',who:'prof',fixed:1,urg:1,tt:['Festival de Nadal: ¿en qué idioma?','Festival de Nadal: en que idioma?'],tx:['El claustro está dividido entre villancicos en gallego, en castellano y en inglés. Tucho ya ha afinado la gaita.','O claustro está dividido entre panxoliñas en galego, en castelán e en inglés. Tucho xa afinou a gaita.'],
+ op:[['Uno en cada idioma','Unha en cada idioma',{c:3,f:3,e:-5}],['Todo en gallego, con gaita','Todo en galego, con gaita',{rnd:[.6,{f:5,tm:{mus:8}},{f:-2}]}],['Que lo vote el alumnado','Que o vote o alumnado',{c:1,f:2}]]});
+C('baja',{who:'prof',w:0,urg:1,dyn:'baja',op:[['Pedir sustituto a la Jefatura Territorial','Pedir substituto á Xefatura Territorial',{sub:1,p:P('Solicitud de sustitución','Solicitude de substitución',2,2)}],['Cubrirlo con guardias','Cubrilo con gardas',{c:-3}]],ign:{c:-3}});
+C('abs1',{pp:'p3',who:'prof',fixed:1,urg:1,tt:['Lucas, de 3º, falta mucho','Lucas, de 3º, falta moito'],tx:['Xurxo avisa: siete faltas sin justificar en septiembre y hoy tampoco ha venido.','Xurxo avisa: sete faltas sen xustificar en setembro e hoxe tampouco veu.'],
+ op:[['Activar el protocolo: el tutor llama a la familia y registra las faltas','Activar o protocolo: o titor chama á familia e rexistra as faltas',{abs:2,tm:{p3:-2},p:P('Registro de faltas de Lucas','Rexistro de faltas de Lucas',3,5),then:['abs2',5]}],['Esperar a fin de mes, igual es un virus','Agardar a fin de mes, igual é un virus',{abs:1,then:['abs2',8]}],['Que lo arregle el tutor solo','Que o arranxe o titor só',{abs:1,tm:{p3:-6},then:['abs2',7]}]]});
+C('abs2',{pp:'p3',who:'prof',w:0,urg:1,tt:['Lucas sigue faltando','Lucas segue faltando'],tx:['La familia no contesta al teléfono. Ya son once faltas.','A familia non contesta ao teléfono. Xa son once faltas.'],
+ op:[['Citación formal desde Dirección','Citación formal dende Dirección',{abs:3,e:-6,p:P('Carta de citación','Carta de citación',3,3),then:['abs3',4]}],['Pedir ayuda a la educadora social del Concello','Pedir axuda á educadora social do Concello',{abs:3,e:-4,p:P('Derivación a servicios sociales','Derivación a servizos sociais',4,5),then:['abs3',6]}],['Ya aparecerá','Xa aparecerá',{abs:-1,f:-3}]],ign:{abs:-1}});
+C('abs3',{who:'fam',w:0,urg:1,tt:['Reunión con la familia de Lucas','Reunión coa familia de Lucas'],tx:['La madre entra a trabajar a las 6:00 y el bus pasa a las 8:15. Lucas se queda dormido solo en casa.','A nai entra a traballar ás 6:00 e o bus pasa ás 8:15. Lucas quédase durmido só na casa.'],
+ op:[['Plaza en madrugadores y seguimiento semanal','Praza en madrugadores e seguimento semanal',{abs:4,f:5,c:2,then:['abs4',10]}],['Firmar un compromiso de asistencia','Asinar un compromiso de asistencia',{abs:4,f:2,p:P('Compromiso de asistencia','Compromiso de asistencia',2,3),then:['abs4',10]}],['Echarle la bronca','Botarlle a bronca',{abs:-1,f:-6}]],ign:{abs:-1}});
+C('abs4',{pp:'p3',who:'prof',w:0,tt:['Lucas lleva dos semanas sin faltar','Lucas leva dúas semanas sen faltar'],tx:['Xurxo lo cuenta en la sala de profes como si fuera un gol en el descuento.','Xurxo cóntao na sala de mestres coma se fose un gol no desconto.'],
+ op:[['¡Bien hecho, equipo!','Ben feito, equipo!',{c:4,f:2,tm:{p3:6}}]]});
+C('fuelLow',{who:'dir',w:0,urg:1,tt:['Queda poco gasóleo','Queda pouco gasóleo'],dyn:'fuel',op:[['Pedir 1.000 litros','Pedir 1.000 litros',{fuel:1000}],['Pedir 2.000 litros','Pedir 2.000 litros',{fuel:2000}],['Ya pediremos','Xa pediremos',{}]]});
+C('limpFalta',{who:'limp',w:0,urg:1,tt:['Hoy no ha venido la limpieza','Hoxe non veu a limpeza'],tx:['La empresa habla de «un problema de cuadrante». Las aulas parecen el día después de un cumpleaños.','A empresa fala de «un problema de cadrante». As aulas parecen o día despois dun aniversario.'],
+ op:[['Reclamar un descuento','Reclamar un desconto',{m:80,p:P('Reclamación a la limpieza','Reclamación á limpeza',2,4)}],['Recoger entre todos','Recoller entre todos',{c:-5,fn:'cleanHalf'}],['Aguantar','Aguantar',{f:-3}]]});
+C('monitora',{who:'cat',rep:15,tt:['Falta una monitora de comedor','Falta unha monitora de comedor'],tx:['Hay ciento diez comensales y cuatro monitoras. Las cuentas no salen.','Hai cento dez comensais e catro monitoras. As contas non saen.'],
+ op:[['Te quedas tú a vigilar','Quedas ti a vixiar',{e:-14,f:2}],['Pedir ayuda a un docente (con café)','Pedir axuda a un docente (con café)',{m:-5,c:-2}],['Turnos más largos','Quendas máis longas',{f:-4}]],ign:{f:-4},urg:1});
+C('alergia',{who:'cat',tt:['Tortilla en el menú, alergia en 1º','Tortilla no menú, alerxia en 1º'],tx:['El menú de mañana lleva tortilla y en 1º hay un alumno alérgico al huevo.','O menú de mañá leva tortilla e en 1º hai un alumno alérxico ao ovo.'],
+ op:[['Pedir menú adaptado al catering','Pedir menú adaptado ao cáterin',{e:-4,f:3}],['Revisar todas las fichas de alergias','Revisar todas as fichas de alerxias',{e:-10,f:5,p:P('Revisión de fichas de alergias','Revisión de fichas de alerxias',3,4)}],['Seguro que ya lo tienen controlado','Seguro que xa o teñen controlado',{rnd:[.7,{},{f:-15}]}]],ign:{rnd:[.6,{},{f:-12}]}});
+C('papel',{pp:'cons',who:'conser',rep:22,tt:['Se acabó el papel higiénico','Acabouse o papel hixiénico'],tx:['Desde el almacén solo se oye un eco.','Dende o almacén só se oe un eco.'],
+ op:[['Pedido urgente','Pedido urxente',{m:-70}],['Pedido normal (tarda)','Pedido normal (tarda)',{m:-45,f:-3}],['Racionarlo','Racionalo',{f:-5,c:-2}]],ign:{f:-5}});
+C('proyecto',{who:'cons',cond:()=>S.day>8,tt:['Convocatoria de innovación','Convocatoria de innovación'],tx:['Hay 2.000 € para el centro si alguien escribe una memoria de veinte páginas en ocho días.','Hai 2.000 € para o centro se alguén escribe unha memoria de vinte páxinas en oito días.'],
+ op:[['Me la juego','Xógoa',{p:P('Memoria del proyecto de innovación','Memoria do proxecto de innovación',12,8,{m:2000,f:3})}],['Proponerlo al claustro','Propoñelo ao claustro',{c:-3,p:P('Memoria del proyecto de innovación','Memoria do proxecto de innovación',6,8,{m:2000,c:4})}],['No llegamos','Non chegamos',{}]]});
+C('ventanas',{who:'conc',tt:['El Concello promete ventanas nuevas','O Concello promete fiestras novas'],tx:['Lo promete desde 2009. Hoy el concejal lo ha dicho en la radio local.','Prométeo dende 2009. Hoxe o concelleiro díxoo na radio local.'],
+ op:[['Mandar una solicitud por escrito','Mandar unha solicitude por escrito',{p:P('Solicitud de ventanas','Solicitude de fiestras',4,6,{f:3})}],['Sonreír y asentir','Sorrir e asentir',{}]]});
+C('fotocopias',{who:'prof',rep:20,tt:['Récord de fotocopias','Récord de fotocopias'],tx:['Alguien ha fotocopiado un libro entero de 312 páginas. A doble cara. Dos veces.','Alguén fotocopiou un libro enteiro de 312 páxinas. A dobre cara. Dúas veces.'],
+ op:[['Poner códigos por docente','Poñer códigos por docente',{c:-4,m:60}],['Comprar más tóner','Mercar máis tóner',{m:-140,c:2}],['Nota pasivo-agresiva en la fotocopiadora','Nota pasivo-agresiva na fotocopiadora',{c:-1,rnd:[.4,{m:40},{}]}]]});
+C('padreEF',{who:'fam',tt:['Un padre quiere dar una charla','Un pai quere dar unha charla'],tx:['Es bombero y se ofrece a hacer un simulacro de evacuación. Con camión.','É bombeiro e ofrécese a facer un simulacro de evacuación. Con camión.'],
+ op:[['¡Claro que sí!','Claro que si!',{f:6,e:-5,p:P('Informe del simulacro','Informe do simulacro',3,5)}],['Mejor en primavera','Mellor na primavera',{f:-1}]]});
+
+const FIX={'2026-09-14':['bienvenida'],'2026-10-01':['frio'],'2026-10-05':['abs1'],'2026-10-15':['consejo'],'2026-10-29':['samain'],'2026-11-02':['libramento'],'2026-11-10':['magosto'],'2026-11-18':['inspAnuncio'],'2026-11-25':['inspDia'],'2026-12-14':['evaluacion'],'2026-12-18':['villancicos']};
+
+/* ===== calendario ===== */
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const HOL=['2026-10-12','2026-12-07','2026-12-08'];
+const DAYS=[];
+{let d=new Date(2026,8,14);const end=new Date(2026,11,22);while(d<=end){const w=d.getDay(),k=ds(d);if(w>0&&w<6&&!HOL.includes(k))DAYS.push(k);d.setDate(d.getDate()+1)}}
+const dayIdx=k=>{const i=DAYS.findIndex(x=>x>=k);return i<0?DAYS.length-1:i};
+const WD={es:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],gl:['Dom','Lun','Mar','Mér','Xov','Ven','Sáb']};
+const MO={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],gl:['xan','feb','mar','abr','mai','xuñ','xul','ago','set','out','nov','dec']};
+const dateLbl=i=>{const d=pd(DAYS[Math.min(i,DAYS.length-1)]);return WD[lang][d.getDay()]+' '+d.getDate()+' '+MO[lang][d.getMonth()]};
+
+/* ================= ESTADO ================= */
+let S=null,speed=1,ff=false,lastHour=8,modalOpen=null,prevSpeed=1,started=false;
+const SPEEDS=[0,5,25,100];
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const prov=k=>PROV[k].find(p=>p.id===S.prov[k]);
+const catQ=()=>{let q=prov('cat').q;if(S.inc.some(i=>i.type==='horno'&&i.st==='open'))q-=.15;return q};
+const claustro=()=>S.teachers.reduce((a,x)=>a+x.mood,0)/S.teachers.length;
+const openInc=()=>S.inc.filter(i=>i.st!=='done');
+const heatOK=()=>S.heat&&S.fuel>0&&!S.inc.some(i=>i.type==='caldera'&&i.st!=='done');
+const classTemps=()=>CLASSES.map(c=>S.rooms[c].temp);
+const avgDirt=()=>ROOMS.reduce((a,r)=>a+S.rooms[r.id].dirt,0)/ROOMS.length;
+const coldFrac=()=>{const ts=classTemps();return ts.filter(x=>x<18).length/ts.length};
+const edificio=()=>clamp(Math.round(100-openInc().reduce((a,i)=>a+INCM[i.type].sev*6,0)-Math.max(0,avgDirt()-30)*.7-(S.min>=540?coldFrac()*22:0)));
+const docsPending=()=>S.papers.filter(d=>!d.done);
+const teacher=id=>S.teachers.find(x=>x.id===id);
+
+function newGame(){
+ S={v:1,day:0,min:480,clock:0,money:9500,fam:62,energy:100,coffee:0,req:0,late:0,ontime:0,
+  teachers:T0.map(x=>({...x,mood:56+rnd(0,18),st:'ok',bd:0,sub:0,subReq:false,hasSub:false,talk:-1})),
+  prov:{limp:'l2',cat:'c2',gas:'g2',man:'m2'},provCh:{},fuel:700,heat:false,heatFrom:480,deliv:[],
+  rooms:Object.fromEntries(ROOMS.map(r=>[r.id,{dirt:8,temp:21}])),
+  inc:[],inbox:[],papers:[],sched:[],used:{},flags:{},abs:0,insp:0,log:[],uid:1,weather:{t:19,rain:false},comens:110,news:-1,bfast:-9,lastFuel:-9,over:false,menu:0};
+ addDoc(['Estadística de inicio de curso','Estatística de inicio de curso'],8,dayIdx('2026-09-30'));
+ addDoc(['Plan anual de comedor','Plan anual de comedor'],6,dayIdx('2026-10-02'));
+ addDoc(['Programación General Anual (PXA)','Programación Xeral Anual (PXA)'],16,dayIdx('2026-10-30'));
+ addLog(['Primer tramo de gastos de funcionamiento','Primeiro tramo de gastos de funcionamento'],0);
+ charge('limp');
+ startDay();
+}
+function addLog(txt,m){S.log.unshift({d:S.day,t:txt,m:Math.round(m)});S.log.length=Math.min(S.log.length,40)}
+function charge(k){const p=prov(k);S.money-=p.c;addLog([PROV_N(k,'es')+': '+p.n,PROV_N(k,'gl')+': '+p.n],-p.c)}
+const PROV_N=(k,l)=>I[l][k];
+function addDoc(n,u,due,rw){S.papers.push({id:S.uid++,n,u,done:0,due,rw:rw||null,late:false})}
+
+/* ================= EFECTOS ================= */
+function applyFx(fx,ctx,title){
+ if(!fx)return;
+ if(fx.m){S.money+=fx.m;addLog(title||['Decisión','Decisión'],fx.m)}
+ if(fx.c)S.teachers.forEach(x=>moodAdd(x,fx.c));
+ if(fx.f)S.fam=clamp(S.fam+fx.f);
+ if(fx.e)S.energy=clamp(S.energy+fx.e);
+ if(fx.tm)for(const k in fx.tm){const tt=teacher(k==='$'?ctx.tid:k);if(tt)moodAdd(tt,fx.tm[k])}
+ if(fx.p)addDoc(fx.p.n,fx.p.u,S.day+fx.p.dl,fx.p.rw);
+ if(fx.inc)spawnInc(fx.inc);
+ if(fx.flag)S.flags[fx.flag]=1;
+ if(fx.then)S.sched.push({day:S.day+fx.then[1],id:fx.then[0],ctx:ctx||{}});
+ if(fx.heat!=null){S.heat=true;S.heatFrom=fx.heat}
+ if(fx.abs!=null)S.abs=fx.abs;
+ if(fx.min)S.min=Math.min(1019,S.min+fx.min);
+ if(fx.sub&&ctx&&ctx.tid){const tt=teacher(ctx.tid);if(tt){tt.subReq=true;tt.sub=rnd(2,6)}}
+ if(fx.fuel)orderFuel(fx.fuel);
+ if(fx.fn==='cleanHalf')for(const r of ROOMS)S.rooms[r.id].dirt*=.5;
+ if(fx.fixInc){const i=S.inc.find(x=>x.uid===fx.fixInc);if(i&&i.st!=='done'){i.st='done';toast(tx(INCM[i.type].n)+': '+t('fixed'),'good')}}
+ if(fx.rnd){const ok=Math.random()<fx.rnd[0];applyFx(ok?fx.rnd[1]:fx.rnd[2],ctx,title);toast(ok?t('good'):t('bad'),ok?'good':'bad')}
+}
+function moodAdd(x,v){let k=v;if(v<0&&x.tr==='vet')k*=.7;if(x.tr==='nova')k*=1.25;if(v<0&&x.tr==='sind')k-=1;x.mood=clamp(x.mood+k)}
+
+function orderFuel(l){
+ const g=prov('gas');l=Math.min(l,TANK-S.fuel-S.deliv.reduce((a,d)=>a+d.l,0));if(l<=0)return;
+ const cost=Math.round(l*g.c);S.money-=cost;addLog([`Gasóleo: ${l} litros`,`Gasóleo: ${l} litros`],-cost);
+ let d=g.d;if(Math.random()>g.rel){d+=rnd(2,4);S.deliv.push({day:S.day+d,l,late:1})}else S.deliv.push({day:S.day+d,l});
+}
+
+/* ===== bandeja ===== */
+function pushCard(id,ctx){
+ const c=CARDS[id];if(!c)return;
+ const hrs=c.urg?3:18;
+ S.inbox.push({uid:S.uid++,id,ctx:ctx||{},exp:S.clock+hrs*60});
+ S.used[id]=S.day;
+}
+function cardView(it){
+ const c=CARDS[it.id];let tt=c.tt,txx=c.tx;
+ if(c.dyn==='baja'){const x=teacher(it.ctx.tid);const nm=x?x.n:'';tt=[`Baja de ${nm}`,`Baixa de ${nm}`];txx=[`${nm} ha avisado a las 8:05 con fiebre. Estará unos días fuera y su grupo se queda sin docente.`,`${nm} avisou ás 8:05 con febre. Estará uns días fóra e o seu grupo queda sen docente.`]}
+ if(c.dyn==='fuel'){const g=prov('gas');tt=c.tt;txx=[`Quedan ${Math.round(S.fuel)} litros, unas ${Math.floor(S.fuel/FUELH)} horas de calefacción. ${g.n} cobra ${g.c.toFixed(2)} € el litro.`,`Quedan ${Math.round(S.fuel)} litros, unhas ${Math.floor(S.fuel/FUELH)} horas de calefacción. ${g.n} cobra ${g.c.toFixed(2)} € o litro.`]}
+ if(c.dyn==='insp'){const r=it.ctx.r||{};const L=(ok,es,gl)=>(ok?'✔ ':'✘ ')+(lang==='gl'?gl:es);
+  tt=r.pass?['Inspección superada','Inspección superada']:['Inspección suspendida','Inspección suspensa'];
+  const lines=[L(r.a,'Burocracia en plazo','Burocracia en prazo'),L(r.b,'Tres incidencias abiertas como mucho','Tres incidencias abertas como moito'),L(r.c,'Edificio en buen estado','Edificio en bo estado'),L(r.d,'Protocolo de absentismo activado','Protocolo de absentismo activado')].join(' · ');
+  txx=[(r.pass?'La inspectora se va satisfecha, aunque te ha mirado raro al ver la gaita. ':'La inspectora deja un requerimiento y una mirada que duele más. ')+lines+(r.bonus?' · Las carpetas de colores han ayudado.':''),
+   (r.pass?'A inspectora marcha satisfeita, aínda que te mirou raro ao ver a gaita. ':'A inspectora deixa un requirimento e unha mirada que doe máis. ')+lines+(r.bonus?' · As carpetas de cores axudaron.':'')]}
+ return {tt:tx(tt),tx:tx(txx)};
+}
+function chips(fx){
+ if(!fx)return '';const o=[];const ar=(v,l)=>o.push(`<span class="ch ${v>0?'u':'d'}">${l} ${v>0?'▲':'▼'}${Math.abs(v)>=6?(v>0?'▲':'▼'):''}</span>`);
+ if(fx.m)o.push(`<span class="ch ${fx.m>0?'u':'d'}">${fx.m>0?'+':'−'}${fmt(Math.abs(fx.m))} €</span>`);
+ if(fx.fuel){const g=prov('gas');o.push(`<span class="ch d">−${fmt(Math.round(fx.fuel*g.c))} €</span>`)}
+ if(fx.c)ar(fx.c,t('cla'));if(fx.f)ar(fx.f,t('fam'));if(fx.e)ar(fx.e,t('ene'));
+ if(fx.tm)for(const k in fx.tm){const x=teacher(k);if(x)ar(fx.tm[k],x.n.split(' ')[0])}
+ if(fx.p)o.push(`<span class="ch">${t('paper')} +${fx.p.u}</span>`);
+ if(fx.heat!=null)o.push(`<span class="ch">🔥 ${Math.floor(fx.heat/60)}:${pad(fx.heat%60)}</span>`.replace('🔥 ',t('n_cal')+' '));
+ if(fx.min)o.push(`<span class="ch">+${fx.min} ${t('time')}</span>`);
+ if(fx.rnd)o.push(`<span class="ch">${t('rnd')}</span>`);
+ return o.join('');
+}
+const fmt=n=>Math.round(n).toLocaleString('es-ES');
+
+function openCard(uid){
+ const it=S.inbox.find(x=>x.uid===uid);if(!it)return;
+ const c=CARDS[it.id],v=cardView(it),w=WHO[c.who]||WHO.dir;
+ modalOpen={type:'card',uid};it.seen=true;ff=false;
+ const pk=c.pp||it.ctx.tid||(c.who==='dir'?'dir':c.who==='conser'?'cons':null);
+ $('memo').innerHTML=`${c.urg?`<span class="sello">${t('urgent').toUpperCase()}</span>`:''}<div class="mh">${pk&&PIMG[pk]?`<img class="pt im" src="${PIMG[pk]}" alt="">`:`<canvas class="pt" id="pt" width="16" height="16"></canvas>`}<div><span class="who" style="background:${w[2]}">${lang==='gl'?w[1]:w[0]}</span>
+ <h3>${v.tt}</h3></div></div><p>${v.tx}</p>
+ ${c.op.map((o,i)=>`<button class="op" data-act="choose" data-u="${uid}" data-i="${i}">${tx(o)}<div class="chs">${chips(o[2])}</div></button>`).join('')}
+ ${c.op.length>1&&!c.fixed?`<button class="lat" data-act="mclose">${t('later')}</button>`:''}`;
+ if($('pt'))portrait($('pt'),c.who,it.id+(it.ctx.tid||''),it.ctx.tid?TPAL[it.ctx.tid]:null,w[2]);
+ showModal();
+}
+
+function portrait(cv2,who,seed,tp,bgc){
+ const g=cv2.getContext('2d');let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;const P=a=>a[(h=(h*1103515245+12345)>>>0)%a.length];
+ const F=(x,y,w,hh,c)=>{g.fillStyle=c;g.fillRect(x,y,w,hh)};
+ const skin=tp?tp.S:P(SKIN),hair=tp?tp.H:who==='conser'?'#cfcfcf':P(HAIR),shirt=tp?tp.T:({dir:'#1d3557',insp:'#3d3d3d',cons:'#4a4e69',conc:'#2b2d42',cat:'#f4f4f4',limp:'#2a9d8f',conser:'#3a5a8c',prov:'#222222'}[who]||P(SHIRT));
+ F(0,0,16,16,mix(bgc||'#dddddd','#ffffff',.35));
+ const kid=who==='alu';const o=kid?1:0;
+ F(2,12+o,12,4,shirt);F(1,13+o,14,3,shirt);F(6,11,4,2,skin);
+ F(4+o,3+o,8-2*o,8,skin);F(5+o,2+o,6-2*o,1,skin);F(5+o,11,6-2*o,1,skin);
+ const long=P([0,0,1]);F(4+o,1+o,8-2*o,3,hair);F(3+o,2+o,1,long?8:3,hair);F(12-o,2+o,1,long?8:3,hair);
+ F(6,7,1,1,'#1b1b1b');F(9,7,1,1,'#1b1b1b');F(6,6,1,1,mix(hair,'#000000',.2));F(9,6,1,1,mix(hair,'#000000',.2));
+ F(7,9,2,1,who==='prov'?'#ffffff':'#a33a3a');if(who==='prov'){F(6,9,1,1,'#ffffff');F(9,9,1,1,'#ffffff')}
+ if(who==='dir'||who==='insp'||who==='cons'){g.strokeStyle='#1b1b1b';[5,8].forEach(x=>{F(x,6,3,1,'#1b1b1b');F(x,8,3,1,'#1b1b1b');F(x,7,1,1,'#1b1b1b');F(x+2,7,1,1,'#1b1b1b')});F(6,7,1,1,'#1b1b1b');F(9,7,1,1,'#1b1b1b')}
+ if(who==='cat'){F(4,0,8,3,'#ffffff');F(3,0,10,1,'#ffffff');F(4,3,8,1,'#dddddd')}
+ if(who==='limp'||who==='conser'){F(4,1,8,2,who==='limp'?'#2a9d8f':'#3a5a8c');F(10,3,4,1,who==='limp'?'#1f7a6f':'#2b4670')}
+ if(who==='cons'||who==='conc'||who==='prov'){F(7,12,2,4,who==='prov'?'#e63946':'#b5483a');F(5,12,2,1,'#ffffff');F(9,12,2,1,'#ffffff')}
+ if(who==='insp'){F(7,0,3,2,hair)}
+ if(who==='prov'){F(5,6,6,2,'#111111')}
+}
+function choose(uid,i){
+ const it=S.inbox.find(x=>x.uid===uid);if(!it)return;
+ const c=CARDS[it.id],o=c.op[i];
+ S.inbox=S.inbox.filter(x=>x!==it);
+ S.energy=clamp(S.energy-3);
+ applyFx(o[2],it.ctx,[cardView(it).tt,cardView(it).tt]);
+ closeModal();refreshUI(true);checkOver();
+}
+
+/* ===== incidencias ===== */
+function spawnInc(type){
+ const rain=S.weather.rain,mo=pd(DAYS[S.day]).getMonth();
+ let opts=INC.filter(i=>(!i.rain||rain)&&(!i.cold||(mo>=9&&S.heat)));
+ if(type)opts=INC.filter(i=>i.id===type);
+ if(!opts.length)return;
+ const it=opts[Math.floor(Math.random()*opts.length)];
+ let rooms=ROOMS.filter(r=>it.k.includes(r.k)&&(!it.top||r.top)&&!S.inc.some(x=>x.st!=='done'&&x.room===r.id&&x.type===it.id));
+ if(!rooms.length)return;
+ const r=rooms[Math.floor(Math.random()*rooms.length)];
+ S.inc.push({uid:S.uid++,type:it.id,room:r.id,st:'open',days:0,via:null,born:S.day});
+ toast(`${tx(it.n)} · ${tx(r.n)}`,'bad');
+}
+function showInc(uid){
+ const i=S.inc.find(x=>x.uid===uid);if(!i)return;const d=INCM[i.type],r=RM[i.room],m=prov('man');
+ modalOpen={type:'inc',uid};
+ const cost=Math.round(d.c*m.c);
+ const st=i.st==='open'?'':`<p><b>${i.st==='rep'?t('inrep'):t('waitc')}</b> · ${i.days} ${t('days')}</p>`;
+ $('memo').innerHTML=`<span class="who" style="background:#ff8b7b">${t('avg')} · ${'!'.repeat(d.sev)}</span><h3>${tx(d.n)}</h3><p>${tx(r.n)}. ${incFlavor(i.type)}</p>${st}
+ ${i.st==='open'?`
+ <button class="op" data-act="incopt" data-u="${uid}" data-v="man">${t('mant')}<div class="chs"><span class="ch d">−${fmt(cost)} €</span><span class="ch">${m.n}</span><span class="ch">${m.d} ${t('days')}</span></div></button>
+ <button class="op" data-act="incopt" data-u="${uid}" data-v="conc">${t('conc')}<div class="chs"><span class="ch">${t('concD')}</span></div></button>
+ <button class="op" data-act="incopt" data-u="${uid}" data-v="cons" ${d.sev>2?'disabled style="opacity:.45"':''}>${t('consj')}<div class="chs"><span class="ch">${d.sev>2?t('consjNo'):t('consjD')}</span></div></button>
+ <button class="lat" data-act="mclose">${t('later')}</button>`:`<button class="lat" data-act="mclose">${t('close')}</button>`}`;
+ showModal();
+}
+function incFlavor(k){const F={grifo:['Plic. Plic. Plic. Toda la mañana.','Plic. Plic. Plic. Toda a mañá.'],fluor:['La clase parece una discoteca de los 90.','A clase parece unha discoteca dos 90.'],pers:['Un tercio de la clase vive en penumbra.','Un terzo da clase vive en penumbra.'],puerta:['Cada corriente de aire es un portazo.','Cada corrente de aire é un portazo.'],vater:['Nadie quiere hablar de ello.','Ninguén quere falar diso.'],enchufe:['Media aula sin cargadores. Pánico.','Media aula sen cargadores. Pánico.'],pdi:['La pizarra digital vuelve a ser pizarra a secas.','O encerado dixital volve ser encerado a secas.'],horno:['El catering trae la comida tibia.','O cáterin trae a comida morna.'],gotera:['Hay un cubo con nombre propio: «Paquito».','Hai un balde con nome propio: «Paquiño».'],caldera:['Sin calefacción hasta nuevo aviso.','Sen calefacción ata novo aviso.']};return tx(F[k]||['',''])}
+function incOpt(uid,v){
+ const i=S.inc.find(x=>x.uid===uid);if(!i||i.st!=='open')return;
+ if(S.energy<3){toast(t('tired'),'bad');return}
+ const d=INCM[i.type],m=prov('man');S.energy=clamp(S.energy-3);
+ if(v==='man'){const cost=Math.round(d.c*m.c);S.money-=cost;addLog([`${tx(d.n)} (${m.n})`,`${tx(d.n)} (${m.n})`],-cost);i.st='rep';i.days=m.d;i.via='man'}
+ if(v==='conc'){i.st='wait';i.days=rnd(3,12);i.via='conc';i.nope=Math.random()<.25;S.energy=clamp(S.energy-2)}
+ if(v==='cons'){if(d.sev>2)return;i.st='rep';i.days=1;i.via='cons'}
+ closeModal();refreshUI(true);
+}
+function resolveInc(i){
+ const d=INCM[i.type];
+ if(i.via==='conc'&&i.nope){i.st='open';i.via=null;toast(t('concNo'),'bad');addDoc(['Solicitud a la Consellería: '+tx([d.n[0],d.n[0]]),'Solicitude á Consellería: '+d.n[1]],3,S.day+8,{fixInc:i.uid});return}
+ let p=i.via==='man'?prov('man').q:i.via==='cons'?(d.sev===1?.8:.45):.92;
+ if(S.flags.manoloTrucos&&i.via==='cons')p+=.1;
+ if(Math.random()<p){i.st='done';toast(`${tx(d.n)} · ${tx(RM[i.room].n)}: ${t('fixed')}`,'good')}
+ else{i.st='open';i.via=null;toast(`${tx(d.n)}: ${t('fail')}`,'bad')}
+}
+
+/* ===== ciclo de juego ===== */
+function startDay(){
+ const k=DAYS[S.day],mo=pd(k).getMonth();
+ const base={8:19,9:14,10:9,11:6}[mo],rp={8:.25,9:.45,10:.55,11:.55}[mo];
+ const r=Math.random();S.weather={t:Math.round(base+Math.random()*6-3),rain:r<rp,storm:mo>=10&&r<rp*.14};
+ S.comens=100+rnd(0,18)-(catQ()<.6?8:0);S.coffee=0;S.menu=rnd(0,MENUS.length-1);
+ const out=S.weather.t,ok=heatOK();
+ for(const rm of ROOMS){const rs=S.rooms[rm.id];rs.temp=out+4;}
+ if(ok&&S.heatFrom<540){const h=Math.max(0,(480-S.heatFrom)/60);for(const rm of ROOMS)S.rooms[rm.id].temp=Math.min(21,out+4+h*5);S.fuel=Math.max(0,S.fuel-h*FUELH)}
+ (FIX[k]||[]).forEach(id=>{if(id==='inspDia'){S.inbox.push({uid:S.uid++,id,ctx:{r:inspect()},exp:S.clock+180})}else pushCard(id)});
+ S.sched=S.sched.filter(x=>{if(x.day<=S.day){pushCard(x.id,x.ctx);return false}return true});
+ if(S.weather.storm&&Math.random()<.6)pushCard('temporal');
+ S.min=480;lastHour=8;
+}
+function inspect(){
+ const a=!S.papers.some(d=>!d.done&&S.day>d.due)&&S.late===0;
+ const b=openInc().length<=3,c=edificio()>=55,d=S.abs>=2;
+ let sc=[a,b,c,d].filter(Boolean).length+(S.flags.carpetas?.5:0);
+ const pass=sc>=3;S.insp=pass?1:-1;
+ if(pass){S.fam=clamp(S.fam+4);S.teachers.forEach(x=>moodAdd(x,3))}else{S.req++;S.fam=clamp(S.fam-5)}
+ return {a,b,c,d,pass,bonus:!!S.flags.carpetas};
+}
+function hourly(h){
+ const out=S.weather.t,heating=heatOK()&&h*60>S.heatFrom&&h<=16;
+ if(heating)S.fuel=Math.max(0,S.fuel-FUELH);
+ for(const r of ROOMS){const rs=S.rooms[r.id];const tg=heating?21:out+4;rs.temp+=(tg-rs.temp)*.35;
+  if(h>=10&&h<=14&&(r.k==='aula'||r.k==='inf'))rs.dirt+=2.6;
+  if(h>=15&&r.k==='com')rs.dirt+=8;if(h>=11&&h<=15&&r.k==='coc')rs.dirt+=2;if(r.k==='gym'&&h>=10)rs.dirt+=1.5;if(r.k==='prof'||r.k==='bib')rs.dirt+=.8;
+  rs.dirt=clamp(rs.dirt)}
+ if(h>=10&&h<=14){
+  const cf=coldFrac();if(cf>0){S.fam=clamp(S.fam-cf*.9);S.teachers.forEach(x=>x.mood=clamp(x.mood-cf*.6))}
+ }
+ const ad=avgDirt();if(ad>45){S.fam=clamp(S.fam-.25);S.teachers.forEach(x=>x.mood=clamp(x.mood-.15))}
+ for(const i of openInc()){const s=INCM[i.type].sev;S.fam=clamp(S.fam-.06*s);S.teachers.forEach(x=>x.mood=clamp(x.mood-.04*s))}
+ const unc=S.teachers.filter(x=>x.st==='baja'&&!x.hasSub).length;
+ if(unc){S.teachers.forEach(x=>x.mood=clamp(x.mood-.22*unc));S.fam=clamp(S.fam-.1*unc)}
+ if(S.fam<74)S.fam+=.05;S.teachers.forEach(x=>{if(x.mood<74)x.mood+=.04});
+ S.energy=clamp(S.energy-.8);
+ if(h>=9&&h<=15){
+  if(Math.random()<.14)randomCard();
+  if(Math.random()<(S.weather.rain?.075:.05))spawnInc();
+ }
+ if(S.heat&&S.fuel<360&&!S.deliv.length&&S.day-S.lastFuel>2&&!S.inbox.some(x=>x.id==='fuelLow')){S.lastFuel=S.day;pushCard('fuelLow')}
+ checkOver();
+}
+function randomCard(){
+ const pool=Object.values(CARDS).filter(c=>c.w>0&&!c.fixed&&(!c.cond||c.cond())&&!S.inbox.some(x=>x.id===c.id)&&(S.used[c.id]==null||(c.rep&&S.day-S.used[c.id]>=c.rep)));
+ if(!pool.length)return;
+ pushCard(pool[Math.floor(Math.random()*pool.length)].id);
+}
+function endDay(){
+ const L=prov('limp'),came=Math.random()<L.rel;
+ for(const r of ROOMS){const rs=S.rooms[r.id];rs.dirt=came?rs.dirt*(1-L.q):clamp(rs.dirt+4)}
+ if(!came)S.sched.push({day:S.day+1,id:'limpFalta'});
+ const Cc=prov('cat'),net=S.comens*(FEE-Cc.c);S.money+=net;addLog([`Comedor: ${S.comens} menús`,`Comedor: ${S.comens} menús`],net);
+ S.fam=clamp(S.fam+(catQ()-.7)*5);
+ for(const x of S.teachers){
+  if(x.tr==='quem')x.mood=clamp(x.mood-.5);if(x.tr==='ent')x.mood=clamp(x.mood+.3);
+  if(x.st==='baja'){
+   x.bd--;if(x.subReq&&!x.hasSub){x.sub--;if(x.sub<=0){x.hasSub=true;toast(`${x.n}: ${t('subArr')}`,'good')}}
+   if(x.bd<=0){x.st='ok';x.hasSub=false;x.subReq=false;toast(`${x.n} ${t('back')}`,'good')}
+  }else if(Math.random()<(x.tr==='pai'||x.tr==='quem'?.012:.008)&&S.day<DAYS.length-3){x.st='baja';x.bd=rnd(3,9);x.hasSub=false;x.subReq=false;S.sched.push({day:S.day+1,id:'baja',ctx:{tid:x.id}})}
+ }
+ for(const i of S.inc){if(i.st==='rep'||i.st==='wait'){i.days--;if(i.days<=0)resolveInc(i)}}
+ S.deliv=S.deliv.filter(d=>{if(d.day<=S.day+1){S.fuel=Math.min(TANK,S.fuel+d.l);toast(`${t('delivered')}: ${d.l} ${t('lit')}`,'good');return false}return true});
+ const prevMonth=pd(DAYS[S.day]).getMonth(),prevDate=pd(DAYS[S.day]);
+ S.day++;
+ for(const d of S.papers){if(!d.done&&S.day>d.due&&!d.late){d.late=true;S.late++;S.req++;S.fam=clamp(S.fam-3);d.due+=5;toast(`${t('reqT')} (${S.req}/3): ${tx(d.n)}`,'bad')}}
+ if(S.day>=DAYS.length){finish();return}
+ const nd=pd(DAYS[S.day]);
+ if((nd-prevDate)/864e5>1.5){S.energy=100;toast(t('weekend'))}else S.energy=clamp(S.energy+38);
+ if(nd.getMonth()!==prevMonth){charge('limp');toast(t('newMonth'))}
+ startDay();save(true);checkOver();refreshUI(true);
+}
+function checkOver(){
+ if(!S||S.over)return;let k=null;
+ if(S.fam<=8)k='fam';else if(claustro()<=10)k='cla';else if(S.money<-2500)k='money';else if(S.req>=3)k='req';
+ if(k){S.over=true;gameOver(k)}
+}
+
+/* ===== bucle ===== */
+let lastT=performance.now(),uiT=0,zT=0;
+function loop(now){
+ const dt=Math.min(.1,(now-lastT)/1000);lastT=now;
+ if(started&&S&&!S.over&&!modalOpen){
+  const sp=ff?500:SPEEDS[speed];
+  if(sp>0){
+   const dm=dt*sp;S.min+=dm;S.clock+=dm;
+   const hh=Math.floor(S.min/60);
+   while(lastHour<hh&&lastHour<17){lastHour++;hourly(lastHour)}
+   for(const it of [...S.inbox])if(it.exp<=S.clock&&!(modalOpen&&modalOpen.uid===it.uid)){expire(it)}
+   if(S.min>=1020){ff=false;endDay()}
+   const u=S.inbox.find(x=>CARDS[x.id].urg&&!x.seen);
+   if(u&&!modalOpen&&!S.over){openCard(u.uid)}
+  }
+ }
+ updateKids(dt);
+ draw(now/1000);
+ if(sheetOpen&&sheetOpen.startsWith('room:')){const z=$('zc'),r=RM[sheetOpen.slice(5)];if(z&&r){const zc=z.getContext('2d');zc.imageSmoothingEnabled=false;zc.drawImage(cv,r.x-4,r.y-4,r.w+8,r.h+8,0,0,z.width,z.height)}}
+ uiT+=dt;if(uiT>.25){uiT=0;if(S)refreshUI()}
+ zT+=dt;if(zT>1.5){zT=0;if(S&&sheetOpen&&sheetOpen.startsWith('room:')&&!$('sheet').contains(document.activeElement))renderSheet(sheetOpen)}
+ requestAnimationFrame(loop);
+}
+function expire(it){
+ S.inbox=S.inbox.filter(x=>x!==it);const c=CARDS[it.id];
+ if(c.ign)applyFx(c.ign,it.ctx,[cardView(it).tt,cardView(it).tt]);
+ if(c.id==='baja'){}
+ toast(`${t('expired')}: ${cardView(it).tt}`,'bad');
+}
+
+/* ================= NIÑOS ================= */
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mix=(a,b,f)=>{const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>pad(Math.round(v+(B[i]-v)*f).toString(16))).join('')};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const HAIR=['#2b1d14','#5a3a1e','#8b5a2b','#d9a441','#1a1a1a','#a0522d','#c8723a'],SKIN=['#f2c9a0','#e0ac7e','#c68a5c','#8d5a3b','#f6d5b8'],
+ SHIRT=['#e63946','#457b9d','#f4a261','#2a9d8f','#e9c46a','#8e44ad','#ff7eb6','#43aa8b','#277da1','#f8961e','#f1faee'],PANTS=['#2b3a55','#3d3d3d','#5a4632','#1d3557','#6b2d5c','#4a5a3a'];
+const palOf=(h,s,sh,p)=>({H:h,S:s,E:'#1b1b1b',T:sh,D:mix(sh,'#000000',.3),B:mix(sh,'#ffffff',.25),P:p,K:'#26221f'});
+const SP={
+ kid:['.HHH.','HSSSH','.ESE.','.SSS.','TTTTT','STTTS','.DDD.'],
+ kidL:['.HHH.','HSSSH','HESEH','HSSSH','TTTTT','STTTS','.DDD.'],
+ legA:['.P.P.','.K.K.'],legB:['P...P','K...K'],
+ ad:['.HHH.','HSSSH','.ESE.','.SSS.','..S..','TTTTT','TTTTT','TBTBT','STTTS','.TTT.','.PPP.'],
+ adA:['.P.P.','.P.P.','.K.K.'],adB:['.P.P.','P...P','K...K']
+};
+const KIDS=[];
+CLASSES.forEach(c=>{const n=c[0]==='i'?6:7;for(let j=0;j<n;j++){const k={c,j,i:KIDS.length,x:-20,y:GY,z:'home',to:null,after:null,com:Math.random()<.62,ext:Math.random()<.2,ph:Math.random()*6,tx:0,ty:0,girl:Math.random()<.5,bag:pick(SHIRT)};k.pal=palOf(pick(HAIR),pick(SKIN),pick(SHIRT),pick(PANTS));KIDS.push(k)}});
+const TPAL={};T0.forEach(x=>{TPAL[x.id]=palOf(pick(HAIR),pick(SKIN),pick(['#2a9d8f','#264653','#6d597a','#b56576','#355070','#e76f51','#588157']),pick(PANTS))});
+TPAL.ef=palOf('#1a1a1a','#e0ac7e','#d62828','#1d3557');
+const PAL={dir:palOf('#4a3626','#e0ac7e','#1d3557','#2b2b2b'),cons:palOf('#d0d0d0','#e0ac7e','#3a5a8c','#2b2b2b'),cook:palOf('#ffffff','#f2c9a0','#f4f4f4','#9aa5ad'),cook2:palOf('#ffffff','#c68a5c','#f4f4f4','#9aa5ad'),
+ mon:palOf('#5a3a1e','#f2c9a0','#f4a261','#3d3d3d'),sub:palOf('#3b2a1e','#f6d5b8','#9b5de5','#2b2b2b'),guard:palOf('#777777','#e0ac7e','#8a8a8a','#3d3d3d'),work:palOf('#f4c542','#c68a5c','#ff7f11','#1d3557'),pat:palOf('#2b1d14','#f2c9a0','#8e44ad','#2b3a55')};
+const DOOR={x:180,y:GY},BUSX=46;
+function seat(k){const r=RM[k.c];if(k.c[0]==='i')return{x:r.x+24+k.j*6,y:r.y+r.h-5};return{x:r.x+33+k.j*7,y:r.y+r.h-5}}
+function comSeat(k){const idx=KIDS.filter(q=>q.com).indexOf(k)%24,r=RM.com,row=idx%2,col=idx>>1,fy=r.y+r.h-4;return{x:r.x+6+col*5+row*3,y:row?fy-6:fy-1,row}}
+function gymPt(){const r=RM.gym;return{x:r.x+20+Math.random()*(r.w-34),y:r.y+r.h-4}}
+function patioPt(){return{x:72+Math.random()*100,y:GY+Math.random()*3}}
+function gymClass(m){if(m<540||m>=840||(m>=690&&m<720))return null;const s=m<600?0:m<660?1:m<690?2:m<780?3:4;const ef=teacher('ef');if(ef&&ef.st==='baja'&&!ef.hasSub)return null;return CLASSES[(S.day*5+s)%9]}
+function want(k){
+ const m=S.min;
+ if(m<513+(k.i%18))return'home';
+ if(m<840){if(m>=690&&m<720)return'patio';if(gymClass(m)===k.c)return'gym';return'room'}
+ if(m<930)return k.com?'com':'home';
+ if(m<960)return'home';
+ if(m<1015)return k.ext?'gym':'home';
+ return'home';
+}
+const INSIDE=z=>z==='room'||z==='com'||z==='gym';
+function placeIn(k,z){k.z=z;const p=z==='room'?seat(k):z==='com'?comSeat(k):gymPt();k.x=p.x;k.y=p.y;k.tx=p.x;k.ty=p.y}
+function updateKids(dt){
+ if(!S||!started)return;
+ const sp=Math.min(14,Math.max(1,(ff?500:SPEEDS[speed])/5))*38*dt;
+ for(const k of KIDS){
+  const w=want(k);
+  if(k.z==='walk'){
+   const dx=k.to.x-k.x,dy=k.to.y-k.y,d=Math.hypot(dx,dy);
+   if(d<=sp){k.x=k.to.x;k.y=k.to.y;if(INSIDE(k.after))placeIn(k,k.after);else if(k.after==='patio'){k.z='patio';const p=patioPt();k.tx=p.x;k.ty=p.y}else k.z='home'}
+   else{k.x+=dx/d*sp;k.y+=dy/d*sp}
+   if(w!==k.after&&!(INSIDE(w)&&INSIDE(k.after))){if(INSIDE(w)){k.to=DOOR;k.after=w}else if(w==='patio'){k.to=patioPt();k.after='patio'}else{k.to={x:BUSX,y:GY};k.after='home'}}
+   else if(INSIDE(w)&&INSIDE(k.after))k.after=w;
+   continue;
+  }
+  if(w===k.z){
+   if(k.z==='patio'||k.z==='gym'){const dx=k.tx-k.x,dy=k.ty-k.y,d=Math.hypot(dx,dy);if(d<1){const p=k.z==='patio'?patioPt():gymPt();k.tx=p.x;k.ty=p.y}else{const s2=sp*.8;k.x+=dx/d*Math.min(s2,d);k.y+=dy/d*Math.min(s2,d)}}
+   continue;
+  }
+  if(INSIDE(w)&&INSIDE(k.z)){placeIn(k,w);continue}
+  if(INSIDE(w)){if(k.z==='home'){k.x=BUSX;k.y=GY}k.z='walk';k.to=DOOR;k.after=w;continue}
+  if(INSIDE(k.z)){k.x=DOOR.x;k.y=DOOR.y}
+  k.z='walk';k.after=w;k.to=w==='patio'?patioPt():{x:BUSX,y:GY};
+ }
+}
+
+/* ================= DIBUJO ================= */
+let G=ctx;
+const R=(x,y,w,h,c)=>{G.fillStyle=c;G.fillRect(x|0,y|0,w|0,h|0)};
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+let seedN=7;const sr=()=>{seedN=(seedN*16807)%2147483647;return seedN/2147483647};
+const FONT={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247','0':'75557','1':'26227','2':'61247','3':'61216','4':'55711','5':'74616','6':'34757','7':'71222','8':'75757','9':'75716','º':'25200','Ñ':'63655',' ':'00000','!':'22202','·':'00200','-':'00700',':':'02020','+':'02720','=':'07070'};
+function txt(s,x,y,c,sc=1){G.fillStyle=c;let cx=x;for(const ch of s){const g=FONT[ch]||FONT[' '];for(let r=0;r<5;r++){const b=+g[r];for(let q=0;q<3;q++)if(b&(4>>q))G.fillRect(cx+q*sc,y+r*sc,sc,sc)}cx+=4*sc}}
+function spr(rows,x,y,pal){x=Math.round(x);y=Math.round(y);for(let r=0;r<rows.length;r++){const row=rows[r];for(let c=0;c<5;c++){const ch=row[c];if(ch!=='.'){G.fillStyle=pal[ch];G.fillRect(x+c,y+r,1,1)}}}}
+function drawKid(k,x,y,mode,ts){
+ const top=k.girl?SP.kidL:SP.kid;
+ if(mode==='sit'){spr(top,x,y-11,k.pal);return}
+ G.fillStyle='rgba(0,0,0,.2)';G.fillRect(Math.round(x),Math.round(y),5,1);
+ spr(top,x,y-9,k.pal);spr(mode==='walk'&&(Math.floor(ts*8+k.ph)%2)?SP.legB:SP.legA,x,y-2,k.pal);
+ if(mode==='walk'&&(k.z==='walk')){G.fillStyle=k.bag;G.fillRect(Math.round(x)-1,Math.round(y)-7,1,4)}
+}
+function drawAdult(x,y,pal,walk,ts,ph){G.fillStyle='rgba(0,0,0,.2)';G.fillRect(Math.round(x),Math.round(y),5,1);spr(SP.ad,x,y-14,pal);spr(walk&&Math.floor(ts*6+(ph||0))%2?SP.adB:SP.adA,x,y-3,pal)}
+function drawSeated(x,y,pal){spr(SP.ad.slice(0,10),x,y-10,pal)}
+function skyAt(m){const st=[[470,'#2a3566'],[515,'#d98e7a'],[560,'#8ac8ec'],[955,'#8ac8ec'],[995,'#f2a066'],[1030,'#5d4f86']];for(let i=0;i<st.length-1;i++){if(m<=st[i+1][0]){const f=clamp((m-st[i][0])/(st[i+1][0]-st[i][0]),0,1);return mix(st[i][1],st[i+1][1],f)}}return st[st.length-1][1]}
+const darkAt=m=>m<560?clamp((560-m)/80*.42,0,.42):m>955?clamp((m-955)/65*.32,0,.32):0;
+
+const WINS=[],RADS=[],LAMPS=[],CLOCKS=[],HWIN=[],FRONT=[];
+let BG=null,SHELL=null,CLOUDC=[];const TREE={};
+function house(x,yt,w,col){
+ R(x,yt,w,GY-yt,col);for(let i=0;i<w*(GY-yt)/14;i++)R(x+sr()*w,yt+sr()*(GY-yt),2,1,mix(col,'#000000',.08));
+ const rh=Math.ceil((w+6)/2);for(let r=0;r<rh;r++){R(x-3+r,yt-1-r,w+6-2*r,1,r%2?'#46505a':'#3a434c')}
+ R(x+w-8,yt-rh+2,4,rh-2,'#8d877c');R(x+w-9,yt-rh+1,6,1,'#5f5a52');
+ for(let fl=0;fl<2;fl++)for(let i=0;i<2;i++){const wx=x+4+i*(w-12),wy=yt+5+fl*13;if(wy+8>GY-2)continue;R(wx-1,wy-1,6,8,'#f3efe6');R(wx,wy,4,6,'#33414c');HWIN.push([wx,wy,4,6])}
+ R(x+(w>>1)-2,GY-9,5,9,'#6b4a2a');
+}
+function buildBG(){
+ BG=mk(W,H);G=BG.getContext('2d');seedN=11;
+ for(let x=0;x<W;x++){const y=188+Math.sin(x/53)*14+Math.sin(x/17+1)*5;R(x,y,1,GY-y,'#97b2c1');R(x,y,1,1,'#b3cad6')}
+ // torre lejana
+ R(608,168,12,40,'#a9a396');R(606,166,16,3,'#8d877c');R(611,172,6,7,'#4a4a4a');R(612,160,4,6,'#8d877c');R(613,156,2,4,'#6b6b6b');
+ for(let x=0;x<W;x++){const y=222+Math.sin(x/41+2)*10+Math.sin(x/13)*3;R(x,y,1,GY-y,'#7aa37c')}
+ for(let i=0;i<60;i++){const x=Math.floor(sr()*W),y=224+Math.sin(x/41+2)*10+Math.sin(x/13)*3,h=4+Math.floor(sr()*6);R(x-1,y-h,3,h+2,'#4e7a52');R(x,y-h-2,1,2,'#4e7a52')}
+ for(let x=0;x<W;x++){const y=250+Math.sin(x/29+4)*6+Math.sin(x/9)*2;R(x,y,1,GY-y,'#5f8d5e');R(x,y,1,1,'#76a56f')}
+ [[6,272,24,'#d8cfbd'],[38,266,26,'#cbbfa6'],[100,262,28,'#e2d8c4'],[138,270,24,'#d0c4ab']].forEach(h=>house(...h));
+}
+function winS(x,y,w,h){R(x-2,y-2,w+4,h+4,'#f6f2ea');R(x-1,y-1,w+2,h+2,'#d7d0c2');R(x,y,w,h,'#7fb6d6');R(x-3,y+h+2,w+6,2,'#d9d2c3');R(x-3,y+h+4,w+6,1,'#b5ad9e');WINS.push([x,y,w,h])}
+function radiator(x,y,w){R(x,y,w,7,'#e8e3d8');for(let i=1;i<w;i+=2)R(x+i,y+1,1,5,'#c9c2b4');R(x,y+7,w,1,'#a9a294');RADS.push([x,y,w,7])}
+function lamp(r){const cx=r.x+(r.w>>1);R(cx-8,r.y+1,16,1,'#8d877c');R(cx-8,r.y+2,16,2,'#f8f6ef');LAMPS.push([cx,r.y+4,r])}
+function roomStatic(r){
+ const x=r.x,y=r.y,w=r.w,h=r.h,fy=y+h-4;
+ const WALL={aula:'#efe3c6',inf:'#f7e7ad',bib:'#dfe8cc',prof:'#ddd6ee',dir:'#eed8c8',cons:'#d4e2e7',com:'#f4dccb',coc:'#eef2f3',cal:'#7a746c',alm:'#8e8372',arq:'#a39579',gym:'#ece3cc'}[r.k];
+ R(x,y,w,h,WALL);
+ if(r.k==='coc'){for(let i=x;i<x+w;i+=5)R(i,y,1,h,'#dbe2e4');for(let j=y;j<fy;j+=5)R(x,j,w,1,'#dbe2e4')}
+ if(['cal','alm','arq'].includes(r.k)){for(let j=y+2;j<fy;j+=6)for(let i=x+((j/6|0)%2)*6;i<x+w;i+=12)R(i,j,11,5,mix(WALL,sr()<.5?'#000000':'#ffffff',.06))}
+ R(x,y,w,2,mix(WALL,'#000000',.18));
+ if(!['cal','alm','arq','coc','gym'].includes(r.k)){R(x,fy-12,w,12,mix(WALL,'#000000',.07));R(x,fy-12,w,1,mix(WALL,'#ffffff',.35));R(x,fy-1,w,1,mix(WALL,'#000000',.2))}
+ const FL={coc:'#cfd6d8',com:'#dcc8aa',gym:'#c8935a',cal:'#4d4741',alm:'#5a5147',arq:'#5a5147',inf:'#c9a06a'}[r.k]||'#b58457';
+ const tile=r.k==='coc'||r.k==='com';R(x,fy,w,4,FL);R(x,fy,w,1,mix(FL,'#ffffff',.3));for(let i=x+(tile?3:9);i<x+w;i+=tile?6:18)R(i,fy+1,1,3,mix(FL,'#000000',.18));
+ R(x,y,2,h,'#9d9689');R(x+2,y,1,h,mix(WALL,'#000000',.12));
+ if(!['cal','alm','arq'].includes(r.k))lamp(r);
+ if(r.k==='aula'){
+  R(x+5,fy-9,20,2,'#8a5a32');R(x+5,fy-9,20,1,'#a8744a');R(x+6,fy-7,1,7,'#6b4428');R(x+23,fy-7,1,7,'#6b4428');R(x+15,fy-17,9,7,'#2b2f36');R(x+16,fy-16,7,5,'#5aa9d6');R(x+18,fy-10,3,1,'#2b2f36');
+  R(x+5,y+9,30,19,'#7a4b2a');R(x+6,y+10,28,17,'#2f5d46');R(x+6,y+10,28,1,'#3d7559');txt('ABC',x+9,y+13,'#d6e8d6');txt('2+2=4',x+9,y+20,'#bcd5bf');R(x+5,y+28,30,2,'#a87a4f');R(x+12,y+27,3,1,'#ffffff');R(x+20,y+27,2,1,'#f4c542');
+  R(x+38,y+9,15,12,'#9a6c42');R(x+39,y+10,13,10,'#d1a676');R(x+40,y+11,4,4,'#ffffff');R(x+45,y+11,5,4,'#ffd166');R(x+41,y+16,6,3,'#8fd3ff');R(x+48,y+16,3,3,'#ff9fb2');R(x+41,y+11,1,1,'#e63946');R(x+47,y+11,1,1,'#457b9d');
+  CLOCKS.push([x+45,y+26]);
+  winS(x+57,y+8,21,18);R(x+59,y+23,4,3,'#b5483a');R(x+60,y+19,1,4,'#3a9a5b');R(x+61,y+18,2,5,'#4caf50');R(x+59,y+20,1,2,'#4caf50');
+  radiator(x+58,y+32,19);
+  for(let j=0;j<7;j++){const sx=x+33+j*7;R(sx+5,fy-10,1,10,'#4a6fa5');R(sx+5,fy-10,1,1,'#6d93c7');FRONT.push({key:fy-.5,f:()=>{R(sx-1,fy-6,7,2,'#c48a52');R(sx-1,fy-6,7,1,'#ddaa72');R(sx,fy-4,1,4,'#7a5232');R(sx+4,fy-4,1,4,'#7a5232')}})}
+ }
+ if(r.k==='inf'){
+  for(let i=0;i<w-8;i+=5){R(x+4+i,y+6,5,1,'#8a8a8a');const c=SHIRT[(i/5|0)%10];R(x+4+i,y+7,4,2,c);R(x+5+i,y+9,2,1,c)}
+  R(x+5,y+13,17,13,'#7a4b2a');R(x+6,y+14,15,11,'#2f5d46');R(x+8,y+16,3,3,'#f4c542');txt('A',x+14,y+16,'#d6e8d6');
+  R(x+25,y+13,15,12,'#ffffff');R(x+25,y+13,15,1,'#dddddd');R(x+27,y+19,8,3,'#3a9a5b');R(x+33,y+16,3,3,'#3a9a5b');R(x+35,y+16,2,1,'#3a9a5b');R(x+28,y+22,1,2,'#3a9a5b');R(x+32,y+22,1,2,'#3a9a5b');R(x+26,y+20,2,1,'#3a9a5b');R(x+34,y+17,1,1,'#111111');R(x+29,y+18,1,1,'#7bd88f');R(x+31,y+18,1,1,'#7bd88f');
+  winS(x+45,y+9,14,15);radiator(x+45,y+30,14);
+  R(x+3,fy-12,17,12,'#e9c46a');R(x+3,fy-12,17,1,'#f6dc8f');for(let i=0;i<3;i++)for(let j=0;j<2;j++)R(x+4+i*5,fy-11+j*6,4,5,SHIRT[(i+j*3)%10]);
+  R(x+22,fy,38,2,'#e76f51');for(let i=0;i<38;i+=4)R(x+22+i,fy,2,1,'#f4a261');
+  R(x+42,fy-3,3,3,'#e63946');R(x+45,fy-3,3,3,'#457b9d');R(x+43,fy-6,3,3,'#e9c46a');
+  for(let j=0;j<6;j++){const sx=x+23+j*6;FRONT.push({key:fy-.5,f:()=>{R(sx,fy-5,6,2,'#4cc9f0');R(sx,fy-5,6,1,'#90e0ef');R(sx+1,fy-3,1,3,'#2a7a9a');R(sx+4,fy-3,1,3,'#2a7a9a')}})}
+ }
+ if(r.k==='bib'){
+  for(let s=0;s<2;s++){const sx=x+5+s*25;R(sx,y+7,23,fy-y-7,'#7a4b2a');R(sx+1,y+7,21,1,'#a8744a');for(let row=0;row<4;row++){const ry=y+18+row*10;R(sx+1,ry,21,1,'#5b3a22');for(let b=0;b<21;){const bw=1+(sr()*2|0),bh=5+(sr()*3|0);R(sx+1+b,ry-bh,bw,bh,SHIRT[(sr()*11)|0]);b+=bw+(sr()<.15?1:0)}}}
+  R(x+8,y+3,5,4,'#457b9d');R(x+9,y+4,2,2,'#3a9a5b');
+  winS(x+60,y+8,20,18);radiator(x+60,y+32,20);
+  R(x+56,fy-9,26,2,'#8a5a32');R(x+58,fy-7,1,7,'#6b4428');R(x+79,fy-7,1,7,'#6b4428');R(x+60,fy-15,1,6,'#555555');R(x+59,fy-16,4,2,'#f4c542');R(x+68,fy-11,6,2,'#e63946');R(x+69,fy-12,5,1,'#ffffff');
+  R(x+86,fy-6,9,6,'#e63946');R(x+87,fy-7,7,1,'#e63946');R(x+95,fy-5,7,5,'#457b9d');R(x+96,fy-6,5,1,'#457b9d');
+ }
+ if(r.k==='prof'){
+  R(x+5,y+9,22,14,'#9a6c42');R(x+6,y+10,20,12,'#d1a676');[[7,11,5,4,'#fff'],[13,11,6,5,'#ffd166'],[20,11,5,6,'#fff'],[8,16,7,5,'#8fd3ff'],[17,17,7,4,'#fff']].forEach(([a,b,c,d,e])=>R(x+a,y+b,c,d,e));
+  R(x+38,fy-11,16,11,'#9c6b3c');R(x+38,fy-11,16,1,'#c48a52');R(x+42,fy-21,9,10,'#2b2b2b');R(x+44,fy-19,5,2,'#ff6f59');R(x+45,fy-14,2,2,'#ffffff');
+  R(x+30,y+9,10,7,'#e5e5e5');R(x+31,y+10,8,3,'#555555');
+  FRONT.push({key:fy+.5,f:()=>{R(x+4,fy-9,30,2,'#8a5a32');R(x+4,fy-9,30,1,'#a8744a');R(x+6,fy-7,1,7,'#6b4428');R(x+31,fy-7,1,7,'#6b4428');R(x+10,fy-11,2,2,'#ffffff');R(x+22,fy-11,2,2,'#f4c542');R(x+15,fy-12,6,3,'#3a3a3a')}});
+ }
+ if(r.k==='dir'){
+  R(x+5,y+9,10,7,'#ffffff');for(let i=0;i<10;i++)R(x+5+i,y+9+Math.floor(i*6/10),1,2,'#4a90d9');R(x+4,y+9,1,14,'#8d877c');
+  R(x+5,y+19,6,5,'#7a4b2a');R(x+6,y+20,4,3,'#f6f1e4');
+  winS(x+28,y+8,13,15);radiator(x+28,y+29,13);
+  R(x+38,fy-16,9,16,'#8d99a6');for(let i=0;i<3;i++){R(x+38,fy-15+i*5,9,1,'#6b7682');R(x+41,fy-13+i*5,3,1,'#cfd6dc')}
+  FRONT.push({key:fy+.5,f:()=>{R(x+3,fy-9,30,2,'#6b4428');R(x+4,fy-7,28,7,'#7a4b2a');R(x+4,fy-7,28,1,'#8f5d34');R(x+22,fy-17,8,7,'#2b2f36');R(x+23,fy-16,6,5,'#7cc7ec');R(x+25,fy-10,2,1,'#2b2f36')}});
+ }
+ if(r.k==='cons'){
+  R(x+4,y+9,13,11,'#7a4b2a');for(let i=0;i<8;i++)R(x+5+(i%4)*3,y+11+((i/4)|0)*4,1,2,'#f4c542');
+  R(x+20,y+9,13,8,'#2b2b2b');R(x+21,y+10,5,6,'#4c7a5c');R(x+27,y+10,5,6,'#4c6a7a');
+  FRONT.push({key:fy+.5,f:()=>{R(x+3,fy-11,31,11,'#8fa1a8');R(x+3,fy-11,31,2,'#c7d1d6');R(x+25,fy-13,5,2,'#222222');R(x+8,fy-8,10,1,'#7a8b92')}});
+ }
+ if(r.k==='com'){
+  winS(x+6,y+8,17,13);winS(x+52,y+8,17,13);
+  R(x+30,y+8,15,16,'#ffffff');R(x+30,y+8,15,2,'#e63946');for(let i=0;i<4;i++)R(x+32,y+12+i*3,10,1,'#9a9a9a');
+  FRONT.push({key:fy-5.5,f:()=>{R(x+4,fy-11,66,2,'#d2ab73');R(x+4,fy-11,66,1,'#e6c590');for(let i=0;i<11;i++)R(x+6+i*6,fy-12,4,1,'#5aa9d6')}});
+  FRONT.push({key:fy+.5,f:()=>{R(x+3,fy-4,70,2,'#b07a45');R(x+3,fy-4,70,1,'#c8925a');R(x+5,fy-2,1,2,'#6b4428');R(x+70,fy-2,1,2,'#6b4428');for(let i=0;i<12;i++)R(x+5+i*5+1,fy-5,3,1,i%2?'#ff9f1c':'#7bd88f')}});
+ }
+ if(r.k==='coc'){
+  R(x+6,y+9,26,6,'#b9c3c8');R(x+10,y+4,18,5,'#a3aeb4');R(x+6,y+15,26,1,'#8d989e');
+  R(x+37,fy-30,12,30,'#f4f6f7');R(x+37,fy-18,12,1,'#ccd3d8');R(x+46,fy-27,1,6,'#9aa');R(x+46,fy-15,1,6,'#9aa');
+  FRONT.push({key:fy+.5,f:()=>{R(x+3,fy-11,32,11,'#aab5ba');R(x+3,fy-11,32,2,'#dfe6ea');for(let i=0;i<4;i++)R(x+6+i*7,fy-6,2,2,'#333333');R(x+6,fy-16,9,5,'#555555');R(x+5,fy-16,11,1,'#777777');R(x+18,fy-15,9,4,'#7a7a7a');R(x+17,fy-15,11,1,'#999999')}});
+ }
+ if(r.k==='cal'){
+  R(x+6,y+6,30,fy-y-6,'#b5483a');R(x+6,y+6,30,2,'#d0644f');R(x+34,y+6,2,fy-y-6,'#8d3a2e');R(x+10,y+10,22,9,'#8d3a2e');
+  R(x+12,y+12,5,5,'#f6f1e4');R(x+14,y+13,1,2,'#111111');R(x+21,y+12,5,5,'#f6f1e4');R(x+23,y+14,2,1,'#111111');R(x+29,y+12,2,5,'#7bd88f');
+  R(x+15,y+24,12,10,'#2a2a2a');R(x+14,y+23,14,1,'#5a5a5a');
+  R(x+36,y+11,24,2,'#a8a8a8');R(x+44,y+1,2,10,'#a8a8a8');R(x+48,y+9,3,5,'#e63946');R(x+36,y+30,24,2,'#8d6e4f');
+  R(x+60,y+6,32,fy-y-6,'#4a5a4a');R(x+60,y+6,32,2,'#5f725f');R(x+63,y+10,6,fy-y-14,'#1f1f1f');for(let i=0;i<8;i++)R(x+72+i*2,fy-5,1,3,i%2?'#f4c542':'#1f1f1f');txt('L',x+78,y+14,'#f4c542');
+ }
+ if(r.k==='alm'){
+  for(let s=0;s<2;s++){const sx=x+4+s*46;R(sx,y+6,1,fy-y-6,'#9a9a9a');R(sx+40,y+6,1,fy-y-6,'#9a9a9a');for(let row=0;row<3;row++){const ry=y+15+row*12;R(sx,ry,41,1,'#b0b0b0');let bx=sx+2;while(bx<sx+35){const bw=5+(sr()*6|0),bh=4+(sr()*5|0),c=sr()<.3?'#f6f1e4':['#b58a5a','#a37848','#c49a6c'][sr()*3|0];R(bx,ry-bh,bw,bh,c);R(bx,ry-bh,bw,1,mix(c,'#ffffff',.2));bx+=bw+1}}}
+  R(x+88,fy-8,6,8,'#3d7ac9');R(x+90,fy-22,1,14,'#c49a6c');R(x+89,fy-23,3,2,'#dddddd');
+ }
+ if(r.k==='arq'){
+  for(let row=0;row<3;row++){const ry=y+16+row*11;R(x+4,ry,84,1,'#5b3a22');for(let i=0;i<20;i++){const c=['#457b9d','#e63946','#2a9d8f','#e9c46a','#6d597a'][(i+row)%5];R(x+5+i*4,ry-9,3,9,c);R(x+6+i*4,ry-6,1,2,'#ffffff')}}
+ }
+ if(r.k==='gym'){
+  [6,27,48].forEach(i=>winS(x+i,y+6,15,8));
+  R(x+4,y+22,15,fy-y-22,'#7a4b2a');for(let yy=y+24;yy<fy;yy+=3)R(x+5,yy,13,1,'#c99a62');
+  R(x+w-5,y+18,2,fy-y-18,'#666666');R(x+w-12,y+22,8,10,'#ffffff');R(x+w-12,y+22,8,1,'#cccccc');R(x+w-10,y+26,3,3,'#e63946');R(x+w-17,y+31,6,1,'#ff6f59');for(let i=0;i<3;i++)R(x+w-16+i*2,y+32,1,4,'rgba(255,255,255,.8)');
+  R(x+22,fy-4,18,4,'#3d7ac9');R(x+22,fy-6,18,2,'#5a95e0');
+  R(x+(w>>1),fy,1,4,'#ffffff');R(x+8,fy+1,w-16,1,'#e9c08a');
+ }
+}
+function buildShell(){
+ SHELL=mk(W,H);G=SHELL.getContext('2d');seedN=29;
+ R(0,GY,W,H-GY,'#6e5240');for(let i=0;i<500;i++)R(sr()*W,GY+6+sr()*(H-GY-6),1+(sr()*2|0),1,sr()<.5?'#5e4535':'#80624c');
+ R(0,GY,W,5,'#cfc7b5');R(0,GY,W,1,'#e4ddce');R(0,GY+5,W,1,'#9e9584');
+ R(68,GY,112,2,'#c26a4f');R(68,GY,112,1,'#da8467');R(124,GY,1,2,'#ffffff');
+ // valla del patio
+ for(let x=2;x<182;x+=7)R(x,284,1,20,'#7b7b7b');R(0,287,182,1,'#8e8e8e');R(0,296,182,1,'#8e8e8e');
+ // porterías
+ [[70,1],[172,-1]].forEach(([gx,d])=>{R(gx,GY-15,1,15,'#ffffff');R(d>0?gx:gx-8,GY-15,9,1,'#ffffff');for(let i=1;i<8;i++)for(let j=1;j<14;j+=3)R(gx+d*i,GY-15+j+(i%2),1,1,'rgba(255,255,255,.45)')});
+ // banco, papelera, farola, parada
+ R(92,GY-6,16,2,'#8a5a32');R(92,GY-9,16,1,'#8a5a32');R(93,GY-4,1,4,'#555');R(106,GY-4,1,4,'#555');
+ R(150,GY-8,5,8,'#3a9a5b');R(150,GY-8,5,1,'#57b874');
+ R(84,GY-40,2,40,'#4a4f55');R(82,GY-42,6,3,'#2f3338');R(83,GY-39,4,1,'#ffe8a3');
+ R(4,GY-34,1,34,'#7b7b7b');R(1,GY-40,8,7,'#2f6fb0');R(3,GY-38,4,3,'#ffffff');
+ R(140,GY-5,10,5,'#b5483a');for(let i=0;i<4;i++)R(141+i*2,GY-8,2,3,SHIRT[i]);
+ // basamento
+ R(186,304,368,58,'#4f4b45');
+ // muro de granito
+ for(let y=116;y<304;y+=5){const off=((y/5|0)%2)*5;for(let x=186-off;x<554;x+=10){const v=sr(),c=v<.33?'#bdb6a7':v<.66?'#b2ab9c':'#c7c0b1',xs=Math.max(186,x);R(xs,y,Math.min(9,554-xs),4,c)}R(186,y+4,368,1,'#9c9587')}
+ for(let y=116;y<304;y+=8){const w=(y/8|0)%2?8:5;R(186,y,w,7,'#d4cdbd');R(554-w,y,w,7,'#d4cdbd');R(186,y+7,w,1,'#a39c8e');R(554-w,y+7,w,1,'#a39c8e')}
+ // tejado de pizarra
+ for(let y=84;y<114;y++){const f=(y-84)/30,x0=Math.round(214-f*40),x1=Math.round(526+f*40);R(x0,y,x1-x0,1,y%3===0?'#343c44':'#46505a');if(y%3===1)for(let x=x0+((y/3|0)%2)*3;x<x1;x+=6)R(x,y,1,2,'#3a434c')}
+ R(212,82,316,3,'#2c333a');R(170,113,400,3,'#2c333a');R(170,116,400,1,'#1f252b');
+ R(224,58,14,30,'#a59f93');for(let y=60;y<88;y+=4)R(224,y,14,1,'#8d877c');R(222,56,18,3,'#6d675d');
+ [270,470].forEach(dx=>{R(dx,94,14,12,'#e9e4da');R(dx+2,96,10,9,'#5a7f99');R(dx+6,96,1,9,'#e9e4da');for(let i=0;i<9;i++)R(dx-2+i,93-i,18-2*i,1,'#343c44')});
+ R(285,90,168,22,'#6b4a2a');R(287,92,164,18,'#1f3a2f');R(287,92,164,1,'#2d5243');txt('CEIP OS CASTIÑEIROS',293,96,'#f4c542',2);R(300,112,2,4,'#4a4f55');R(436,112,2,4,'#4a4f55');
+ // forjados
+ [[114,8],[178,6],[240,6],[302,8],[356,6]].forEach(([y,h])=>{R(186,y,368,h,'#8a8478');R(186,y,368,1,'#ddd6c6');R(186,y+h-1,368,1,'#6d675d')});
+ R(552,118,2,184,'#6d675d');R(551,300,4,4,'#6d675d');
+ // entrada
+ R(170,276,24,3,'#3a434c');R(170,279,24,1,'#2c333a');R(172,280,2,24,'#7b7b7b');R(182,280,8,24,'#7a4b2a');R(183,281,6,9,'#7fb6d6');R(188,292,1,2,'#f4c542');R(176,302,16,2,'#bfb7a7');
+ // gimnasio
+ R(560,222,80,82,'#e7dcc0');for(let y=224;y<304;y+=6)R(560,y,80,1,'#d6c9a8');
+ for(let y=200;y<222;y++){const hw=Math.round((y-200)*44/22);R(600-hw,y,hw*2,1,y%3===0?'#8f3b2f':'#a5483a')}R(556,221,88,2,'#7a3328');
+ R(560,302,80,2,'#bfb7a7');
+ for(const r of ROOMS)roomStatic(r);
+}
+function treeCanvas(mo){
+ if(TREE[mo])return TREE[mo];const c=mk(90,82);const g0=G;G=c.getContext('2d');seedN=5+mo;
+ const cx=45,base=81;
+ [[0,-26,-15,-40],[1,-24,15,-42],[0,-30,-6,-52],[1,-30,9,-54],[0,-36,-20,-50],[1,-36,20,-52]].forEach(([x0,y0,x1,y1])=>{for(let i=0;i<=24;i++)R(cx+x0+(x1-x0)*i/24,base+y0+(y1-y0)*i/24,2,2,'#5b3a22')});
+ R(cx-3,base-32,6,32,'#5b3a22');R(cx-2,base-32,1,32,'#7a4d2d');R(cx-5,base-2,11,2,'#4a2f1c');
+ if(mo<11){const pal=mo===8?['#2f6b2f','#3f8a3a','#5aa64a']:mo===9?['#5a7628','#7d9a33','#a3b44a']:['#8a4f1f','#b5702f','#d99a4a'];
+  for(const [bx,by,rr] of [[cx,base-52,22],[cx-19,base-42,15],[cx+19,base-43,16],[cx-8,base-62,13],[cx+11,base-62,13]])
+   for(let yy=-rr;yy<=rr;yy++)for(let xx=-rr;xx<=rr;xx++){if(xx*xx+yy*yy<=rr*rr-sr()*rr*2){const l=(xx+yy)/rr;G.fillStyle=l<-.55?pal[2]:l<.45?pal[1]:pal[0];G.fillRect(bx+xx,by+yy,1,1)}}
+  if(mo<=9)for(let i=0;i<16;i++)R(cx-28+sr()*56,base-72+sr()*36,2,2,mo===8?'#a8d04a':'#8b6b2a');
+ }
+ G=g0;TREE[mo]=c;return c;
+}
+function cloudCanvas(grey){const c=mk(48,16);const g0=G;G=c.getContext('2d');seedN=grey?3:9;const top=grey?'#c3c9ce':'#ffffff',bot=grey?'#9aa3aa':'#dfe8f0';
+ for(const [bx,by,rr] of [[12,10,6],[22,7,8],[34,9,7],[40,11,5]])for(let yy=-rr;yy<=rr;yy++)for(let xx=-rr;xx<=rr;xx++){if(xx*xx+yy*yy<=rr*rr&&by+yy<16){G.fillStyle=yy>2?bot:top;G.fillRect(bx+xx,by+yy,1,1)}}
+ G=g0;return c}
+const CLOUDS=[[30,24,1],[180,40,.6],[300,18,.8],[440,46,.5],[560,28,.7]];
+const DROPS=Array.from({length:150},()=>[Math.random()*W,Math.random()*H]);
+const BIRDS=[[0,40],[14,46]];
+let hover=null,G0=null;
+function busX(m){const S2=[[498,510,'in'],[510,536,'p'],[536,546,'out'],[828,840,'in'],[840,853,'p'],[853,863,'out'],[918,930,'in'],[930,942,'p'],[942,952,'out'],[1003,1015,'in'],[1015,1030,'p']];
+ for(const [a,b,k] of S2)if(m>=a&&m<b){const f=(m-a)/(b-a);return k==='p'?2:k==='in'?-80+82*f:2-82*f}return null}
+function drawBus(bx){const y=GY-24;
+ R(bx,y+2,64,19,'#f4f1e8');R(bx,y+2,64,2,'#dcd6c6');R(bx+60,y+4,4,15,'#e6e0d0');R(bx,y+13,64,3,'#2f6fb0');R(bx,y+19,64,2,'#9e9584');
+ for(let i=0;i<5;i++)R(bx+4+i*8,y+5,6,6,'#7fb6d6');R(bx+44,y+5,7,14,'#5b8fb9');R(bx+47,y+5,1,14,'#3d6f99');R(bx+55,y+5,6,7,'#9fd0ea');
+ R(bx+20,y-3,16,6,'#f4c542');R(bx+23,y-2,2,4,'#1b1b1b');R(bx+29,y-2,2,4,'#1b1b1b');R(bx+22,y-2,1,1,'#1b1b1b');R(bx+28,y-2,1,1,'#1b1b1b');
+ [8,46].forEach(o=>{R(bx+o,y+18,9,7,'#1b1b1b');R(bx+o+3,y+20,3,3,'#9a9a9a')});R(bx+63,y+15,1,3,'#ffd166');R(bx,y+15,1,2,'#e63946')}
+
+function draw(ts){
+ if(!BG){buildBG();buildShell();CLOUDC=[cloudCanvas(0),cloudCanvas(1)];G=ctx}
+ G=ctx;
+ if(!S){R(0,0,W,H,'#2a3566');return}
+ const m=S.min,rain=S.weather.rain,mo=pd(DAYS[Math.min(S.day,DAYS.length-1)]).getMonth();
+ let sky=skyAt(m);if(rain)sky=mix(sky,'#8a949c',.55);
+ const skyTop=mix(sky,'#1d2b5c',.22),skyBot=mix(sky,'#ffffff',.22);
+ for(let i=0;i<24;i++){R(0,i*13,W,13,mix(skyTop,skyBot,i/23))}
+ if(!rain&&m>515&&m<1010){const f=(m-515)/495,sx=40+f*560,sy=110-Math.sin(f*Math.PI)*84;ctx.fillStyle='rgba(255,230,160,.18)';ctx.beginPath();ctx.arc(sx,sy,18,0,7);ctx.fill();for(let yy=-6;yy<=6;yy++){const hw=Math.round(Math.sqrt(36-yy*yy));R(sx-hw,sy+yy,hw*2+1,1,'#ffe28a')}}
+ CLOUDS.forEach(c=>{const x=((c[0]+ts*5*c[2])%(W+80))-60;ctx.drawImage(CLOUDC[rain?1:0],x|0,c[1])});
+ if(!rain){BIRDS.forEach(([o,y])=>{const x=((ts*14+o*3)%(W+40))-20,f=Math.floor(ts*5+o)%2;R(x,y+f,2,1,'#2b2b2b');R(x+2,y+1-f,1,1,'#2b2b2b');R(x+3,y+f,2,1,'#2b2b2b')})}
+ ctx.drawImage(BG,0,0);
+ ctx.drawImage(treeCanvas(mo),83,GY-82);
+ ctx.drawImage(SHELL,0,0);
+ if(mo>=10)for(let i=0;i<14;i++)R(88+((i*37)%70),GY+(i%3),2,1,i%2?'#b5702f':'#d99a4a');
+ if(rain){R(0,GY,186,5,'rgba(60,70,90,.25)');[[96,30],[150,18],[20,14]].forEach(([px,pw])=>{R(px,GY+1,pw,2,mix(sky,'#ffffff',.2));const q=(ts*2+px)%1;R(px+pw*q,GY+1,2,1,'#ffffff')})}
+ const heatingNow=heatOK()&&m>=S.heatFrom&&m<=1000;
+ // ventanas con cielo
+ const pane=mix(sky,'#ffffff',.18),pane2=mix(sky,'#ffffff',.38);
+ for(const [x,y,w,h] of WINS){R(x,y,w,h,pane);for(let i=0;i<w;i++){if(i<h)R(x+i,y+h-1-i,1,1,pane2);if(i+3<h)R(x+i,y+h-4-i,1,1,pane2)}R(x+(w>>1),y,1,h,'#efe9dd');R(x,y+(h>>1),w,1,'#efe9dd');if(rain)for(let i=0;i<3;i++){const q=(ts*.7+i*.33+x*.01)%1;R(x+2+i*(w/3|0),y+q*h,1,2,'rgba(255,255,255,.7)')}}
+ if(heatingNow)for(const [x,y,w,h] of RADS){R(x,y,w,h,'rgba(255,110,60,.28)');const q=Math.floor(ts*4)%3;for(let i=q;i<w;i+=3)R(x+i,y-2-((i+q)%2),1,1,'rgba(255,200,160,.5)')}
+ for(const [cx,cy] of CLOCKS){R(cx-3,cy-3,7,7,'#3a3a3a');R(cx-2,cy-2,5,5,'#ffffff');const a=(m/60%12)/12*Math.PI*2,b=(m%60)/60*Math.PI*2;R(cx,cy,1,1,'#111');R(cx+Math.round(Math.sin(a)*1.4),cy-Math.round(Math.cos(a)*1.4),1,1,'#111');R(cx+Math.round(Math.sin(b)*2),cy-Math.round(Math.cos(b)*2),1,1,'#e63946')}
+ // humo de chimenea
+ if(heatingNow)for(let i=0;i<7;i++){const q=(i/7+ts*.12)%1;const s=3+q*5|0;ctx.fillStyle=`rgba(225,225,225,${.75-q*.75})`;ctx.fillRect(229+Math.sin(q*8+i)*3+q*14,54-q*44,s,s)}
+ // caldera y depósito
+ const cal=RM.cal,calKO=S.inc.some(i=>i.type==='caldera'&&i.st!=='done');
+ if(heatingNow){const f=Math.floor(ts*9)%3;R(cal.x+16,cal.y+27+f,10,7-f,'#ff7b1c');R(cal.x+18,cal.y+29,6,5,'#ffb347');R(cal.x+20,cal.y+31,2,3,'#ffe28a')}
+ if(calKO){const q=(ts*.8)%1;ctx.fillStyle=`rgba(60,60,60,${.6-q*.6})`;ctx.fillRect(cal.x+20+q*6,cal.y+20-q*14,4,4)}
+ {const hh=cal.h-18,lv=Math.round(hh*S.fuel/TANK);R(cal.x+64,cal.y+10+hh-lv,4,lv,S.fuel<360?'#ff6f59':'#d9a227')}
+ // pila de papeles y archivo
+ {const d=RM.dir,fy=d.y+d.h-4,n=Math.min(18,Math.ceil(docsPending().reduce((a,q)=>a+q.u-q.done,0)/3));for(let i=0;i<n;i++)R(d.x+5+((i*7)%3)-1,fy-10-i,8,1,i%3?'#ffffff':'#f3e3a8')}
+ {const a=RM.arq,fy=a.y+a.h-4,n=Math.min(30,docsPending().length*3+S.late*4);for(let i=0;i<n;i++){const col=i%7,row=(i/7)|0;R(a.x+96+col*9,fy-7-row*7,8,7,i%2?'#c4ae82':'#d9c7a0');R(a.x+96+col*9,fy-7-row*7,8,1,'#e8dcc0');R(a.x+99+col*9,fy-4-row*7,2,1,'#8a7350')}}
+ // vapor
+ const pr=RM.prof;{const q=(ts*.9)%1;R(pr.x+45+Math.sin(q*7),pr.y+pr.h-28-q*8,2,2,`rgba(255,255,255,${.7-q*.7})`)}
+ if(m>=660&&m<900){const c=RM.coc;for(let i=0;i<2;i++){const q=(ts*1.1+i*.5)%1;R(c.x+9+i*11+Math.sin(q*6),c.y+c.h-22-q*10,3,2,`rgba(255,255,255,${.75-q*.75})`)}}
+ // red de voleibol por la tarde
+ if(m>=960){const g=RM.gym,fy=g.y+g.h-4;R(g.x+44,fy-18,1,18,'#555555');R(g.x+22,fy-18,24,1,'#ffffff');for(let i=0;i<24;i+=3)R(g.x+22+i,fy-17,1,6,'rgba(255,255,255,.55)');R(g.x+22,fy-12,24,1,'#ffffff')}
+ // autobús
+ const bx=busX(m);if(bx!=null)drawBus(Math.round(bx));
+ // personas y mobiliario delantero ordenados por profundidad
+ const list=[];
+ for(const k of KIDS){if(k.z==='home')continue;const mode=k.z==='room'||k.z==='com'?'sit':'walk';let bob=0;
+  if(k.z==='room'){const tc=teacher(k.c);if(tc&&tc.st==='baja'&&!tc.hasSub&&m>=540&&m<840)bob=Math.abs(Math.sin(ts*8+k.ph))*3}
+  list.push({key:k.y,f:()=>drawKid(k,k.x,k.y-bob,mode,ts)})}
+ for(const f of FRONT)list.push(f);
+ people(list,ts);
+ list.sort((a,b)=>a.key-b.key);for(const it of list)it.f();
+ // balones
+ if(m>=690&&m<720){const x=120+Math.sin(ts*1.3)*42,y=GY-2-Math.abs(Math.sin(ts*5))*9;R(x,y,3,3,'#ffffff');R(x+1,y+1,1,1,'#1b1b1b')}
+ if(gymClass(m)||m>=960){const g=RM.gym,x=g.x+30+Math.sin(ts*1.7)*14,y=g.y+g.h-7-Math.abs(Math.sin(ts*4))*14;R(x,y,3,3,m>=960?'#f4c542':'#ff7f11')}
+ // capas de estado
+ for(const r of ROOMS){const rs=S.rooms[r.id],fy=r.y+r.h-4;
+  if(rs.temp<18&&!['cal','alm','arq'].includes(r.k)){G.fillStyle='rgba(130,185,255,.17)';G.fillRect(r.x,r.y,r.w,r.h);const sx=r.x+r.w-9,sy=r.y+4;R(sx+2,sy,1,5,'#e8f6ff');R(sx,sy+2,5,1,'#e8f6ff');R(sx+1,sy+1,1,1,'#e8f6ff');R(sx+3,sy+3,1,1,'#e8f6ff');R(sx+3,sy+1,1,1,'#e8f6ff');R(sx+1,sy+3,1,1,'#e8f6ff')}
+  const n=Math.floor(rs.dirt/9);for(let j=0;j<n;j++){const px=r.x+4+((j*37+r.x*3)%(r.w-8));R(px,fy+((j*7)%3),j%3?2:1,1,j%4===0?'#f6f1e4':'#5e4330')}
+ }
+ for(const r of ROOMS)if(rs2(r).temp<18&&WINS.length)for(const [x,y,w,h] of WINS)if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h){R(x,y,2,1,'#ffffff');R(x,y,1,2,'#ffffff');R(x+w-2,y+h-1,2,1,'#ffffff');R(x+w-1,y+h-2,1,2,'#ffffff')}
+ for(const i of openInc()){const r=RM[i.room],bx2=r.x+r.w-13,by=r.y+5+Math.round(Math.sin(ts*4)*1.5);
+  if(i.st==='open'){const c=Math.floor(ts*3)%2?'#ff3b30':'#c62828';R(bx2-1,by-1,11,12,'#1d1d1d');R(bx2,by,9,10,c);R(bx2+4,by+2,1,4,'#ffffff');R(bx2+4,by+7,1,1,'#ffffff');R(bx2+3,by+11,3,1,'#1d1d1d');R(bx2+4,by+10,1,2,c)}
+  else if(i.st==='wait'){R(bx2-1,by-1,11,12,'#1d1d1d');R(bx2,by,9,10,'#9a9a9a');R(bx2+2,by+2,5,1,'#ffffff');R(bx2+3,by+3,3,2,'#f4c542');R(bx2+4,by+5,1,1,'#f4c542');R(bx2+3,by+6,3,2,'#f4c542');R(bx2+2,by+8,5,1,'#ffffff')}
+  if(i.type==='fluor'&&i.st==='open'&&Math.random()<.35){G.fillStyle='rgba(0,0,0,.3)';G.fillRect(r.x,r.y,r.w,r.h)}
+  if(i.type==='gotera'&&i.st==='open'){const q=(ts*1.6)%1;R(r.x+(r.w>>1),r.y+3+q*(r.h-12),1,2,'#7fc8ff');R(r.x+(r.w>>1)-4,r.y+r.h-9,9,5,'#8a8a8a');R(r.x+(r.w>>1)-3,r.y+r.h-8,7,1,'#7fc8ff')}
+ }
+ // luz: exterior en penumbra, aulas iluminadas
+ const d=Math.min(.55,darkAt(m)+(rain?.1:0));
+ if(d>.01){
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);for(const r of ROOMS)ctx.rect(r.x+r.w,r.y,-r.w,r.h);ctx.fillStyle=`rgba(18,24,58,${d})`;ctx.fill('evenodd');ctx.restore();
+  G.fillStyle=`rgba(18,24,58,${d*.2})`;for(const r of ROOMS)G.fillRect(r.x,r.y,r.w,r.h);
+  if(d>.12){for(const [x,y,w,h] of HWIN)R(x,y,w,h,'#ffd27a');ctx.fillStyle=`rgba(255,220,140,${d*.5})`;ctx.beginPath();ctx.arc(85,GY-36,12,0,7);ctx.fill()}
+ }
+ for(const [cx,cy,r] of LAMPS){if(S.inc.some(i=>i.type==='fluor'&&i.room===r.id&&i.st==='open')&&Math.random()<.4)continue;
+  ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();const g=ctx.createRadialGradient(cx,cy,1,cx,cy+8,r.w*.6);g.addColorStop(0,`rgba(255,236,180,${.16+d*.5})`);g.addColorStop(1,'rgba(255,236,180,0)');ctx.fillStyle=g;ctx.fillRect(r.x,r.y,r.w,r.h);ctx.restore()}
+ // lluvia
+ if(rain){ctx.fillStyle='rgba(205,225,240,.6)';for(const dr of DROPS){dr[1]+=4.5;dr[0]-=1.2;if(dr[1]>GY+2){dr[1]=-6;dr[0]=Math.random()*(W+60)}ctx.fillRect(dr[0]|0,dr[1]|0,1,3);ctx.fillRect((dr[0]|0)-1,(dr[1]|0)+3,1,2)}
+  for(let i=0;i<10;i++){const x=Math.random()*W;R(x,GY-1,1,1,'#dbe9f2');R(x-1,GY-2,1,1,'#dbe9f2');R(x+1,GY-2,1,1,'#dbe9f2')}}
+ // etiquetas
+ for(const r of ROOMS){const s=tx(r.lb),w=s.length*4+3;R(r.x+4,r.y+4,w,8,'rgba(17,26,24,.8)');R(r.x+4,r.y+4,1,8,{aula:'#8fd3ff',inf:'#ffd166',bib:'#7bd88f',com:'#ffb38a',coc:'#ffb38a',gym:'#ff7059'}[r.k]||'#c7b8ff');txt(s,r.x+6,r.y+5,'#f6f1e4')}
+ if(hover){const r=RM[hover];if(r){R(r.x,r.y,r.w,1,'#f4c542');R(r.x,r.y+r.h-1,r.w,1,'#f4c542');R(r.x,r.y,1,r.h,'#f4c542');R(r.x+r.w-1,r.y,1,r.h,'#f4c542');[[0,0],[r.w-4,0],[0,r.h-4],[r.w-4,r.h-4]].forEach(([a,b])=>R(r.x+a,r.y+b,4,4,'rgba(244,197,66,.6)'))}}
+}
+const rs2=r=>S.rooms[r.id];
+function people(list,ts){
+ const m=S.min;if(m<500||m>=1025)return;
+ const A=(x,y,pal,walk,ph)=>list.push({key:y,f:()=>drawAdult(x,y,pal,walk,ts,ph)});
+ const Sd=(x,y,pal)=>list.push({key:y-1,f:()=>drawSeated(x,y,pal)});
+ for(const c of CLASSES){const r=RM[c],x=teacher(c),fy=r.y+r.h-4;if(m<540||m>=840||gymClass(m)===c)continue;
+  const tx0=r.x+27+Math.round(Math.sin(ts*.7+c.length*2)*2);
+  if(x.st==='baja')A(tx0,fy,x.hasSub?PAL.sub:PAL.guard,false);else{const p=x.mood<35?Object.assign({},TPAL[c],{T:'#7a7a7a',D:'#5a5a5a',B:'#9a9a9a'}):TPAL[c];A(tx0,fy,p,Math.abs(Math.sin(ts*.7+c.length*2))>.9)}}
+ const ef=teacher('ef');if(gymClass(m)&&(ef.st==='ok'||ef.hasSub)){const g=RM.gym;A(g.x+24+Math.round(Math.sin(ts*.9)*6),g.y+g.h-4,ef.st==='ok'?TPAL.ef:PAL.sub,true)}
+ if(m>=960){const g=RM.gym;if(ef.st==='ok')A(g.x+14,g.y+g.h-4,TPAL.ef,false)}
+ const d=RM.dir;Sd(d.x+13,d.y+d.h-4,PAL.dir);
+ const cs=RM.cons;A(cs.x+14,cs.y+cs.h-5,PAL.cons,false);
+ const pf=RM.prof,pfy=pf.y+pf.h-4;['ing','mus'].forEach((id,i)=>{const x=teacher(id);if(x.st==='ok'&&(m<690||m>=720))Sd(pf.x+10+i*12,pfy-1,TPAL[id])});
+ if(m>=690&&m<720){A(pf.x+44,pfy,TPAL.p6,false);A(140+Math.round(Math.sin(ts*.5)*10),GY,PAL.pat,true)}
+ if(m>=640&&m<930){const c=RM.coc,cy=c.y+c.h-5;A(c.x+9,cy,PAL.cook,false);A(c.x+21,cy,PAL.cook2,false,1)}
+ if(m>=840&&m<930){const c=RM.com;A(c.x+66,c.y+c.h-4,PAL.mon,true,2)}
+ for(const i of S.inc){if(i.st!=='rep')continue;const r=RM[i.room];A(r.x+r.w-20,r.y+r.h-4,PAL.work,false);list.push({key:r.y+r.h,f:()=>{R(r.x+r.w-12,r.y+r.h-9,5,5,'#ff7f11');R(r.x+r.w-11,r.y+r.h-7,3,1,'#ffffff')}})}
+}
+
+/* ================= INTERFAZ ================= */
+const IC={
+ money:'<svg viewBox="0 0 24 24" fill="none" stroke="#f4c542" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h5v4h-5z"/><path d="M6 6l9-3 1 3"/></svg>',
+ cla:'<svg viewBox="0 0 24 24" fill="none" stroke="#8fd3ff" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 5"/></svg>',
+ fam:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffb38a" stroke-width="2"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
+ edi:'<svg viewBox="0 0 24 24" fill="none" stroke="#a6e3a1" stroke-width="2"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 21v-5h4v5M8 11h2M14 11h2"/></svg>',
+ bur:'<svg viewBox="0 0 24 24" fill="none" stroke="#c7b8ff" stroke-width="2"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/><path d="M4 6v15h11"/></svg>',
+ ene:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff7059" stroke-width="2"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><path d="M11 8l-3 5h4l-2 4"/></svg>'
+};
+const NAV=[['centro','<path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-5h4v5"/>'],['claustro','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 5"/>'],['familias','<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'],['comedor','<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 0-3 3-3 6s1 4 3 4v8"/>'],['prov','<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'],['cal','<path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z"/>'],['bur','<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>'],['fin','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
+function buildStatic(){
+ document.documentElement.lang=lang;
+ $('nav').innerHTML=NAV.map(([k,p])=>`<button data-act="nav" data-v="${k}" id="nv-${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${t(k==='prov'?'n_prov':k==='cal'?'n_cal':k==='bur'?'n_bur':k==='fin'?'n_fin':'n_'+k)}</button>`).join('');
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ $('lg-es').classList.toggle('on',lang==='es');$('lg-gl').classList.toggle('on',lang==='gl');
+ $('cafeL').textContent=t('cafe');$('hint').textContent=t('hint');
+}
+function refreshUI(full){
+ const cl=claustro(),ed=edificio(),pend=docsPending();
+ const stats=[['money',fmt(S.money)+' €',S.money<0],['cla',Math.round(cl)+' %',cl<40],['fam',Math.round(S.fam)+' %',S.fam<40],['edi',ed+' %',ed<50],['bur',pend.length+(S.req?` · ${S.req}⚠`:''),pend.some(d=>d.due-S.day<=1)],['ene',Math.round(S.energy)+' %',S.energy<25]];
+ $('stats').innerHTML=stats.map(([k,v,b])=>`<div class="st${b?' bad':''}">${IC[k]}<div><span>${t(k)}</span><b>${v}</b></div></div>`).join('');
+ const hh=Math.floor(S.min/60),mm=Math.floor(S.min%60);$('clk').textContent=pad(Math.min(hh,17))+':'+pad(hh>=17?0:mm);
+ $('dt').textContent=dateLbl(S.day);
+ $('wxt').textContent=S.weather.t+' °C';$('wxp').textContent=S.weather.storm?(lang==='gl'?'Temporal':'Temporal'):S.weather.rain?(lang==='gl'?'Chuvia':'Lluvia'):(lang==='gl'?'Ceo limpo':'Despejado');
+ $('wxi').innerHTML=S.weather.rain?'<rect x="3" y="4" width="10" height="5" fill="#b7bec4"/><rect x="5" y="2" width="5" height="2" fill="#b7bec4"/><rect x="4" y="11" width="1" height="3" fill="#7fc8ff"/><rect x="8" y="10" width="1" height="3" fill="#7fc8ff"/><rect x="12" y="11" width="1" height="3" fill="#7fc8ff"/>':'<rect x="5" y="5" width="6" height="6" fill="#ffe28a"/><rect x="7" y="1" width="2" height="2" fill="#ffe28a"/><rect x="7" y="13" width="2" height="2" fill="#ffe28a"/><rect x="1" y="7" width="2" height="2" fill="#ffe28a"/><rect x="13" y="7" width="2" height="2" fill="#ffe28a"/>';
+ document.querySelectorAll('#spd [data-act=speed]').forEach(b=>b.classList.toggle('on',+b.dataset.v===speed&&!ff));
+ // incidencias
+ const oi=openInc();$('incN').textContent=oi.length;$('incN').className='cnt'+(oi.length?'':' z');
+ $('incL').innerHTML=oi.length?oi.map(i=>{const d=INCM[i.type];return`<button class="it${i.st==='open'?' urg':''}" data-act="inc" data-u="${i.uid}"><i style="background:${i.st==='open'?'#ff8b7b':'#f4a261'}">${'!'.repeat(d.sev)}</i><div><b>${tx(d.n)}</b><span>${tx(RM[i.room].n)} · ${i.st==='open'?t('open'):(i.st==='rep'?t('inrep'):t('waitc'))+' · '+i.days+' '+t('days')}</span></div></button>`}).join(''):`<div class="empty">${t('allok')}</div>`;
+ // bandeja
+ $('inbN').textContent=S.inbox.length;$('inbN').className='cnt'+(S.inbox.length?'':' z');
+ $('inbL').innerHTML=S.inbox.length?S.inbox.map(it=>{const c=CARDS[it.id],w=WHO[c.who]||WHO.dir,v=cardView(it),left=Math.max(0,(it.exp-S.clock)/60);return`<button class="it${c.urg?' urg':''}" data-act="card" data-u="${it.uid}"><i style="background:${w[2]}">${(lang==='gl'?w[1]:w[0])[0]}</i><div><b>${v.tt}</b><span>${lang==='gl'?w[1]:w[0]} · ${t('expires')} ${left<1?Math.ceil(left*60)+' '+t('time'):left.toFixed(1)+' '+t('h')}</span></div></button>`}).join(''):`<div class="empty">${t('noinbox')}</div>`;
+ // objetivos
+ $('dayN').textContent=`${t('day')} ${S.day+1} / ${DAYS.length}`;
+ const O=objectives();
+ $('objL').innerHTML=O.map(o=>`<div class="ob"><div><span>${o.n}</span><em class="${o.st}">${o.v}</em></div><div class="pb"><i style="width:${Math.round(clamp(o.p*100))}%;${o.st==='ko'?'background:var(--co)':''}"></i></div></div>`).join('');
+ // punto de aviso en nav
+ const dotB=document.getElementById('nv-bur');if(dotB&&!dotB.querySelector('.dot')&&pend.some(d=>d.due-S.day<=2))dotB.insertAdjacentHTML('beforeend','<span class="dot"></span>');if(dotB&&!pend.some(d=>d.due-S.day<=2))dotB.querySelector('.dot')?.remove();
+ if(full&&sheetOpen)renderSheet(sheetOpen);
+}
+function objectives(){
+ const cl=claustro(),total=S.ontime+S.late;
+ return[
+  {n:t('o1'),v:Math.round(S.fam)+'/70',p:S.fam/70,st:S.fam>=70?'ok':''},
+  {n:t('o2'),v:Math.round(cl)+'/65',p:cl/65,st:cl>=65?'ok':''},
+  {n:t('o3'),v:S.late?`${S.late} ${t('late')}`:`${S.ontime} ${t('ontime')}`,p:S.late?1:Math.min(1,S.ontime/8),st:S.late?'ko':(S.ontime>=1?'':'')},
+  {n:t('o4'),v:S.insp===1?t('passed'):S.insp===-1?t('failed'):t('pend'),p:S.insp?1:Math.min(1,S.day/dayIdx('2026-11-25')),st:S.insp===1?'ok':S.insp===-1?'ko':''},
+  {n:t('o5'),v:S.abs<0?'✘':Math.max(0,S.abs)+'/4',p:S.abs<0?1:S.abs/4,st:S.abs===4?'ok':S.abs<0?'ko':''},
+  {n:t('o6'),v:fmt(S.money)+' €',p:S.money>0?1:0,st:S.money>=0?'ok':'ko'}
+ ];
+}
+
+/* ===== paneles ===== */
+let sheetOpen=null;
+function renderSheet(k){
+ sheetOpen=k;document.querySelectorAll('.side button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));
+ const head=(ti,d)=>`<div class="sh-h"><h2>${ti}</h2><button class="ib" data-act="sclose" aria-label="${t('close')}">✕</button></div><p>${d}</p>`;
+ let h='';
+ if(k==='centro'){
+  h=head(t('c_title'),t('c_desc'))+ROOMS.map(r=>{const rs=S.rooms[r.id],inc=openInc().filter(i=>i.room===r.id);return`<div class="row"><div class="g"><b>${tx(r.n)}</b><small>${r.kids?r.kids+' '+t('kids')+' · ':''}${inc.length?inc.map(i=>tx(INCM[i.type].n)).join(', '):t('allok')}</small></div><div><small>${t('temp')}</small><b class="${rs.temp<18?'neg':''}">${rs.temp.toFixed(1)} °C</b></div><div><small>${t('dirt')}</small><b class="${rs.dirt>50?'neg':''}">${Math.round(rs.dirt)} %</b></div></div>`}).join('');
+ }
+ if(k==='claustro'){
+  const wk=Math.floor(S.day/5);
+  h=head(t('n_claustro'),t('cl_desc'))+`<div class="row"><div class="g"><b>${t('bfast')}</b><small>${t('bfastD')}</small></div><button class="btn" data-act="bfast" ${S.bfast===wk?'disabled':''}>☕</button></div>`+
+  S.teachers.map(x=>{const role=x.r&&x.r!=='gym'?`${t('teacher')} · ${tx(RM[x.r].n)}`:tx(ROLE[x.id]);const st=x.st==='baja'?`<b class="neg">${t('onleave')} (${x.bd} ${t('days')})</b> · ${x.hasSub?t('sub'):x.subReq?t('subin')+' '+x.sub+' '+t('days'):t('guard')}`:'';
+   return`<div class="row">${AVC(x.id)}<div class="g"><b>${x.n}${x.jefa?(lang==='gl'?' · Xefa de estudos':' · Jefa de estudios'):''}</b><small>${role}</small><small><i>${tx(TRAIT[x.tr])}</i></small>${st?`<small>${st}</small>`:''}<div class="pb"><i style="width:${Math.round(x.mood)}%;background:${x.mood<35?'var(--co)':x.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${x.id}" ${x.talk===S.day||x.st==='baja'?'disabled':''}>${t('talk')}</button></div>`}).join('');
+ }
+ if(k==='familias'){
+  const st=[t('ab1'),t('ab2'),t('ab3'),t('ab4')];
+  h=head(t('n_familias'),t('fa_desc'))+`<div class="kv"><div><span>${t('fam')}</span><b>${Math.round(S.fam)} %</b></div><div><span>ANPA</span><b>${S.fam>65?'😊':S.fam>40?'😐':'😠'}</b></div></div>
+  <div class="row"><div class="g"><b>${t('news')}</b><small>${t('newsD')}</small></div><button class="btn" data-act="news" ${S.news===S.day?'disabled':''}>+</button></div>
+  <h3>${t('absT')}</h3>${S.abs===0?`<p>${t('absNone')}</p>`:`<div class="steps">${st.map((s,i)=>`<div class="${S.abs<0&&i>0?'ko':Math.abs(S.abs)>i||(S.abs>0&&S.abs>i)?'on':''}">${s}</div>`).join('')}</div><p>${S.abs<0?(lang==='gl'?'O caso quedou sen encarreirar. A Inspección vai preguntar.':'El caso se ha quedado sin encauzar. Inspección va a preguntar.'):S.abs===4?(lang==='gl'?'Caso encarreirado. Bo traballo.':'Caso encauzado. Buen trabajo.'):(lang==='gl'?'Protocolo en marcha: atende as cartas que vaian chegando.':'Protocolo en marcha: atiende las cartas que vayan llegando.')}</p>`}`;
+ }
+ if(k==='comedor'){
+  const c=prov('cat'),net=S.comens*(FEE-c.c);
+  h=head(t('n_comedor'),t('co_desc'))+`<div class="kv"><div><span>${t('comens')}</span><b>${S.comens}</b></div><div><span>${t('fee')}</span><b>${FEE.toFixed(2)} €</b></div><div><span>${t('menuCost')}</span><b>${c.c.toFixed(2)} €</b></div><div><span>${t('net')}</span><b class="${net<0?'neg':'pos'}">${net>0?'+':''}${fmt(net)} €</b></div></div>
+  <div class="row"><div class="g"><small>${t('menuT')}</small><b>${tx(MENUS[S.menu])}</b></div></div>
+  <div class="row"><div class="g"><small>${t('cat')}</small><b>${c.n}</b><small>${t('quality')}: <span class="stars">${stars(catQ())}</span></small></div><button class="btn s" data-act="nav" data-v="prov">${t('n_prov')}</button></div>`;
+ }
+ if(k==='prov'){
+  h=head(t('n_prov'),t('pr_desc'))+['limp','cat','gas','man'].map(cat=>{const mk=pd(DAYS[S.day]).getMonth(),ch=S.provCh[cat]===mk;
+   return`<h3>${t(cat)}</h3>`+PROV[cat].map(p=>{const on=S.prov[cat]===p.id;const price=cat==='limp'?fmt(p.c)+' €'+t('permonth'):cat==='cat'?p.c.toFixed(2)+' €'+t('permenu'):cat==='gas'?p.c.toFixed(2)+' €'+t('perl'):'×'+p.c.toFixed(2)+' · '+p.d+' '+t('dly');
+    return`<div class="row prov${on?' on':''}"><div class="g"><b>${p.n}</b><small>${price}</small><small>${t('quality')} <span class="stars">${stars(p.q)}</span> · ${t('reliab')} <span class="stars">${stars(p.rel)}</span></small></div>${on?`<small>${t('current')}</small>`:`<button class="btn s" data-act="prov" data-c="${cat}" data-v="${p.id}" ${ch?'disabled title="'+t('changedM')+'"':''}>${t('choose')}</button>`}</div>`}).join('')+(ch?`<p>${t('changedM')}</p>`:'')}).join('');
+ }
+ if(k==='cal'){
+  const g=prov('gas'),ko=S.inc.some(i=>i.type==='caldera'&&i.st!=='done'),ts=classTemps(),av=ts.reduce((a,b)=>a+b,0)/ts.length;
+  h=head(t('n_cal'),t('ca_desc'))+(ko?`<div class="row" style="background:#5a2a22"><b>${t('boilerKO')}</b></div>`:'')+
+  `<div class="kv"><div><span>${t('fuel')}</span><b class="${S.fuel<360?'neg':''}">${fmt(S.fuel)} L</b><div class="pb"><i style="width:${S.fuel/TANK*100}%;background:var(--y)"></i></div></div><div><span>${t('avgT')}</span><b class="${av<18?'neg':''}">${av.toFixed(1)} °C</b></div><div><span>${lang==='gl'?'Fóra':'Fuera'}</span><b>${S.weather.t} °C</b></div></div>
+  <div class="row"><div class="g"><b>${S.heat?t('heatOn'):t('heatOff')}</b><small>${FUELH} L/h · ${fmt(FUELH*g.c)} €/h</small></div><button class="btn" data-act="heat">${S.heat?t('turnOff'):t('turnOn')}</button></div>
+  <div class="row"><div class="g"><b>${t('from')}</b></div>${[420,450,480,510].map(v=>`<button class="btn ${S.heatFrom===v?'':'s'}" data-act="heatfrom" data-v="${v}">${Math.floor(v/60)}:${pad(v%60)}</button>`).join('')}</div>
+  <h3>${t('order')} · ${g.n} (${g.c.toFixed(2)} €${t('perl')})</h3>
+  <div class="row">${[500,1000,2000].map(l=>`<button class="btn s" data-act="fuel" data-v="${l}">${fmt(l)} L · ${fmt(l*g.c)} €</button>`).join('')}</div>
+  ${S.deliv.map(d=>`<div class="row"><b>${fmt(d.l)} L</b><small>${t('arrives')} ${Math.max(1,d.day-S.day)} ${t('days')}</small></div>`).join('')}`;
+ }
+ if(k==='bur'){
+  const pend=docsPending();
+  h=head(t('n_bur'),t('bu_desc'))+`<div class="kv"><div><span>${t('bur')}</span><b>${pend.length}</b></div><div><span>${t('req')}</span><b class="${S.req?'neg':''}">${S.req} / 3</b></div><div><span>${t('ene')}</span><b>${Math.round(S.energy)} %</b></div></div>`+
+  (pend.length?pend.sort((a,b)=>a.due-b.due).map(d=>{const left=d.due-S.day;return`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><b>${tx(d.n)}</b><small class="${left<=1?'neg':''}">${t('dueIn')}: ${left<0?t('overdue'):left===0?t('today'):left+' '+t('days')}</small></div>
+  ${d.rw?`<small>${t('reward')}: ${chips(d.rw).replace(/<[^>]+>/g,' ')}</small>`:''}<div class="pb"><i style="width:${d.done/d.u*100}%"></i></div><small>${d.done} / ${d.u}</small>
+  <button class="stamp" data-act="stamp" data-v="${d.id}">${t('stamp')} ✦</button>
+  ${d.u-d.done>2?`<button class="btn s" style="margin-top:6px;width:100%" data-act="deleg" data-v="${d.id}">${t('deleg')} · <small style="display:inline">${t('delegD')}</small></button>`:''}</div>`}).join(''):`<p>${t('noDocs')}</p>`);
+ }
+ if(k==='fin'){
+  h=head(t('n_fin'),t('fi_desc'))+`<div class="kv"><div><span>${t('money')}</span><b class="${S.money<0?'neg':''}">${fmt(S.money)} €</b></div><div><span>${t('limp')}</span><b>${fmt(prov('limp').c)} €${t('permonth')}</b></div><div><span>${t('net')} (${t('n_comedor')})</span><b>${fmt(S.comens*(FEE-prov('cat').c))} €</b></div></div>
+  <h3>${t('lastMov')}</h3><div class="log">${S.log.map(l=>`<div><span>${dateLbl(l.d)} · ${tx(l.t)}</span><b class="${l.m<0?'neg':'pos'}">${l.m>0?'+':''}${fmt(l.m)} €</b></div>`).join('')}</div>`;
+ }
+
+ if(k.startsWith('room:')){
+  const r=RM[k.slice(5)],rs=S.rooms[r.id],inc=S.inc.filter(i=>i.room===r.id&&i.st!=='done'),tch=CLASSES.includes(r.id)?teacher(r.id):r.id==='gym'?teacher('ef'):null;
+  const extraAv=r.id==='cons'?`<div class="row">${AVC('cons')}<div class="g"><b>Manolo</b><small>${lang==='gl'?'Conserxe. Xubílase en xuño (recórdacho a diario).':'Conserje. Se jubila en junio (te lo recuerda a diario).'}</small></div></div>`:r.id==='dir'?`<div class="row">${AVC('dir')}<div class="g"><b>${lang==='gl'?'Ti':'Tú'}</b><small>${t('ene')}: ${Math.round(S.energy)} %</small></div></div>`:'';
+  const link={cal:'cal',com:'comedor',coc:'comedor',dir:'bur',arq:'bur',prof:'claustro',alm:'prov'}[r.k];
+  h=head(tx(r.n),r.kids?`${r.kids} ${t('kids')}`:'')+(RIMG[r.k]?`<img src="${RIMG[r.k]}" alt="" style="width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;border:2px solid var(--line);display:block;margin-bottom:8px">`:'')+`<canvas id="zc" width="${(r.w+8)*5}" height="${(r.h+8)*5}" style="width:100%;height:auto;image-rendering:pixelated;border-radius:10px;border:2px solid var(--line);display:block;background:#0b1210"></canvas>`+
+  `<div class="kv"><div><span>${t('temp')}</span><b class="${rs.temp<18?'neg':''}">${rs.temp.toFixed(1)} °C</b></div><div><span>${t('dirt')}</span><b class="${rs.dirt>50?'neg':''}">${Math.round(rs.dirt)} %</b></div><div><span>${t('incid')}</span><b class="${inc.length?'neg':''}">${inc.length}</b></div></div>`+
+  inc.map(i=>`<div class="row"><div class="g"><b>${tx(INCM[i.type].n)}</b><small>${i.st==='open'?t('open'):(i.st==='rep'?t('inrep'):t('waitc'))+' · '+i.days+' '+t('days')}</small></div>${i.st==='open'?`<button class="btn" data-act="inc" data-u="${i.uid}">${t('resolve')}</button>`:''}</div>`).join('')+
+  extraAv+(tch?`<div class="row">${AVC(tch.id)}<div class="g"><b>${tch.n}</b><small>${tx(TRAIT[tch.tr])}</small>${tch.st==='baja'?`<small class="neg">${t('onleave')} · ${tch.hasSub?t('sub'):t('guard')}</small>`:''}<div class="pb"><i style="width:${Math.round(tch.mood)}%;background:${tch.mood<35?'var(--co)':tch.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${tch.id}" ${tch.talk===S.day||tch.st==='baja'?'disabled':''}>${t('talk')}</button></div>`:'')+
+  `<div class="row"><div class="g"><b>${t('cleanX')}</b><small>${t('cleanD')}</small></div><button class="btn s" data-act="clean" data-v="${r.id}" ${(S.cleaned||{})[r.id]===S.day?'disabled':''}>−40 €</button></div>`+
+  (link?`<button class="btn" style="width:100%;margin-top:6px" data-act="nav" data-v="${link}">${t('goPanel')}: ${t(link==='cal'?'n_cal':link==='bur'?'n_bur':link==='prov'?'n_prov':'n_'+link)}</button>`:'');
+ }
+ $('sheetB').innerHTML=h;$('sheet').hidden=false;
+}
+const stars=q=>'★'.repeat(Math.round(q*5))+'☆'.repeat(5-Math.round(q*5));
+
+/* ===== modal, toasts ===== */
+function showModal(){$('modal').hidden=false;setTimeout(()=>$('memo').querySelector('button')?.focus(),30)}
+function closeModal(){$('modal').hidden=true;modalOpen=null}
+function toast(msg,kind){const d=document.createElement('div');d.className='toast'+(kind?' '+kind:'');d.textContent=msg;$('toasts').prepend(d);const all=$('toasts').children;while(all.length>4)all[all.length-1].remove();setTimeout(()=>d.remove(),4200)}
+
+/* ===== pantallas ===== */
+function hasSave(){try{return !!localStorage.getItem('coleTycoon.v1')}catch(e){return false}}
+function save(quiet){try{localStorage.setItem('coleTycoon.v1',JSON.stringify(S));if(!quiet)toast(t('saved'),'good')}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('coleTycoon.v1'));if(s&&s.v===1&&!s.over){S=s;return true}}catch(e){}return false}
+function intro(){
+ $('ov').hidden=false;
+ $('ovb').innerHTML=`<div style="display:flex;gap:14px;align-items:center"><img src="img/dir.webp" alt="" style="width:92px;height:92px;border-radius:14px;border:3px solid var(--line)"><div><h1>COLE TYCOON</h1><p style="color:var(--y);font-family:var(--pix);margin:4px 0 0">CEIP Os Castiñeiros · ${lang==='gl'?'1º trimestre':'1er trimestre'}</p></div></div>
+ <p>${t('intro1')}</p><h2>${t('how')}</h2><ul><li>${t('h1')}</li><li>${t('h2')}</li><li>${t('h3')}</li><li>${t('h4')}</li></ul>
+ <div class="lang" style="display:inline-flex"><button data-act="lang" data-v="es" class="${lang==='es'?'on':''}">Castellano</button><button data-act="lang" data-v="gl" class="${lang==='gl'?'on':''}">Galego</button></div>
+ <div class="acts">${hasSave()?`<button class="btn" data-act="cont">${t('cont')}</button><button class="btn s" data-act="start">${t('newg')}</button>`:`<button class="btn" data-act="start">${t('start')}</button>`}</div>
+ <p style="font-size:12px;color:var(--mut);margin-top:14px">${t('madeby')}</p>`;
+}
+function menu(){
+ prevSpeed=speed;speed=0;$('ov').hidden=false;
+ $('ovb').innerHTML=`<h1>COLE TYCOON</h1><div class="acts"><button class="btn" data-act="resume">${t('resume')}</button><button class="btn s" data-act="save">${lang==='gl'?'Gardar':'Guardar'}</button><button class="btn s" data-act="start">${t('newg')}</button></div><h2>${t('how')}</h2><ul><li>${t('h1')}</li><li>${t('h2')}</li><li>${t('h3')}</li><li>${t('h4')}</li></ul>`;
+}
+function gameOver(k){
+ closeModal();$('sheet').hidden=true;
+ const M={fam:['La ANPA ha recogido 300 firmas pidiendo tu dimisión. Algunas son de abuelos sin nietos en el centro.','A ANPA recolleu 300 sinaturas pedindo a túa dimisión. Algunhas son de avós sen netos no centro.'],
+  cla:['El claustro aprueba una moción de censura por unanimidad. Hasta Tucho ha dejado la gaita para votar.','O claustro aproba unha moción de censura por unanimidade. Ata Tucho deixou a gaita para votar.'],
+  money:['La Consellería interviene las cuentas del centro. Te han dejado una calculadora y una mirada de decepción.','A Consellería intervén as contas do centro. Deixáronche unha calculadora e unha mirada de decepción.'],
+  req:['Tercer requerimiento de Inspección. Se abre expediente y te asignan una inspectora solo para ti.','Terceiro requirimento de Inspección. Ábrese expediente e asígnanche unha inspectora só para ti.']};
+ try{localStorage.removeItem('coleTycoon.v1')}catch(e){}
+ $('ov').hidden=false;
+ $('ovb').innerHTML=`<h1>${t('lose')}</h1><p style="font-size:18px;margin:14px 0">${tx(M[k])}</p><p style="color:var(--mut)">${dateLbl(S.day)} · ${t('day')} ${S.day+1} / ${DAYS.length}</p><div class="acts"><button class="btn" data-act="start">${t('again')}</button></div>`;
+}
+function finish(){
+ S.over=true;closeModal();$('sheet').hidden=true;S.day=DAYS.length-1;
+ const O=objectives();const pass=[S.fam>=70,claustro()>=65,S.late===0,S.insp===1,S.abs===4,S.money>=0];
+ const n=pass.filter(Boolean).length;
+ const CM=[['El claustro ya está buscando a tu sustituto. En Abalar.','O claustro xa busca o teu substituto. En Abalar.'],['Has sobrevivido, que no es poco. En enero, más.','Sobreviviches, que non é pouco. En xaneiro, máis.'],['Un trimestre digno. Manolo te ha guardado el último turrón.','Un trimestre digno. Manolo gardouche o último turrón.'],['Las familias hablan bien de ti en el grupo de WhatsApp. Casi todas.','As familias falan ben de ti no grupo de WhatsApp. Case todas.'],['Tucho ha compuesto una muiñeira en tu honor. Es larga.','Tucho compuxo unha muiñeira na túa honra. É longa.']];
+ const cm=n<=1?CM[0]:n<=2?CM[1]:n<=3?CM[2]:n<=5?CM[3]:CM[4];
+ try{localStorage.removeItem('coleTycoon.v1')}catch(e){}
+ $('ov').hidden=false;
+ $('ovb').innerHTML=`<h1>${t('report')}</h1><p style="color:var(--mut)">CEIP Os Castiñeiros · 22 ${MO[lang][11]} 2026</p>
+ ${O.map((o,i)=>`<div class="grade"><span>${o.n}</span><b class="${pass[i]?'pos':'neg'}">${pass[i]?'✔':'✘'} ${o.v}</b></div>`).join('')}
+ <div class="final">${t('grades')[n]}</div><p>${tx(cm)}</p>
+ <div class="acts"><button class="btn" data-act="start">${t('again')}</button></div>`;
+}
+
+/* ===== acciones ===== */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+ if(a==='lang'){lang=v;try{localStorage.setItem('coleTycoon.lang',v)}catch(er){}buildStatic();if(S)refreshUI(true);if(!started)intro();else if(modalOpen){const mo=modalOpen;closeModal();mo.type==='card'?openCard(mo.uid):showInc(mo.uid)}return}
+ if(a==='start'){newGame();started=true;speed=1;$('ov').hidden=true;refreshUI(true);return}
+ if(a==='cont'){if(load()){started=true;speed=0;$('ov').hidden=true;lastHour=Math.floor(S.min/60);for(const k of KIDS){k.z='home'}refreshUI(true)}return}
+ if(a==='resume'){$('ov').hidden=true;speed=prevSpeed;return}
+ if(!S)return;
+ if(a==='menu'){menu();return}
+ if(a==='save'){save();return}
+ if(a==='speed'){speed=+v;ff=false;refreshUI();return}
+ if(a==='ff'){ff=true;return}
+ if(a==='coffee'){if(S.coffee>=3){toast(t('coffeeNo'),'bad');return}S.coffee++;S.energy=clamp(S.energy+15);S.money-=1.2;toast('☕ +15 '+t('ene'));refreshUI();return}
+ if(a==='nav'){renderSheet(v);return}
+ if(a==='sclose'){$('sheet').hidden=true;sheetOpen=null;document.querySelectorAll('.side button').forEach(x=>x.classList.remove('on'));return}
+ if(a==='card'){openCard(+b.dataset.u);return}
+ if(a==='inc'){showInc(+b.dataset.u);return}
+ if(a==='choose'){choose(+b.dataset.u,+b.dataset.i);return}
+ if(a==='incopt'){incOpt(+b.dataset.u,v);return}
+ if(a==='mclose'){closeModal();return}
+ if(a==='stamp'){const d=S.papers.find(x=>x.id===+v);if(!d||d.done)return;if(S.energy<2){toast(t('tired'),'bad');return}
+  S.energy=clamp(S.energy-2);S.min=Math.min(1019,S.min+10);S.clock+=10;d.done++;b.animate&&b.animate([{transform:'scale(.92) rotate(-2deg)'},{transform:'none'}],{duration:160});
+  if(d.done>=d.u){d.done=d.u;docDone(d)}refreshUI(true);return}
+ if(a==='deleg'){const d=S.papers.find(x=>x.id===+v);if(!d)return;d.done=Math.min(d.u,d.done+Math.ceil((d.u-d.done)/2));moodAdd(teacher('p2'),-8);if(d.done>=d.u)docDone(d);refreshUI(true);return}
+ if(a==='talk'){const x=teacher(v);if(!x||x.talk===S.day)return;if(S.energy<8){toast(t('tired'),'bad');return}x.talk=S.day;S.energy=clamp(S.energy-8);moodAdd(x,9);S.min=Math.min(1019,S.min+20);refreshUI(true);return}
+ if(a==='bfast'){const wk=Math.floor(S.day/5);if(S.bfast===wk)return;S.bfast=wk;S.money-=60;addLog(['Desayuno de claustro','Almorzo de claustro'],-60);S.teachers.forEach(x=>moodAdd(x,4));refreshUI(true);return}
+ if(a==='news'){if(S.news===S.day)return;if(S.energy<6){toast(t('tired'),'bad');return}S.news=S.day;S.energy=clamp(S.energy-6);S.fam=clamp(S.fam+2);refreshUI(true);return}
+ if(a==='prov'){const c=b.dataset.c,mk=pd(DAYS[S.day]).getMonth();if(S.provCh[c]===mk)return;S.prov[c]=v;S.provCh[c]=mk;if(c==='limp'){}toast(`${t(c)}: ${prov(c).n}`,'good');refreshUI(true);return}
+ if(a==='clean'){S.cleaned=S.cleaned||{};if(S.cleaned[v]===S.day)return;S.cleaned[v]=S.day;S.money-=40;addLog([`Limpieza a fondo: ${RM[v].n[0]}`,`Limpeza a fondo: ${RM[v].n[1]}`],-40);S.rooms[v].dirt=0;refreshUI(true);return}
+ if(a==='heat'){S.heat=!S.heat;refreshUI(true);return}
+ if(a==='heatfrom'){S.heatFrom=+v;refreshUI(true);return}
+ if(a==='fuel'){orderFuel(+v);refreshUI(true);return}
+});
+function docDone(d){
+ const ontime=S.day<=d.due&&!d.late;if(ontime)S.ontime++;
+ if(ontime&&d.rw)applyFx(d.rw,{},[tx(d.n),tx(d.n)]);
+ S.papers=S.papers.filter(x=>x!==d);
+ toast('✔ '+tx(d.n),'good');
+}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){$('sheet').hidden=true;sheetOpen=null}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(!$('modal').hidden&&modalOpen&&!(modalOpen.type==='card'&&CARDS[(S.inbox.find(x=>x.uid===modalOpen.uid)||{}).id]?.fixed))closeModal();else if(!$('sheet').hidden){$('sheet').hidden=true;sheetOpen=null}}
+ if(e.key===' '&&started&&e.target===document.body){e.preventDefault();if(speed){prevSpeed=speed;speed=0}else speed=prevSpeed||1;refreshUI()}
+});
+/* lienzo: tooltip y clic */
+function roomAt(ev){const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,y=(ev.clientY-r.top)/r.height*H;return ROOMS.find(q=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h)}
+cv.addEventListener('mousemove',ev=>{if(!S)return;const r=roomAt(ev);hover=r?r.id:null;showTip(r,ev)});
+cv.addEventListener('mouseleave',()=>{hover=null;$('tip').style.display='none'});
+cv.addEventListener('click',ev=>{if(!S||!started)return;const r=roomAt(ev);if(!r)return;hover=r.id;$('tip').style.display='none';renderSheet('room:'+r.id)});
+function showTip(r,ev){const tip=$('tip');if(!r){tip.style.display='none';return}
+ const rs=S.rooms[r.id],inc=openInc().filter(i=>i.room===r.id);const tch=CLASSES.includes(r.id)?teacher(r.id):null;
+ tip.innerHTML=`<b>${tx(r.n)}</b>${r.kids?r.kids+' '+t('kids')+'<br>':''}${tch?`${t('teacher')}: ${tch.n}${tch.st==='baja'?' ('+t('onleave')+')':''}<br>`:''}${t('temp')}: ${rs.temp.toFixed(1)} °C · ${t('dirt')}: ${Math.round(rs.dirt)} %${inc.length?'<br><span style="color:#ff8b7b">'+inc.map(i=>tx(INCM[i.type].n)).join(', ')+'</span>':''}`;
+ const sr=cv.parentElement.getBoundingClientRect();let x=ev.clientX-sr.left+14,y=ev.clientY-sr.top+14;tip.style.display='block';
+ if(x+tip.offsetWidth>sr.width)x=ev.clientX-sr.left-tip.offsetWidth-10;if(y+tip.offsetHeight>sr.height-60)y=ev.clientY-sr.top-tip.offsetHeight-10;tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px'}
+
+/* arranque */
+buildStatic();
+S=null;
+{ // vista previa de fondo bajo la portada
+ newGame();S.min=700;S.inbox=[];started=true;for(let i=0;i<200;i++)updateKids(.05);started=false;
+ updateKids(0);
+ for(const k of KIDS){const w=want(k);if(w==='patio'){k.z='patio';const p=patioPt();k.x=p.x;k.y=p.y;k.tx=p.x;k.ty=p.y}else if(INSIDE(w))placeIn(k,w)}
+}
+refreshUI(true);
+intro();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
