@@ -58,6 +58,10 @@ h1,h2,h3{font-family:var(--pix);font-weight:700;line-height:1.1}
 .side .dot{position:absolute;top:5px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--co)}
 .stage{position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#0b1210}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
+.cvw{overflow:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.cvw canvas{max-width:none;touch-action:pan-x pan-y}
+.zm{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
+.zm button{width:40px;height:40px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,21,.78);font:700 20px var(--pix);color:#fff}
 .tip{position:absolute;pointer-events:none;background:rgba(14,22,20,.94);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.35;max-width:240px;display:none;z-index:3}
 .tip b{font-family:var(--pix);font-size:15px;display:block}
 .bar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--ui);padding:8px 12px;border-top:2px solid var(--line)}
@@ -77,7 +81,8 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-acti
  <nav class="side" id="nav"></nav>
  <main>
   <div class="stage">
-   <canvas id="cv" width="640" height="380" aria-label="Vista del colegio"></canvas>
+   <div class="cvw" id="cvw"><canvas id="cv" width="640" height="380" aria-label="Vista del colegio"></canvas></div>
+   <div class="zm"><button data-act="zoom" data-v="-1" aria-label="Alejar">−</button><button data-act="zoom" data-v="1" aria-label="Acercar">+</button></div>
    <div class="tip" id="tip"></div>
    <div class="bar">
     <div class="clock"><b id="clk">08:00</b><span id="dt">Lun 14 sep</span></div>
@@ -187,6 +192,34 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-acti
 .toast.bad{background:#ffd5cc}.toast.good{background:#d8f3dc}
 @keyframes tin{from{transform:translateY(8px);opacity:0}}
 @media (max-width:760px){.toasts{left:14px;bottom:96px}}
+@media (max-width:760px){
+ body{font-size:15px}
+ .top{display:grid;grid-template-columns:1fr auto;padding:6px 8px;gap:6px;top:0}
+ .logo svg{width:28px;height:28px}.logo b{font-size:16px}.logo small{font-size:11px}
+ .tools .ib{height:36px;min-width:36px}.lang button{height:34px;padding:0 9px}
+ .stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;overflow:visible}
+ .st{padding:3px 5px;gap:5px;background:var(--ui2);border-radius:7px}
+ .st svg{width:17px;height:17px}.st span{font-size:10.5px}.st b{font-size:15px;white-space:nowrap}
+ .stage{border-radius:10px}
+ .bar{padding:6px 8px;gap:6px 8px}
+ .clock b{font-size:22px}.wx span,#cafeL{display:none}.wx svg{width:24px;height:24px}.wx b{font-size:15px}
+ .cafe{height:38px;padding:0 8px}
+ .spd{margin-left:auto;gap:3px}.spd button{min-width:36px;height:38px;font-size:14px}
+ .hint{display:none}
+ .right section:nth-child(2){order:-1}
+ .card{padding:10px 12px}.card h2{font-size:17px}
+ .modal{place-items:end center;padding:0}
+ .memo{width:100%;max-height:88vh;border-radius:16px 16px 0 0;border-width:3px 0 0;box-shadow:none;padding:16px 14px calc(14px + env(safe-area-inset-bottom))}
+ .memo h3{font-size:21px}.memo p{font-size:15px}.pt{width:64px!important;height:64px!important}
+ .op{padding:10px}
+ .sheet>div{padding:12px 12px 40px;border-left:0}.sh-h h2{font-size:22px}
+ .side{padding-bottom:calc(4px + env(safe-area-inset-bottom))}.side button{flex:0 0 70px;font-size:11px}
+ .toasts{bottom:calc(96px + env(safe-area-inset-bottom))}
+ .ovb{padding:18px}.ovb h1{font-size:34px}
+ .zm{top:6px;right:6px}
+}
+@media (max-width:380px){.st span{display:none}.st b{font-size:14px}.spd button{min-width:32px}}
+
 .ov{position:fixed;inset:0;z-index:80;background:rgba(8,14,12,.78);display:grid;place-items:center;padding:14px;overflow:auto}
 .ovb{width:min(620px,100%);background:var(--ui);border:2px solid var(--line);border-radius:18px;padding:24px;box-shadow:8px 8px 0 #000}
 .ovb h1{font-size:46px;margin:0;color:var(--y)}
@@ -1266,12 +1299,14 @@ document.addEventListener('click',e=>{
  if(a==='start'){newGame();started=true;speed=1;$('ov').hidden=true;refreshUI(true);return}
  if(a==='cont'){if(load()){started=true;speed=0;$('ov').hidden=true;lastHour=Math.floor(S.min/60);for(const k of KIDS){k.z='home'}refreshUI(true)}return}
  if(a==='resume'){$('ov').hidden=true;speed=prevSpeed;return}
+ if(a==='zoom'){zl=Math.max(0,Math.min(ZL.length-1,zl+(+v)));applyZoom();return}
  if(!S)return;
  if(a==='menu'){menu();return}
  if(a==='save'){save();return}
  if(a==='speed'){speed=+v;ff=false;refreshUI();return}
  if(a==='ff'){ff=true;return}
  if(a==='coffee'){if(S.coffee>=3){toast(t('coffeeNo'),'bad');return}S.coffee++;S.energy=clamp(S.energy+15);S.money-=1.2;toast('☕ +15 '+t('ene'));refreshUI();return}
+ if(a==='zoom'){zl=Math.max(0,Math.min(ZL.length-1,zl+(+v)));applyZoom();return}
  if(a==='nav'){renderSheet(v);return}
  if(a==='sclose'){$('sheet').hidden=true;sheetOpen=null;document.querySelectorAll('.side button').forEach(x=>x.classList.remove('on'));return}
  if(a==='card'){openCard(+b.dataset.u);return}
@@ -1305,15 +1340,25 @@ document.addEventListener('keydown',e=>{
 });
 /* lienzo: tooltip y clic */
 function roomAt(ev){const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,y=(ev.clientY-r.top)/r.height*H;return ROOMS.find(q=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h)}
-cv.addEventListener('mousemove',ev=>{if(!S)return;const r=roomAt(ev);hover=r?r.id:null;showTip(r,ev)});
+cv.addEventListener('mousemove',ev=>{if(!S||matchMedia('(hover:none)').matches)return;const r=roomAt(ev);hover=r?r.id:null;showTip(r,ev)});
 cv.addEventListener('mouseleave',()=>{hover=null;$('tip').style.display='none'});
-cv.addEventListener('click',ev=>{if(!S||!started)return;const r=roomAt(ev);if(!r)return;hover=r.id;$('tip').style.display='none';renderSheet('room:'+r.id)});
+cv.addEventListener('click',ev=>{if(dragMoved){dragMoved=false;return}if(!S||!started)return;const r=roomAt(ev);if(!r)return;hover=r.id;$('tip').style.display='none';renderSheet('room:'+r.id)});
 function showTip(r,ev){const tip=$('tip');if(!r){tip.style.display='none';return}
  const rs=S.rooms[r.id],inc=openInc().filter(i=>i.room===r.id);const tch=CLASSES.includes(r.id)?teacher(r.id):null;
  tip.innerHTML=`<b>${tx(r.n)}</b>${r.kids?r.kids+' '+t('kids')+'<br>':''}${tch?`${t('teacher')}: ${tch.n}${tch.st==='baja'?' ('+t('onleave')+')':''}<br>`:''}${t('temp')}: ${rs.temp.toFixed(1)} °C · ${t('dirt')}: ${Math.round(rs.dirt)} %${inc.length?'<br><span style="color:#ff8b7b">'+inc.map(i=>tx(INCM[i.type].n)).join(', ')+'</span>':''}`;
  const sr=cv.parentElement.getBoundingClientRect();let x=ev.clientX-sr.left+14,y=ev.clientY-sr.top+14;tip.style.display='block';
  if(x+tip.offsetWidth>sr.width)x=ev.clientX-sr.left-tip.offsetWidth-10;if(y+tip.offsetHeight>sr.height-60)y=ev.clientY-sr.top-tip.offsetHeight-10;tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px'}
 
+
+/* zoom del escenario */
+const ZL=[1,1.6,2.4];let zl=matchMedia('(max-width:760px)').matches?1:0,dragMoved=false;
+function applyZoom(center){const w=$('cvw'),c=cv;const fx=(w.scrollLeft+w.clientWidth/2)/Math.max(1,c.clientWidth),fy=(w.scrollTop+w.clientHeight/2)/Math.max(1,c.clientHeight);
+ c.style.width=(ZL[zl]*100)+'%';w.style.maxHeight=zl?'min(64vh,560px)':'';
+ requestAnimationFrame(()=>{const cx=center?(370/640):fx,cy=center?(230/380):fy;w.scrollLeft=cx*c.clientWidth-w.clientWidth/2;w.scrollTop=cy*c.clientHeight-w.clientHeight/2})}
+{const w=$('cvw');let d=null;w.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||!zl)return;d={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop};dragMoved=false});
+ addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>5)dragMoved=true;w.scrollLeft=d.l-dx;w.scrollTop=d.t-dy});
+ addEventListener('pointerup',()=>{d=null});}
+applyZoom(true);
 /* arranque */
 buildStatic();
 S=null;
