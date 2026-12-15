@@ -14,9 +14,9 @@
 <title>Cole Tycoon</title>
 <meta name="claude:search" content="Cole Tycoon es un juego de gestión en pixel art detallado, con vista en corte del colegio, ciclo de luz, lluvia y autobús escolar, en el que diriges un colegio de Infantil y Primaria durante el primer trimestre. Atiendes averías, familias, profesorado, comedor, calefacción, limpieza, proveedores y burocracia con cartas de decisión y humor de sala de profesores. Simulador tipo tycoon en castellano y gallego.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f1715;--ui:#1a2623;--ui2:#24352f;--line:#35493f;--ink:#eef3ea;--mut:#a7b8ae;--y:#f4c542;--co:#ff7059;--ok:#7bd88f;--pix:'Pixelify Sans',ui-monospace,monospace}
+:root{color-scheme:dark;--bg:#0f1715;--ui:#1a2623;--ui2:#24352f;--line:#35493f;--ink:#eef3ea;--mut:#a7b8ae;--y:#f4c542;--co:#ff7059;--ok:#7bd88f;--pix:'Fredoka',Nunito,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -1409,7 +1409,7 @@ function draw(ts){
  if(XI.montes)drawBack(ts,mo);if(!XI.arbol)ctx.drawImage(treeCanvas(mo),83,GY-82);
  ctx.drawImage(SHELL,0,0);
  if(HB){ctx.imageSmoothingEnabled=true;ctx.drawImage(HB,0,0,W,H);ctx.imageSmoothingEnabled=false}
- if(XI.tejado){ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(255,230,180,.5)';ctx.font="700 9px 'Pixelify Sans',monospace";ctx.fillText('CEIP',370.4,88.4);ctx.font="700 7.5px 'Pixelify Sans',monospace";ctx.fillText('OS CASTIÑEIROS',370.4,99.4);ctx.fillStyle='#3b2210';ctx.font="700 9px 'Pixelify Sans',monospace";ctx.fillText('CEIP',370,88);ctx.font="700 7.5px 'Pixelify Sans',monospace";ctx.fillText('OS CASTIÑEIROS',370,99);ctx.restore()}
+ if(XI.tejado){ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(255,230,180,.5)';ctx.font="700 9px Fredoka,sans-serif";ctx.fillText('CEIP',370.4,88.4);ctx.font="700 7.5px Fredoka,sans-serif";ctx.fillText('OS CASTIÑEIROS',370.4,99.4);ctx.fillStyle='#3b2210';ctx.font="700 9px Fredoka,sans-serif";ctx.fillText('CEIP',370,88);ctx.font="700 7.5px Fredoka,sans-serif";ctx.fillText('OS CASTIÑEIROS',370,99);ctx.restore()}
  if(mo>=10)for(let i=0;i<14;i++)R(88+((i*37)%70),GY+(i%3),2,1,i%2?'#b5702f':'#d99a4a');
  if(rain){R(0,GY,186,5,'rgba(60,70,90,.25)');[[96,30],[150,18],[20,14]].forEach(([px,pw])=>{R(px,GY+1,pw,2,mix(sky,'#ffffff',.2));const q=(ts*2+px)%1;R(px+pw*q,GY+1,2,1,'#ffffff')})}
  const heatingNow=heatOK()&&m>=S.heatFrom&&m<=1000;
@@ -1475,7 +1475,7 @@ function draw(ts){
  if(rain){ctx.fillStyle='rgba(205,225,240,.6)';for(const dr of DROPS){dr[1]+=4.5;dr[0]-=1.2;if(dr[1]>GY+2){dr[1]=-6;dr[0]=Math.random()*(W+60)}ctx.fillRect(dr[0]|0,dr[1]|0,1,3);ctx.fillRect((dr[0]|0)-1,(dr[1]|0)+3,1,2)}
   for(let i=0;i<10;i++){const x=Math.random()*W;R(x,GY-1,1,1,'#dbe9f2');R(x-1,GY-2,1,1,'#dbe9f2');R(x+1,GY-2,1,1,'#dbe9f2')}}
  // etiquetas
- for(const r of ROOMS){const s=tx(r.lb),w=s.length*4+3;R(r.x+5,r.y+12,w,1,'rgba(0,0,0,.28)');R(r.x+4,r.y+4,w,8,'rgba(17,26,24,.82)');R(r.x+4,r.y+4,1,8,{aula:'#8fd3ff',inf:'#ffd166',bib:'#7bd88f',com:'#ffb38a',coc:'#ffb38a',gym:'#ff7059'}[r.k]||'#c7b8ff');txt(s,r.x+6,r.y+5,'#f6f1e4')}
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.font="600 6.2px Fredoka,Nunito,sans-serif";ctx.textBaseline='middle';for(const r of ROOMS){const s=tx(r.lb),w=ctx.measureText(s).width+7,x=r.x+4,y=r.y+4,c={aula:'#8fd3ff',inf:'#ffd166',bib:'#7bd88f',com:'#ffb38a',coc:'#ffb38a',gym:'#ff7059'}[r.k]||'#c7b8ff';ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.roundRect(x+.6,y+.8,w,8.4,4.2);ctx.fill();ctx.fillStyle='rgba(20,16,12,.86)';ctx.beginPath();ctx.roundRect(x,y,w,8.4,4.2);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.arc(x+3.6,y+4.2,1.5,0,7);ctx.fill();ctx.fillStyle='#fff8ea';ctx.fillText(s,x+6.2,y+4.5)}ctx.restore();
  if(hover){const r=RM[hover];if(r){R(r.x,r.y,r.w,1,'#f4c542');R(r.x,r.y+r.h-1,r.w,1,'#f4c542');R(r.x,r.y,1,r.h,'#f4c542');R(r.x+r.w-1,r.y,1,r.h,'#f4c542');[[0,0],[r.w-4,0],[0,r.h-4],[r.w-4,r.h-4]].forEach(([a,b])=>R(r.x+a,r.y+b,4,4,'rgba(244,197,66,.6)'))}}
 }
 const rs2=r=>S.rooms[r.id];
