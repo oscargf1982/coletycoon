@@ -1,7 +1,19 @@
 /* Cole Tycoon: service worker para jugar sin conexión.
    Cambia VERSION cada vez que se publique una versión nueva del juego. */
-const VERSION = 'cole-2026-12-15-fondoquieto';
+const VERSION = 'cole-2026-12-15-ilustrada';
 const CORE = [
+  './img/ext-montes.webp',
+  './img/ext-aspa.webp',
+  './img/ext-colina.webp',
+  './img/ext-aldea.webp',
+  './img/ext-tejado.webp',
+  './img/ext-tejado-gym.webp',
+  './img/ext-granito.webp',
+  './img/ext-subsuelo.webp',
+  './img/ext-arbol.webp',
+  './img/ext-bus.webp',
+  './img/ext-patio.webp',
+  './img/ext-nubes.webp',
   './',
   './index.html',
   './manifest.json',
