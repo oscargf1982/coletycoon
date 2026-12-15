@@ -24,6 +24,7 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
 h1,h2,h3{font-family:var(--pix);font-weight:700;line-height:1.1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .cfc{display:block;width:fit-content;font-size:11px;padding:1px 7px;border-radius:9px;margin-top:3px;font-weight:700}.cfc.u{background:#2f6b4f;color:#d9ffe9}.cfc.d{background:#7a2e2e;color:#ffe0e0}
+.ib.snd.off{opacity:.55}.sndp{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0 10px}.sndp label{display:flex;gap:8px;align-items:center;font-size:14px}.sndp input{width:130px;accent-color:var(--y)}
 </style>
 </head>
 <body>
@@ -53,6 +54,7 @@ h1,h2,h3{font-family:var(--pix);font-weight:700;line-height:1.1}
  <div class="stats" id="stats"></div>
  <div class="tools">
   <div class="lang"><button data-act="lang" data-v="es" id="lg-es">ES</button><button data-act="lang" data-v="gl" id="lg-gl">GL</button></div>
+  <button class="ib snd" data-act="snd" data-al="al_snd" aria-label="Sonido"></button>
   <button class="ib" data-act="save" data-al="al_save" aria-label="Guardar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></button>
   <button class="ib" data-act="menu" data-al="al_menu" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
  </div>
@@ -268,7 +270,7 @@ o1:'Familias ≥ 70 %',o2:'Claustro ≥ 65 %',o3:'Toda la burocracia en plazo',o
 pend:'Pendiente',passed:'Superada',failed:'Suspendida',ontime:'en plazo',late:'fuera de plazo',
 mant:'Empresa de mantenimiento',conc:'Pedírselo al Concello',concD:'Gratis · tarda lo que tarde',consj:'Que lo mire Manolo (conserje)',consjD:'Gratis · 1 día · puede fallar',consjNo:'Manolo dice que «eso no es de conserje»',
 temp:'Temperatura',dirt:'Suciedad',kids:'alumnos',teacher:'Tutor/a',onleave:'de baja',subin:'sustituto en',sub:'Sustituto/a',guard:'cubierto con guardias',
-coffeeNo:'Ya llevas 3 cafés. El cuarto es delito.',tired:'Te has quedado sin energía. Tómate un café o espera a mañana.',lateDay:'Son casi las cinco. Mañana más.',ticU:'Que lo arregle el coordinador TIC ya',ticUD:'Gratis · hoy mismo · alguien tiene que cubrir su clase',ticL:'Que lo mire el coordinador TIC en sus horas TIC',ticLD:'Gratis · 2-4 días · sin prisas',tecn:'Llamar a un técnico',ticRole:'Coordinador TIC',covers:'cubre la clase de',injRisk:'Riesgo de lesión en el gimnasio',menuSp:'Menús especiales',consBusy:'Manolo está cortando el césped',concH:'Hartazgo del Concello',concHD:'Sube cuando presionas al Concello. Si se llena, no arreglan nada durante unos días.',pANPA:'Presionar al Concello a través de la ANPA',pANPAD:'Tarda la mitad',pPress:'Mandar una nota de queja a la prensa',pPressD:'Lo arreglan mañana (o eso dicen)',concBlk:'El Concello no coge el teléfono',concFull:'El Concello se ha hartado: no arreglará nada en',dirCov:'sus clases las cubres tú',daily:'cada día',vets:'Veteranas',prizeCh:'Posible premio',inspBar:'Cansancio de Inspección',inspHarto:'Inspección empieza a estar harta de tus correos',inspBarD:'Sube cada vez que le pasas un conflicto. Por encima de 50 puede presentarse sin avisar.',teachersW:'docentes',covMus:'cubren las clases de Música (y no les hace ninguna gracia)',ownRoom:'Es su propia aula: lo arregla en el recreo',sure:'¿Seguro? Se perderá la partida actual',al_save:'Guardar',al_menu:'Menú',al_pause:'Pausa',al_ff:'Fin del día',al_cv:'Vista del colegio',al_zin:'Acercar',al_zout:'Alejar',saved:'Partida guardada',
+coffeeNo:'Ya llevas 3 cafés. El cuarto es delito.',tired:'Te has quedado sin energía. Tómate un café o espera a mañana.',lateDay:'Son casi las cinco. Mañana más.',ticU:'Que lo arregle el coordinador TIC ya',ticUD:'Gratis · hoy mismo · alguien tiene que cubrir su clase',ticL:'Que lo mire el coordinador TIC en sus horas TIC',ticLD:'Gratis · 2-4 días · sin prisas',tecn:'Llamar a un técnico',ticRole:'Coordinador TIC',covers:'cubre la clase de',injRisk:'Riesgo de lesión en el gimnasio',menuSp:'Menús especiales',consBusy:'Manolo está cortando el césped',concH:'Hartazgo del Concello',concHD:'Sube cuando presionas al Concello. Si se llena, no arreglan nada durante unos días.',pANPA:'Presionar al Concello a través de la ANPA',pANPAD:'Tarda la mitad',pPress:'Mandar una nota de queja a la prensa',pPressD:'Lo arreglan mañana (o eso dicen)',concBlk:'El Concello no coge el teléfono',concFull:'El Concello se ha hartado: no arreglará nada en',dirCov:'sus clases las cubres tú',daily:'cada día',vets:'Veteranas',prizeCh:'Posible premio',inspBar:'Cansancio de Inspección',inspHarto:'Inspección empieza a estar harta de tus correos',inspBarD:'Sube cada vez que le pasas un conflicto. Por encima de 50 puede presentarse sin avisar.',teachersW:'docentes',covMus:'cubren las clases de Música (y no les hace ninguna gracia)',ownRoom:'Es su propia aula: lo arregla en el recreo',sure:'¿Seguro? Se perderá la partida actual',al_snd:'Sonido',al_save:'Guardar',al_menu:'Menú',al_pause:'Pausa',al_ff:'Fin del día',al_cv:'Vista del colegio',al_zin:'Acercar',al_zout:'Alejar',saved:'Partida guardada',
 c_title:'Estado del centro',c_desc:'Temperatura y limpieza de cada espacio. Por debajo de 18 °C las familias y el claustro empiezan a quejarse.',
 cl_desc:'El ánimo del claustro es la media del ánimo de cada docente. Una charla en el despacho sube el ánimo, pero cansa.',talk:'Charla',bfast:'Desayuno de claustro (−60 €)',bfastD:'Churros para todos. Una vez por semana.',
 fa_desc:'La confianza de las familias sube con un buen comedor, aulas calentitas y respuestas rápidas.',news:'Publicar en la web del cole',newsD:'Fotos del huerto. Las familias lo adoran. Una vez al día.',absT:'Caso de absentismo',
@@ -296,7 +298,7 @@ o1:'Familias ≥ 70 %',o2:'Claustro ≥ 65 %',o3:'Toda a burocracia en prazo',o4
 pend:'Pendente',passed:'Superada',failed:'Suspensa',ontime:'en prazo',late:'fóra de prazo',
 mant:'Empresa de mantemento',conc:'Pedirllo ao Concello',concD:'De balde · tarda o que tarde',consj:'Que o mire Manolo (conserxe)',consjD:'De balde · 1 día · pode fallar',consjNo:'Manolo di que «iso non é de conserxe»',
 temp:'Temperatura',dirt:'Sucidade',kids:'alumnos',teacher:'Titor/a',onleave:'de baixa',subin:'substituto en',sub:'Substituto/a',guard:'cuberto con gardas',
-coffeeNo:'Xa levas 3 cafés. O cuarto é delito.',tired:'Quedaches sen enerxía. Toma un café ou agarda ata mañá.',lateDay:'Son case as cinco. Mañá máis.',ticU:'Que o arranxe o coordinador TIC xa',ticUD:'De balde · hoxe mesmo · alguén ten que cubrir a súa clase',ticL:'Que o mire o coordinador TIC nas súas horas TIC',ticLD:'De balde · 2-4 días · sen présa',tecn:'Chamar a un técnico',ticRole:'Coordinador TIC',covers:'cobre a clase de',injRisk:'Risco de lesión no ximnasio',menuSp:'Menús especiais',consBusy:'Manolo está cortando a herba',concH:'Fartura do Concello',concHD:'Sobe cando presionas o Concello. Se se enche, non arranxan nada durante uns días.',pANPA:'Presionar o Concello a través da ANPA',pANPAD:'Tarda a metade',pPress:'Mandar unha nota de queixa á prensa',pPressD:'Arránxano mañá (ou iso din)',concBlk:'O Concello non colle o teléfono',concFull:'O Concello fartouse: non arranxará nada en',dirCov:'as súas clases cóbreas ti',daily:'cada día',vets:'Veteranas',prizeCh:'Posible premio',inspBar:'Cansazo de Inspección',inspHarto:'Inspección empeza a estar farta dos teus correos',inspBarD:'Sobe cada vez que lle pasas un conflito. Por riba de 50 pode presentarse sen avisar.',teachersW:'docentes',covMus:'cobren as clases de Música (e non lles fai ningunha graza)',ownRoom:'É a súa propia aula: arránxao no recreo',sure:'Seguro? Perderase a partida actual',al_save:'Gardar',al_menu:'Menú',al_pause:'Pausa',al_ff:'Fin do día',al_cv:'Vista do colexio',al_zin:'Achegar',al_zout:'Afastar',saved:'Partida gardada',
+coffeeNo:'Xa levas 3 cafés. O cuarto é delito.',tired:'Quedaches sen enerxía. Toma un café ou agarda ata mañá.',lateDay:'Son case as cinco. Mañá máis.',ticU:'Que o arranxe o coordinador TIC xa',ticUD:'De balde · hoxe mesmo · alguén ten que cubrir a súa clase',ticL:'Que o mire o coordinador TIC nas súas horas TIC',ticLD:'De balde · 2-4 días · sen présa',tecn:'Chamar a un técnico',ticRole:'Coordinador TIC',covers:'cobre a clase de',injRisk:'Risco de lesión no ximnasio',menuSp:'Menús especiais',consBusy:'Manolo está cortando a herba',concH:'Fartura do Concello',concHD:'Sobe cando presionas o Concello. Se se enche, non arranxan nada durante uns días.',pANPA:'Presionar o Concello a través da ANPA',pANPAD:'Tarda a metade',pPress:'Mandar unha nota de queixa á prensa',pPressD:'Arránxano mañá (ou iso din)',concBlk:'O Concello non colle o teléfono',concFull:'O Concello fartouse: non arranxará nada en',dirCov:'as súas clases cóbreas ti',daily:'cada día',vets:'Veteranas',prizeCh:'Posible premio',inspBar:'Cansazo de Inspección',inspHarto:'Inspección empeza a estar farta dos teus correos',inspBarD:'Sobe cada vez que lle pasas un conflito. Por riba de 50 pode presentarse sen avisar.',teachersW:'docentes',covMus:'cobren as clases de Música (e non lles fai ningunha graza)',ownRoom:'É a súa propia aula: arránxao no recreo',sure:'Seguro? Perderase a partida actual',al_snd:'Son',al_save:'Gardar',al_menu:'Menú',al_pause:'Pausa',al_ff:'Fin do día',al_cv:'Vista do colexio',al_zin:'Achegar',al_zout:'Afastar',saved:'Partida gardada',
 c_title:'Estado do centro',c_desc:'Temperatura e limpeza de cada espazo. Por debaixo de 18 °C as familias e o claustro comezan a queixarse.',
 cl_desc:'O ánimo do claustro é a media do ánimo de cada docente. Unha charla no despacho sobe o ánimo, pero cansa.',talk:'Charla',bfast:'Almorzo de claustro (−60 €)',bfastD:'Churros para todos. Unha vez por semana.',
 fa_desc:'A confianza das familias sobe cun bo comedor, aulas quentiñas e respostas rápidas.',news:'Publicar na web do cole',newsD:'Fotos da horta. As familias adóranas. Unha vez ao día.',absT:'Caso de absentismo',
@@ -887,7 +889,7 @@ function pushCard(id,ctx){
  const c=CARDS[id];if(!c)return;
  const hrs=c.urg?3:18;
  if(id==='limpPapeles'&&!(ctx&&ctx.tut)){const ok=CLASSES.filter(r=>{const x=teacher(r);return x&&x.st!=='baja'});const r=ok.sort((a,b)=>S.rooms[b].dirt-S.rooms[a].dirt)[0]||'p3';ctx={...(ctx||{}),tut:r}}
- S.inbox.push({uid:S.uid++,id,ctx:ctx||{},exp:S.clock+hrs*60});
+ S.inbox.push({uid:S.uid++,id,ctx:ctx||{},exp:S.clock+hrs*60});if(!c.urg)sfx('card');
  S.used[id]=S.day;
  if(id==='absRe')S.flags.absRePend=0;
 }
@@ -942,7 +944,7 @@ const fmt=n=>Math.round(n).toLocaleString('es-ES');
 function openCard(uid){
  const it=S.inbox.find(x=>x.uid===uid);if(!it)return;
  const c=CARDS[it.id],v=cardView(it),w=WHO[c.who]||WHO.dir;
- modalOpen={type:'card',uid};it.seen=true;ff=false;
+ if(c.urg&&!it.seen)sfx('urgent');modalOpen={type:'card',uid};it.seen=true;ff=false;
  const pk=c.pp||it.ctx.tid||(c.who==='dir'?'dir':c.who==='conser'?'cons':c.who==='insp'?'insp':c.who==='limp'?'limp':c.who==='cat'?(c.id==='monitora'?null:'coc'):null);
  $('memo').innerHTML=`${c.urg?`<span class="sello">${t('urgent').toUpperCase()}</span>`:''}<div class="mh">${pk&&PIMG[pk]?`<img class="pt im" src="${PIMG[pk]}" alt="">`:`<canvas class="pt" id="pt" width="16" height="16"></canvas>`}<div><span class="who" style="background:${w[2]}">${lang==='gl'?w[1]:w[0]}</span>
  <h3>${v.tt}</h3></div></div><p>${v.tx}</p>
@@ -992,7 +994,7 @@ function spawnInc(type){
  let rooms=ROOMS.filter(r=>it.k.includes(r.k)&&(!it.top||r.top)&&!S.inc.some(x=>x.st!=='done'&&x.room===r.id&&x.type===it.id));
  if(!rooms.length)return;
  const r=rooms[Math.floor(Math.random()*rooms.length)];
- S.inc.push({uid:S.uid++,type:it.id,room:r.id,st:'open',days:0,via:null,born:S.day});
+ sfx('inc');S.inc.push({uid:S.uid++,type:it.id,room:r.id,st:'open',days:0,via:null,born:S.day});
  toast(`${tx(it.n)} · ${tx(r.n)}`,'bad');
 }
 function showInc(uid){
@@ -1139,7 +1141,7 @@ function endDay(){
  S.pendLes=null;
  const prevMonth=pd(DAYS[S.day]).getMonth(),prevDate=pd(DAYS[S.day]);
  S.inspT=Math.max(0,(S.inspT||0)-2);if(S.inspT>=50&&S.day-(S.lastSurp??-99)>=5&&Math.random()<(S.inspT-40)/200)S.inspSurp=1;
- S.day++;
+ S.day++;sfx('day');
  for(const d of S.papers){if(!d.done&&S.day>d.due&&!d.late){d.late=true;S.late++;S.req++;cfAdd('p2',-4);S.fam=clamp(S.fam-3);d.due+=5;toast(`${t('reqT')} (${S.req}/3): ${tx(d.n)}`,'bad')}}
  if(S.day>=DAYS.length){finish();return}
  const nd=pd(DAYS[S.day]);
@@ -1866,7 +1868,43 @@ const stars=q=>'★'.repeat(Math.round(q*5))+'☆'.repeat(5-Math.round(q*5));
 /* ===== modal, toasts ===== */
 function showModal(){$('modal').hidden=false;setTimeout(()=>$('memo').querySelector('button')?.focus(),30)}
 function closeModal(){$('modal').hidden=true;modalOpen=null}
-function toast(msg,kind){const d=document.createElement('div');d.className='toast'+(kind?' '+kind:'');d.textContent=msg;$('toasts').prepend(d);const all=$('toasts').children;while(all.length>4)all[all.length-1].remove();setTimeout(()=>d.remove(),4200)}
+/* ===== sonido: música suave y efectos, generados con Web Audio (sin archivos) ===== */
+const SND={ctx:null,mg:null,sg:null,on:false,next:0,bar:0,tm:null,last:{},lastAny:0,
+ cfg:(()=>{try{return Object.assign({m:.5,s:.7,mute:false},JSON.parse(localStorage.getItem('coleTycoon.snd')||'{}'))}catch(e){return{m:.5,s:.7,mute:false}}})()};
+function sndSave(){try{localStorage.setItem('coleTycoon.snd',JSON.stringify(SND.cfg))}catch(e){}}
+function sndVol(){if(!SND.ctx)return;const t0=SND.ctx.currentTime,mu=SND.cfg.mute?0:1;SND.mg.gain.setTargetAtTime(.07*SND.cfg.m*mu,t0,.3);SND.sg.gain.setTargetAtTime(.32*SND.cfg.s*mu,t0,.05);sndBtn()}
+function sndInit(){if(SND.ctx){if(SND.ctx.state==='suspended')SND.ctx.resume();return}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{SND.ctx=new AC()}catch(e){return}
+ const c=SND.ctx,lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;
+ SND.mg=c.createGain();SND.mg.gain.value=0;SND.mg.connect(lp);lp.connect(c.destination);
+ SND.sg=c.createGain();SND.sg.gain.value=0;SND.sg.connect(c.destination);
+ sndVol();SND.next=c.currentTime+.3;SND.tm=setInterval(sndSched,250)}
+const NF=n=>440*Math.pow(2,(n-69)/12);
+function sndNote(dest,midi,t,dur,type,vol,att){const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=NF(midi);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(att||.02));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
+/* música: Am · F · C · G a 66 ppm, colchón suave y alguna nota suelta de escala pentatónica */
+const PROG=[[57,60,64],[53,57,60],[48,55,64],[55,59,62]],PENTA=[69,72,74,76,79,81];
+function sndSched(){const c=SND.ctx;if(!c||c.state!=='running')return;if(SND.cfg.mute||SND.cfg.m<=0||document.hidden){SND.next=Math.max(SND.next,c.currentTime+.2);return}
+ const beat=60/66;while(SND.next<c.currentTime+1.2){const ch=PROG[SND.bar%4],t=SND.next;
+  ch.forEach(n=>sndNote(SND.mg,n,t,beat*4.2,'triangle',.22,1.2));sndNote(SND.mg,ch[0]-12,t,beat*4,'sine',.3,.4);
+  for(let b=0;b<4;b++)if(Math.random()<.32)sndNote(SND.mg,PENTA[Math.floor(Math.random()*PENTA.length)],t+b*beat+(Math.random()<.3?beat/2:0),beat*1.6,'sine',.16,.03);
+  SND.bar++;SND.next+=beat*4}}
+/* efectos: cortos, con pausa mínima entre ellos para no saturar */
+const SFX={card:[[[88,.0,.18],[93,.09,.25]],'sine',.35],urgent:[[[72,0,.14],[79,.12,.14],[84,.24,.3]],'triangle',.5],inc:[[[55,0,.16],[50,.12,.28]],'triangle',.45],
+ good:[[[72,0,.14],[76,.08,.16],[79,.16,.3]],'sine',.4],bad:[[[67,0,.16],[63,.13,.3]],'triangle',.35],stamp:[[[38,0,.12]],'sine',.9],
+ day:[[[81,0,1.4],[88,0,1],[93,.01,.7]],'sine',.25],win:[[[72,0,.2],[76,.15,.2],[79,.3,.2],[84,.45,.7]],'triangle',.45],lose:[[[67,0,.3],[63,.25,.3],[60,.5,.8]],'triangle',.45]};
+const SGAP={card:2.5,bad:1.5,good:1.2,inc:2,urgent:1,stamp:.08,day:1,win:1,lose:1};
+function sfx(k){const c=SND.ctx;if(!c||c.state!=='running'||SND.cfg.mute||SND.cfg.s<=0)return;const now=c.currentTime;
+ if(now-(SND.last[k]||-9)<(SGAP[k]||1)||(k!=='stamp'&&now-SND.lastAny<.35))return;SND.last[k]=now;SND.lastAny=now;
+ const [ns,type,v]=SFX[k];ns.forEach(([m,dt,du])=>sndNote(SND.sg,m,now+dt,du,type,v,.01));
+ if(k==='stamp'){const b=c.createBuffer(1,c.sampleRate*.06,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=900;g.gain.value=.5;s.buffer=b;s.connect(f);f.connect(g);g.connect(SND.sg);s.start(now)}}
+function sndBtn(){const b=document.querySelector('[data-act=snd]');if(!b)return;const off=SND.cfg.mute;b.classList.toggle('off',off);b.innerHTML=off?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>'}
+function sndPanel(){const L=lang==='gl';return`<h2>${L?'Son':'Sonido'}</h2><div class="sndp"><label>${L?'Música':'Música'} <input type="range" min="0" max="100" value="${Math.round(SND.cfg.m*100)}" data-snd="m"></label><label>${L?'Efectos':'Efectos'} <input type="range" min="0" max="100" value="${Math.round(SND.cfg.s*100)}" data-snd="s"></label><button class="btn s" data-act="snd">${SND.cfg.mute?(L?'Activar o son':'Activar el sonido'):(L?'Silenciar':'Silenciar')}</button></div>`}
+['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,sndInit,{passive:true}));
+document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.snd;if(!k)return;SND.cfg[k]=+e.target.value/100;if(SND.cfg[k]>0)SND.cfg.mute=false;sndSave();sndVol();if(k==='s')sfx('good')});
+document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;if(document.hidden)SND.ctx.suspend();else SND.ctx.resume()});
+
+function toast(msg,kind){if(kind==='good')sfx('good');else if(kind==='bad')sfx('bad');const d=document.createElement('div');d.className='toast'+(kind?' '+kind:'');d.textContent=msg;$('toasts').prepend(d);const all=$('toasts').children;while(all.length>4)all[all.length-1].remove();setTimeout(()=>d.remove(),4200)}
 
 /* ===== pantallas ===== */
 function hasSave(){try{return !!localStorage.getItem('coleTycoon.v1')}catch(e){return false}}
@@ -1899,10 +1937,10 @@ function guia(){ovMode='guia';$('ov').hidden=false;const L=lang==='gl';
  $('ovb').scrollTop=0}
 function menu(again){
  if(!again){prevSpeed=speed;speed=0}ovMode='menu';$('ov').hidden=false;
- $('ovb').innerHTML=`<h1>COLE TYCOON</h1><div class="acts"><button class="btn" data-act="resume">${t('resume')}</button><button class="btn s" data-act="save">${lang==='gl'?'Gardar':'Guardar'}</button><button class="btn s" data-act="start">${t('newg')}</button>${S?`<button class="btn s" data-act="guia">${lang==='gl'?'Guía do claustro':'Guía del claustro'}</button>`:''}</div><h2>${t('how')}</h2><ul><li>${t('h1')}</li><li>${t('h2')}</li><li>${t('h3')}</li><li>${t('h4')}</li></ul>`;
+ $('ovb').innerHTML=`<h1>COLE TYCOON</h1><div class="acts"><button class="btn" data-act="resume">${t('resume')}</button><button class="btn s" data-act="save">${lang==='gl'?'Gardar':'Guardar'}</button><button class="btn s" data-act="start">${t('newg')}</button>${S?`<button class="btn s" data-act="guia">${lang==='gl'?'Guía do claustro':'Guía del claustro'}</button>`:''}</div>${sndPanel()}<h2>${t('how')}</h2><ul><li>${t('h1')}</li><li>${t('h2')}</li><li>${t('h3')}</li><li>${t('h4')}</li></ul>`;
 }
 let OVERM=null;
-function gameOver(k){
+function gameOver(k){sfx('lose');
  closeModal();$('sheet').hidden=true;ovMode='over:'+k;
  OVERM={fam:['La ANPA ha recogido 300 firmas pidiendo tu dimisión. Algunas son de abuelos sin nietos en el centro.','A ANPA recolleu 300 sinaturas pedindo a túa dimisión. Algunhas son de avós sen netos no centro.'],
   cla:['El claustro aprueba una moción de censura por unanimidad. Hasta Tucho ha dejado la gaita para votar.','O claustro aproba unha moción de censura por unanimidade. Ata Tucho deixou a gaita para votar.'],
@@ -1916,7 +1954,7 @@ function renderOver(k){
  const M=OVERM;
  $('ovb').innerHTML=`<h1>${t('lose')}</h1><p style="font-size:18px;margin:14px 0">${tx(M[k])}</p><p style="color:var(--mut)">${dateLbl(S.day)} · ${t('day')} ${S.day+1} / ${DAYS.length}</p><div class="acts"><button class="btn" data-act="start">${t('again')}</button></div>`;
 }
-function finish(){
+function finish(){sfx('win');
  S.over=true;closeModal();$('sheet').hidden=true;S.day=DAYS.length-1;ovMode='final';
  try{localStorage.removeItem('coleTycoon.v1')}catch(e){}
  renderFinal()
@@ -1948,6 +1986,7 @@ document.addEventListener('click',e=>{
  if(!S)return;
  if(a==='menu'){menu();return}
  if(a==='save'){save();return}
+ if(a==='snd'){SND.cfg.mute=!SND.cfg.mute;sndSave();sndInit();sndVol();if(ovMode==='menu'&&!$('ov').hidden)menu(true);return}
  if(a==='speed'){speed=+v;ff=false;refreshUI();return}
  if(a==='ff'){ff=true;return}
  if(a==='coffee'){if(S.coffee>=3){toast(t('coffeeNo'),'bad');return}S.coffee++;S.energy=clamp(S.energy+15);S.money-=1.2;addLog(['Café de máquina','Café de máquina'],-1.2);toast('☕ +15 '+t('ene'));refreshUI();return}
@@ -1963,7 +2002,7 @@ document.addEventListener('click',e=>{
  if(a==='incopt'){incOpt(+b.dataset.u,v);return}
  if(a==='mclose'){closeModal();return}
  if(a==='stamp'){const d=S.papers.find(x=>x.id===+v);if(!d||d.done>=d.u)return;if(S.energy<2){toast(t('tired'),'bad');return}if(S.min+10>1019){toast(t('lateDay'),'bad');return}
-  S.energy=clamp(S.energy-2);S.min+=10;S.clock+=10;d.done++;b.animate&&b.animate([{transform:'scale(.92) rotate(-2deg)'},{transform:'none'}],{duration:160});
+  S.energy=clamp(S.energy-2);S.min+=10;S.clock+=10;d.done++;sfx('stamp');b.animate&&b.animate([{transform:'scale(.92) rotate(-2deg)'},{transform:'none'}],{duration:160});
   if(d.done>=d.u){d.done=d.u;docDone(d)}refreshUI(true);return}
  if(a==='deleg'){const d=S.papers.find(x=>x.id===+v);if(!d)return;d.done=Math.min(d.u,d.done+Math.ceil((d.u-d.done)/2));moodAdd(teacher('p2'),-8);if(d.done>=d.u)docDone(d);refreshUI(true);return}
  if(a==='talk'){const x=teacher(v);if(!x||x.talk===S.day)return;if(S.energy<8){toast(t('tired'),'bad');return}if(S.min+20>1019){toast(t('lateDay'),'bad');return}x.talk=S.day;S.energy=clamp(S.energy-8);moodAdd(x,9);S.min+=20;S.clock+=20;refreshUI(true);return}
@@ -2009,6 +2048,7 @@ function applyZoom(center){const w=$('cvw'),c=cv;const fx=(w.scrollLeft+w.client
  addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>5)dragMoved=true;w.scrollLeft=d.l-dx;w.scrollTop=d.t-dy});
  addEventListener('pointerup',()=>{d=null});}
 applyZoom(true);
+sndBtn();
 /* arranque */
 function hdrOff(){document.documentElement.style.setProperty('--hoff',(matchMedia('(max-width:760px)').matches?Math.max(0,$('stats').offsetTop-4):0)+'px')}
 addEventListener('resize',hdrOff);
