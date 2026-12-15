@@ -1128,7 +1128,7 @@ function house(x,yt,w,col){
 }
 const PM=18,PMY=6,LAYERS=[],TURB=[],STARS=[],PLX={x:0,y:0,tx:0,ty:0,mouse:false,t:0};
 const REDM=matchMedia('(prefers-reduced-motion: reduce)');
-const lo=f=>[Math.round(-PLX.x*14*f),Math.round(-PLX.y*5*f)];
+const lo=f=>[0,0];
 function layer(f,fn){const c=mk(W+2*PM,H+2*PMY),g0=G;G=c.getContext('2d');G.translate(PM,PMY);fn();G=g0;LAYERS.push({c,f})}
 function horreo(x,gy){
  R(x+1,gy-4,2,4,'#9c9587');R(x+11,gy-4,2,4,'#9c9587');R(x,gy-5,4,1,'#d4cdbd');R(x+10,gy-5,4,1,'#d4cdbd');
