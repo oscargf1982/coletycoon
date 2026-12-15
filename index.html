@@ -395,7 +395,7 @@ function applySty(s,fx){const own=fx&&fx.tm?Object.keys(fx.tm):[];
  for(const x of S.teachers){if(own.includes(x.id))continue;const p=persOf(x);const d=(s.i||0)*p.i+(s.t||0)*p.t+(s.w||0)*p.w+(s.f||0)*p.f+(s.p&&x.r&&x.r!=='gym'?s.p*p.p:0);if(d)x.mood=clamp(x.mood+d)}
  const k=(s.f||0)>=.5?'tF':(s.i||0)>=.5?'tI':(s.t||0)>=.5?'tT':(s.w||0)>=.5?'tW':(s.p||0)>=.5?'tP':null;if(k)toast(tx(CATX[k]),k==='tW'?'bad':null)}
 
-const RIMG={inf:'img/room-inf.webp',aula:'img/room-aula.webp',bib:'img/room-bib.webp',dir:'img/room-dir.webp',prof:'img/room-prof.webp',com:'img/room-com.webp'};
+const RIMG={inf:'img/room-inf.webp',aula:'img/room-aula.webp',bib:'img/room-bib.webp',dir:'img/room-dir.webp',prof:'img/room-prof.webp',com:'img/room-com.webp',cal:'img/room-cal.webp',alm:'img/room-alm.webp',arq:'img/room-arq.webp',gym:'img/room-gym.webp',cons:'img/room-cons.webp',coc:'img/room-coc.webp'};
 /* vista ilustrada (casa de muñecas): imágenes de ChatGPT en alta resolución */
 const SC=3;cv.width=640*SC;cv.height=380*SC;
 const XI={};let XREADY=false;
