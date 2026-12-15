@@ -277,7 +277,7 @@ pr_desc:'Catering, gasóleo y mantenimiento se pueden cambiar una vez al mes. Lo
 ca_desc:'La caldera gasta 14 litros por hora encendida. Si la enciendes antes, las aulas llegan calentitas a las 9:00.',heatOn:'Calefacción encendida',heatOff:'Calefacción apagada',turnOn:'Encender',turnOff:'Apagar',from:'Encender a las',fuel:'Depósito',order:'Pedir',arrives:'Llega en',boilerKO:'¡La caldera está averiada!',avgT:'Media en aulas',
 bu_desc:'Cada documento necesita unos cuantos sellos. Cada sello cuesta energía y diez minutos. Si se pasa el plazo, llega un requerimiento de Inspección (3 y estás fuera).',stamp:'SELLAR',deleg:'Delegar en Jefatura',delegD:'Hace la mitad, pero Carmela se enfada',dueIn:'Plazo',today:'hoy',overdue:'¡fuera de plazo!',req:'Requerimientos',noDocs:'Sin papeles pendientes. Disfruta el momento.',reward:'Premio',
 fi_desc:'Gastos de funcionamiento del centro. La Consellería ingresa otro tramo a principios de noviembre.',lastMov:'Últimos movimientos',
-start:'Empezar el trimestre',cont:'Continuar partida',newg:'Nueva partida',intro1:'Eres la nueva dirección del CEIP Os Castiñeiros. Sobrevive al primer trimestre: del 14 de septiembre al 22 de diciembre.',
+start:'Empezar el trimestre',cont:'Continuar partida',newg:'Nueva partida',intro1:'Es tu primer año como director del CEIP Os Castiñeiros. Nadie te ha explicado nada, pero el inspector te dará cuatro consejos. Sobrevive al primer trimestre: del 14 de septiembre al 22 de diciembre.',
 how:'Cómo se juega',h1:'El tiempo corre solo. Cambia la velocidad abajo; las decisiones urgentes pausan.',h2:'Resuelve averías, contesta a familias y docentes y elige proveedores.',h3:'Sella la burocracia antes de que caduque el plazo.',h4:'Vigila tu energía: cada decisión cansa. El café ayuda (con moderación).',
 lose:'Fin de la partida',again:'Jugar otra vez',report:'Boletín del director',final:'Nota final',grades:['Insuficiente','Insuficiente','Suficiente','Bien','Notable','Sobresaliente','Sobresaliente con mención'],
 weekend:'Fin de semana. Recargas pilas (y lavadoras).',menuTxt:'Menú',resume:'Seguir',madeby:'Centro ficticio. Cualquier parecido con tu claustro es pura coincidencia.',
@@ -305,7 +305,7 @@ pr_desc:'Cáterin, gasóleo e mantemento pódense cambiar unha vez ao mes. O bar
 ca_desc:'A caldeira gasta 14 litros por hora acesa. Se a acendes antes, as aulas chegan quentiñas ás 9:00.',heatOn:'Calefacción acesa',heatOff:'Calefacción apagada',turnOn:'Acender',turnOff:'Apagar',from:'Acender ás',fuel:'Depósito',order:'Pedir',arrives:'Chega en',boilerKO:'A caldeira está avariada!',avgT:'Media nas aulas',
 bu_desc:'Cada documento precisa uns cantos selos. Cada selo custa enerxía e dez minutos. Se pasa o prazo, chega un requirimento de Inspección (3 e estás fóra).',stamp:'SELAR',deleg:'Delegar en Xefatura',delegD:'Fai a metade, pero Carmela anóxase',dueIn:'Prazo',today:'hoxe',overdue:'fóra de prazo!',req:'Requirimentos',noDocs:'Sen papeis pendentes. Goza do momento.',reward:'Premio',
 fi_desc:'Gastos de funcionamento do centro. A Consellería ingresa outro tramo a comezos de novembro.',lastMov:'Últimos movementos',
-start:'Comezar o trimestre',cont:'Continuar partida',newg:'Nova partida',intro1:'Es a nova dirección do CEIP Os Castiñeiros. Sobrevive ao primeiro trimestre: do 14 de setembro ao 22 de decembro.',
+start:'Comezar o trimestre',cont:'Continuar partida',newg:'Nova partida',intro1:'É o teu primeiro ano como director do CEIP Os Castiñeiros. Ninguén che explicou nada, pero o inspector darache catro consellos. Sobrevive ao primeiro trimestre: do 14 de setembro ao 22 de decembro.',
 how:'Como se xoga',h1:'O tempo corre só. Cambia a velocidade embaixo; as decisións urxentes pausan.',h2:'Resolve avarías, contesta a familias e docentes e escolle provedores.',h3:'Sela a burocracia antes de que caduque o prazo.',h4:'Vixía a túa enerxía: cada decisión cansa. O café axuda (con moderación).',
 lose:'Fin da partida',again:'Xogar outra vez',report:'Boletín do director',final:'Nota final',grades:['Insuficiente','Insuficiente','Suficiente','Ben','Notable','Sobresaínte','Sobresaínte con mención'],
 weekend:'Fin de semana. Recargas pilas (e lavadoras).',menuTxt:'Menú',resume:'Seguir',madeby:'Centro ficticio. Calquera parecido co teu claustro é pura coincidencia.',
@@ -437,6 +437,8 @@ const WHO={dir:['Dirección','Dirección','#f4c542'],prof:['Profesorado','Profes
 const P=(es,gl,u,dl,rw)=>({n:[es,gl],u,dl,rw});
 const CARDS={};
 const C=(id,o)=>{CARDS[id]=Object.assign({id,w:1},o)};
+C('inspIntro',{pp:'insp',who:'insp',fixed:1,urg:1,tt:['El inspector te da la bienvenida','O inspector dáche a benvida'],tx:['«Bienvenido a tu primer año en la dirección. Te resumo el trabajo: llegar al 22 de diciembre con las familias contentas, el claustro de tu lado y las cuentas sin números rojos. La burocracia, en plazo, y las averías, arregladas. Y un consejo de amigo: tengo cuarenta centros. No me llames por cualquier cosa; solo para lo indispensable.»','«Benvido ao teu primeiro ano na dirección. Resúmoche o traballo: chegar ao 22 de decembro coas familias contentas, o claustro do teu lado e as contas sen números vermellos. A burocracia, en prazo, e as avarías, arranxadas. E un consello de amigo: teño corenta centros. Non me chames por calquera cousa; só para o imprescindible.»'],
+ op:[['Entendido, solo lo indispensable','Entendido, só o imprescindible',{}],['Pedirle el móvil «por si acaso»','Pedirlle o móbil «por se acaso»',{insp:10,e:2}]]});
 C('bienvenida',{who:'dir',fixed:1,urg:1,tt:['Primer día de curso','Primeiro día de curso'],tx:['Faltan dos interinos por llegar, la fotocopiadora pide tóner y tienes 14 correos marcados como «urgente». Te damos la bienvenida a la dirección.','Faltan dous interinos por chegar, a fotocopiadora pide tóner e tes 14 correos marcados como «urxente». Dámosche a benvida á dirección.'],
  op:[['Vamos allá','Imos alá',{}],['Primero, un café','Primeiro, un café',{e:6,m:-1}]]});
 C('impresora',{who:'prof',tt:['Ha muerto la impresora de la sala de profes','Morreu a impresora da sala de mestres'],tx:['Otra vez. Hay cola de seis docentes con un USB en la mano y la mirada perdida.','Outra vez. Hai cola de seis docentes cun USB na man e a mirada perdida.'],
@@ -639,7 +641,7 @@ C('fotocopias',{who:'prof',rep:20,tt:['Récord de fotocopias','Récord de fotoco
 C('padreEF',{who:'fam',tt:['Un padre quiere dar una charla','Un pai quere dar unha charla'],tx:['Es bombero y se ofrece a hacer un simulacro de evacuación. Con camión.','É bombeiro e ofrécese a facer un simulacro de evacuación. Con camión.'],
  op:[['¡Claro que sí!','Claro que si!',{f:6,e:-5,p:P('Informe del simulacro','Informe do simulacro',3,5)}],['Mejor en primavera','Mellor na primavera',{f:-1}]]});
 
-const FIX={'2026-09-14':['bienvenida'],'2026-10-01':['frio'],'2026-10-05':['abs1'],'2026-10-15':['consejo'],'2026-10-29':['samain'],'2026-11-02':['libramento'],'2026-11-10':['magosto'],'2026-11-18':['inspAnuncio'],'2026-11-25':['inspDia'],'2026-09-25':['efLenguas'],'2026-10-16':['efAlimentacion'],'2026-11-20':['efInfancia'],'2026-12-01':['ensayo'],'2026-12-04':['efConstitucion'],'2026-10-08':['ptEvalIni'],'2026-12-14':['evaluacion'],'2026-12-15':['ptEvalFin'],'2026-12-18':['villancicos']};
+const FIX={'2026-09-14':['inspIntro','bienvenida'],'2026-10-01':['frio'],'2026-10-05':['abs1'],'2026-10-15':['consejo'],'2026-10-29':['samain'],'2026-11-02':['libramento'],'2026-11-10':['magosto'],'2026-11-18':['inspAnuncio'],'2026-11-25':['inspDia'],'2026-09-25':['efLenguas'],'2026-10-16':['efAlimentacion'],'2026-11-20':['efInfancia'],'2026-12-01':['ensayo'],'2026-12-04':['efConstitucion'],'2026-10-08':['ptEvalIni'],'2026-12-14':['evaluacion'],'2026-12-15':['ptEvalFin'],'2026-12-18':['villancicos']};
 
 /* ===== calendario ===== */
 const pad=n=>String(n).padStart(2,'0');
@@ -774,8 +776,8 @@ function cardView(it){
  if(c.dyn==='insp'){const r=it.ctx.r||{};const L=(ok,es,gl)=>(ok?'✔ ':'✘ ')+(lang==='gl'?gl:es);
   tt=r.pass?['Inspección superada','Inspección superada']:['Inspección suspendida','Inspección suspensa'];
   const lines=[L(r.a,'Burocracia en plazo','Burocracia en prazo'),L(r.b,'Tres incidencias abiertas como mucho','Tres incidencias abertas como moito'),L(r.c,'Edificio en buen estado','Edificio en bo estado'),L(r.d,'Protocolo de absentismo activado','Protocolo de absentismo activado')].join(' · ');
-  txx=[(r.pass?'La inspectora se va satisfecha, aunque te ha mirado raro al ver la gaita. ':'La inspectora deja un requerimiento y una mirada que duele más. ')+lines+(r.bonus?' · Las carpetas de colores han ayudado.':''),
-   (r.pass?'A inspectora marcha satisfeita, aínda que te mirou raro ao ver a gaita. ':'A inspectora deixa un requirimento e unha mirada que doe máis. ')+lines+(r.bonus?' · As carpetas de cores axudaron.':'')]}
+  txx=[(r.pass?'El inspector se va satisfecho, aunque te ha mirado raro al ver la gaita. ':'El inspector deja un requerimiento y una mirada que duele más. ')+lines+(r.bonus?' · Las carpetas de colores han ayudado.':''),
+   (r.pass?'O inspector marcha satisfeito, aínda que te mirou raro ao ver a gaita. ':'O inspector deixa un requirimento e unha mirada que doe máis. ')+lines+(r.bonus?' · As carpetas de cores axudaron.':'')]}
  return {tt:tx(tt),tx:tx(txx)};
 }
 const ttBoth=it=>{const L0=lang;lang='es';const a=cardView(it).tt;lang='gl';const b=cardView(it).tt;lang=L0;return[a,b]};
@@ -1062,7 +1064,7 @@ CLASSES.forEach(c=>{const n=c[0]==='i'?6:7;for(let j=0;j<n;j++){const k={c,j,i:K
 const TPAL={};T0.forEach(x=>{TPAL[x.id]=palOf(pick(HAIR),pick(SKIN),pick(['#2a9d8f','#264653','#6d597a','#b56576','#355070','#e76f51','#588157']),pick(PANTS))});
 TPAL.ef=palOf('#1a1a1a','#e0ac7e','#d62828','#1d3557');
 const PAL={dir:palOf('#4a3626','#e0ac7e','#1d3557','#2b2b2b'),cons:palOf('#d0d0d0','#e0ac7e','#3a5a8c','#2b2b2b'),cook:palOf('#ffffff','#f2c9a0','#f4f4f4','#9aa5ad'),cook2:palOf('#ffffff','#c68a5c','#f4f4f4','#9aa5ad'),
- mon:palOf('#5a3a1e','#f2c9a0','#f4a261','#3d3d3d'),sub:palOf('#3b2a1e','#f6d5b8','#9b5de5','#2b2b2b'),guard:palOf('#777777','#e0ac7e','#8a8a8a','#3d3d3d'),work:palOf('#f4c542','#c68a5c','#ff7f11','#1d3557'),pat:palOf('#2b1d14','#f2c9a0','#8e44ad','#2b3a55')};
+ mon:palOf('#5a3a1e','#f2c9a0','#f4a261','#3d3d3d'),sub:palOf('#3b2a1e','#f6d5b8','#9b5de5','#2b2b2b'),guard:palOf('#777777','#e0ac7e','#8a8a8a','#3d3d3d'),work:palOf('#f4c542','#c68a5c','#ff7f11','#1d3557'),pat:palOf('#2b1d14','#f2c9a0','#8e44ad','#2b3a55'),limp:palOf('#6b3e26','#f2c9a0','#2a9d8f','#1f4e5f'),limp2:palOf('#d9b38c','#c68a5c','#2a9d8f','#1f4e5f')};
 const DOOR={x:180,y:GY},BUSX=46;
 function seat(k){const r=RM[k.c];if(k.c[0]==='i')return{x:r.x+24+k.j*6,y:r.y+r.h-5};return{x:r.x+33+k.j*7,y:r.y+r.h-5}}
 function comSeat(k){const idx=KIDS.filter(q=>q.c[0]==='p').indexOf(k),r=RM.com,row=idx%3,col=Math.floor(idx/3),fy=r.y+r.h-4;return{x:r.x+4+col*5+row*2,y:fy-1-row*4,row}}
@@ -1550,6 +1552,9 @@ function people(list,ts){
   if(ci)z=ci.room;else if(S.heat&&((m>=hf&&m<hf+25)||(m>=575&&m<590)))z='cal';else if(S.day<(S.consBusy||0)&&m>=540&&m<840)z=CLASSES[(Math.floor(m/45)+S.day)%9];
   const r=RM[z];if(z==='cons')A(r.x+14,r.y+r.h-5,PAL.cons,false);else if(z===(ci&&ci.room))A(r.x+r.w-20,r.y+r.h-4,PAL.cons,false);else A(r.x+(z==='cal'?40:r.w-16)+Math.round(Math.sin(ts*.8)*3),r.y+r.h-4,PAL.cons,true)}
  if(m>=640&&m<910){const c=RM.coc,cy=c.y+c.h-5;A(c.x+9,cy,PAL.cook,false);A(c.x+21,cy,PAL.cook2,false,1)}
+ /* limpieza (contrata del Concello): de 15:00 a 22:00 recorre el cole sala por sala */
+ if(m>=900&&!(S.huelga&&!S.huelga.ext)){const RT=['p1','p2','p3','prof','dir','com','coc','i3','i4','i5','cons','p4','p5','p6','bib','gym','arq','alm'],q=Math.floor((m-900)/9);
+  [[q%RT.length,PAL.limp],[(q+9)%RT.length,PAL.limp2]].forEach(([k,pl],n)=>{const r=RM[RT[k]];A(r.x+r.w*.35+n*6+Math.round(Math.sin(ts*1.3+n*2)*r.w*.15),r.y+r.h-4,pl,true,n)})}
  if(m>=840&&m<900){const c=RM.com;A(c.x+66,c.y+c.h-4,PAL.mon,true,2);A(c.x+40,c.y+c.h-4,PAL.mon,true,3)}
  for(const i of S.inc){if(i.st!=='rep')continue;const r=RM[i.room];if(i.via!=='cons')A(r.x+r.w-20,r.y+r.h-4,(i.via==='ticU'||i.via==='tic')?TPAL[TIC]:PAL.work,false);list.push({key:r.y+r.h,f:()=>{R(r.x+r.w-12,r.y+r.h-9,5,5,'#ff7f11');R(r.x+r.w-11,r.y+r.h-7,3,1,'#ffffff')}})}
 }
