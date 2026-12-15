@@ -392,7 +392,7 @@ const STYLE={pizarras:[{i:1},null,{t:.5}],robotica:[{i:1},{i:1},{t:1}],proyecto:
  efLenguas:[null,null,{t:1}],efAlimentacion:[null,null,{t:1}],efInfancia:[null,null,{t:1}],efConstitucion:[null,null,{t:1}],
  ptGuardias:[{w:1,p:1},null,null],relInnova:[{i:.5},{i:.5},null],relNadal:[{f:1},{t:.5},null],monitora:[null,{w:.5},null],baja:[null,null,{w:1}]};
 function applySty(s,fx){const own=fx&&fx.tm?Object.keys(fx.tm):[];
- for(const x of S.teachers){if(own.includes(x.id))continue;const p=persOf(x);const d=(s.i||0)*p.i+(s.t||0)*p.t+(s.w||0)*p.w+(s.f||0)*p.f+(s.p&&x.r&&x.r!=='gym'?s.p*p.p:0);if(d)x.mood=clamp(x.mood+d)}
+ for(const x of S.teachers){if(own.includes(x.id))continue;const p=persOf(x);const d=(s.i||0)*p.i+(s.t||0)*p.t+(s.w||0)*p.w+(s.f||0)*p.f+(s.p&&x.r&&x.r!=='gym'?s.p*p.p:0);if(d){x.mood=clamp(x.mood+d);emo(x,d)}}
  const k=(s.f||0)>=.5?'tF':(s.i||0)>=.5?'tI':(s.t||0)>=.5?'tT':(s.w||0)>=.5?'tW':(s.p||0)>=.5?'tP':null;if(k)toast(tx(CATX[k]),k==='tW'?'bad':null)}
 
 const RIMG={inf:'img/room-inf.webp',aula:'img/room-aula.webp',bib:'img/room-bib.webp',dir:'img/room-dir.webp',prof:'img/room-prof.webp',com:'img/room-com.webp',cal:'img/room-cal.webp',alm:'img/room-alm.webp',arq:'img/room-arq.webp',gym:'img/room-gym.webp',cons:'img/room-cons.webp',coc:'img/room-coc.webp'};
@@ -743,7 +743,7 @@ function applyFx(fx,ctx,title){
  if(fx.fixInc){const i=S.inc.find(x=>x.uid===fx.fixInc);if(i&&i.st!=='done'){i.st='done';toast(tx(INCM[i.type].n)+': '+t('fixed'),'good')}}
  if(fx.rnd){const ok=Math.random()<fx.rnd[0];applyFx(ok?fx.rnd[1]:fx.rnd[2],ctx,title);toast(ok?t('good'):t('bad'),ok?'good':'bad')}
 }
-function moodAdd(x,v){const p=persOf(x);let k=v*(v<0?p.neg:p.pos);if(v<0&&x.tr==='sind')k-=1;x.mood=clamp(x.mood+k)}
+function moodAdd(x,v){const p=persOf(x);let k=v*(v<0?p.neg:p.pos);if(v<0&&x.tr==='sind')k-=1;x.mood=clamp(x.mood+k);emo(x,k)}
 
 function orderFuel(l){
  const g=prov('gas');l=Math.min(l,TANK-S.fuel-S.deliv.reduce((a,d)=>a+d.l,0));if(l<=0)return;
@@ -1471,6 +1471,7 @@ function draw(ts){
  }
  for(const [cx,cy,r] of LAMPS){if(S.inc.some(i=>i.type==='fluor'&&i.room===r.id&&i.st==='open')&&Math.random()<.4)continue;
   ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();const g=ctx.createRadialGradient(cx,cy,1,cx,cy+8,r.w*.6);g.addColorStop(0,`rgba(255,236,180,${.16+d*.5})`);g.addColorStop(1,'rgba(255,236,180,0)');ctx.fillStyle=g;ctx.fillRect(r.x,r.y,r.w,r.h);ctx.restore()}
+ drawEmo();
  // lluvia
  if(rain){ctx.fillStyle='rgba(205,225,240,.6)';for(const dr of DROPS){dr[1]+=4.5;dr[0]-=1.2;if(dr[1]>GY+2){dr[1]=-6;dr[0]=Math.random()*(W+60)}ctx.fillRect(dr[0]|0,dr[1]|0,1,3);ctx.fillRect((dr[0]|0)-1,(dr[1]|0)+3,1,2)}
   for(let i=0;i<10;i++){const x=Math.random()*W;R(x,GY-1,1,1,'#dbe9f2');R(x-1,GY-2,1,1,'#dbe9f2');R(x+1,GY-2,1,1,'#dbe9f2')}}
@@ -1479,23 +1480,72 @@ function draw(ts){
  if(hover){const r=RM[hover];if(r){R(r.x,r.y,r.w,1,'#f4c542');R(r.x,r.y+r.h-1,r.w,1,'#f4c542');R(r.x,r.y,1,r.h,'#f4c542');R(r.x+r.w-1,r.y,1,r.h,'#f4c542');[[0,0],[r.w-4,0],[0,r.h-4],[r.w-4,r.h-4]].forEach(([a,b])=>R(r.x+a,r.y+b,4,4,'rgba(244,197,66,.6)'))}}
 }
 const rs2=r=>S.rooms[r.id];
+/* horario del claustro: cada tutor en su aula; especialistas rotando; quien no da clase, en la sala de profes o en una estancia libre */
+const TPOS={};
+function slotOf(m){if(m<540||m>=840)return -1;if(m>=690&&m<720)return 9;return m<600?0:m<660?1:m<690?2:m<780?3:4}
+function staffPlan(m){
+ const s=slotOf(m),plan={},ok=id=>{const x=teacher(id);return x&&x.st==='ok'};
+ if(s<0||s===9){
+  const free=S.teachers.filter(x=>x.st==='ok'&&!(x.id==='ori'&&!oriDay())).map(x=>x.id);
+  if(s===9){const g=[CLASSES[(S.day*2)%9],CLASSES[(S.day*2+4)%9]].filter(ok);g.forEach(id=>{plan[id]='patio';free.splice(free.indexOf(id),1)})}
+  return {plan,free,s}}
+ const g=gymClass(m),taken=new Set(g?[g]:[]);
+ const teachIn=(id,seed)=>{if(!ok(id))return;for(let k=0;k<9;k++){const c=CLASSES[(seed+k)%9];if(!taken.has(c)){taken.add(c);plan[id]=c;return}}};
+ teachIn('ing',S.day*3+s*2+1);teachIn('mus',S.day*7+s*4+5);if((S.day+s)%2===0)teachIn('rel',S.day+s*5+3);
+ if(g&&ok('ef'))plan.ef='gym';
+ if(ok('pt'))plan.pt=s%2?CLASSES[(S.day+s*3+2)%9]:'bib';
+ if(ok('ori')&&oriDay())plan.ori=s===1||s===3?'bib':'dir';
+ for(const c of CLASSES)if(!taken.has(c)&&ok(c))plan[c]=c;
+ const free=S.teachers.filter(x=>x.st==='ok'&&!plan[x.id]&&!(x.id==='ori'&&!oriDay())).map(x=>x.id);
+ return {plan,free,s}}
+const oriDay=()=>{const w=pd(DAYS[Math.min(S.day,DAYS.length-1)]).getDay();return w===2||w===4};
 function people(list,ts){
+ for(const k in TPOS)delete TPOS[k];
  const m=S.min;if(m<500||m>=1025)return;
- const A=(x,y,pal,walk,ph)=>list.push({key:y,f:()=>drawAdult(x,y,pal,walk,ts,ph)});
- const Sd=(x,y,pal)=>list.push({key:y-1,f:()=>drawSeated(x,y,pal)});
- for(const c of CLASSES){const r=RM[c],x=teacher(c),fy=r.y+r.h-4;if(m<540||m>=840||gymClass(m)===c)continue;
-  const tx0=r.x+27+Math.round(Math.sin(ts*.7+c.length*2)*2);
-  if(x.st==='baja')A(tx0,fy,x.hasSub?PAL.sub:PAL.guard,false);else{const p=x.mood<35?Object.assign({},TPAL[c],{T:'#7a7a7a',D:'#5a5a5a',B:'#9a9a9a'}):TPAL[c];A(tx0,fy,p,Math.abs(Math.sin(ts*.7+c.length*2))>.9)}}
- const ef=teacher('ef');if(gymClass(m)&&(ef.st==='ok'||ef.hasSub)){const g=RM.gym;A(g.x+24+Math.round(Math.sin(ts*.9)*6),g.y+g.h-4,ef.st==='ok'?TPAL.ef:PAL.sub,true)}
- if(m>=960){const g=RM.gym;if(ef.st==='ok')A(g.x+14,g.y+g.h-4,TPAL.ef,false)}
+ const A=(x,y,pal,walk,ph,id)=>{if(id)TPOS[id]={x,y:y-15};list.push({key:y,f:()=>drawAdult(x,y,pal,walk,ts,ph)})};
+ const Sd=(x,y,pal,id)=>{if(id)TPOS[id]={x,y:y-11};list.push({key:y-1,f:()=>drawSeated(x,y,pal)})};
+ const tp=x=>x.mood<35?Object.assign({},TPAL[x.id],{T:'#7a7a7a',D:'#5a5a5a',B:'#9a9a9a'}):TPAL[x.id];
+ const sw=(id,a)=>Math.round(Math.sin(ts*.7+id.length*2+id.charCodeAt(1))*a);
+ if(m<900){
+  const {plan,free,s}=staffPlan(m);
+  // bajas: sustituto o guardia en el aula del tutor
+  if(s>=0&&s<9)for(const c of CLASSES){const x=teacher(c);if(x.st==='baja'&&gymClass(m)!==c&&!Object.values(plan).includes(c)){const r=RM[c];A(r.x+27+sw(c,2),r.y+r.h-4,x.hasSub?PAL.sub:PAL.guard,false)}}
+  const two={};
+  for(const id in plan){const x=teacher(id),z=plan[id];
+   if(z==='patio'){const k=two.patio=(two.patio||0)+1;A((k===1?60:150)+sw(id,10),GY,tp(x),true,k,id);continue}
+   const r=RM[z];if(!r)continue;const fy=r.y+r.h-4;
+   if(z==='gym'){A(r.x+24+Math.round(Math.sin(ts*.9)*6),fy,tp(x),true,0,id);continue}
+   const n=two[z]=(two[z]||0)+1;
+   const bx=CLASSES.includes(z)?(n===1?r.x+27:r.x+r.w-14):r.x+14+(n-1)*16;
+   A(bx+sw(id,2),fy,tp(x),Math.abs(Math.sin(ts*.7+id.length*2))>.9,n,id)}
+  // libres: sala de profes (sentados y de pie), luego biblioteca, luego comedor
+  const spots=[];const pf=RM.prof,pfy=pf.y+pf.h-4;
+  [[8,1],[19,1],[30,0],[40,0],[49,0]].forEach(([dx,sit])=>spots.push({r:pf,x:pf.x+dx,y:pfy,sit}));
+  const bb=RM.bib;for(let k=0;k<6;k++)if(!two.bib||k>=two.bib)spots.push({r:bb,x:bb.x+32+k*12,y:bb.y+bb.h-4});
+  const cm=RM.com;if(m<810)for(let k=0;k<5;k++)spots.push({r:cm,x:cm.x+8+k*12,y:cm.y+cm.h-4});
+  free.forEach((id,k)=>{const p=spots[k];if(!p)return;const x=teacher(id);if(p.sit)Sd(p.x,p.y-1,tp(x),id);else A(p.x+sw(id,3),p.y,tp(x),Math.abs(Math.sin(ts*.4+k))>.95,k,id)})
+ }
+ const ef=teacher('ef');if(m>=960){const g=RM.gym;if(ef.st==='ok')A(g.x+14,g.y+g.h-4,TPAL.ef,false,0,'ef')}
  const d=RM.dir;Sd(d.x+13,d.y+d.h-4,PAL.dir);
  const cs=RM.cons;A(cs.x+14,cs.y+cs.h-5,PAL.cons,false);
- const pf=RM.prof,pfy=pf.y+pf.h-4;['ing','mus'].forEach((id,i)=>{const x=teacher(id);if(x.st==='ok'&&(m<690||m>=720))Sd(pf.x+10+i*12,pfy-1,TPAL[id])});
- if(m>=690&&m<720){if(teacher('p6').st==='ok')A(pf.x+44,pfy,TPAL.p6,false);A(140+Math.round(Math.sin(ts*.5)*10),GY,PAL.pat,true)}
  if(m>=640&&m<930){const c=RM.coc,cy=c.y+c.h-5;A(c.x+9,cy,PAL.cook,false);A(c.x+21,cy,PAL.cook2,false,1)}
  if(m>=840&&m<930){const c=RM.com;A(c.x+66,c.y+c.h-4,PAL.mon,true,2)}
  for(const i of S.inc){if(i.st!=='rep')continue;const r=RM[i.room];A(r.x+r.w-20,r.y+r.h-4,(i.via==='ticU'||i.via==='tic')?TPAL[TIC]:PAL.work,false);list.push({key:r.y+r.h,f:()=>{R(r.x+r.w-12,r.y+r.h-9,5,5,'#ff7f11');R(r.x+r.w-11,r.y+r.h-7,3,1,'#ffffff')}})}
 }
+/* reacciones: carita feliz o enfadada encima del profe al que afecta una decisión */
+const EMO={};
+function emo(x,v){if(!x||Math.abs(v)<.5)return;EMO[x.id]={v:v>0?1:-1,t:performance.now()}}
+function drawEmo(){const now=performance.now(),mh=document.getElementById('modal');const hold=mh&&!mh.hidden;
+ for(const id in EMO){const e=EMO[id];if(hold)e.t=Math.max(e.t,now-400);const a=(now-e.t)/1000;if(a>4.5){delete EMO[id];continue}const p=TPOS[id];if(!p)continue;
+  const al=a<.25?a/.25:a>3.7?(4.5-a)/.8:1,bob=a<.4?(1-a/.4)*4:Math.sin(a*5)*.6,x=p.x+2.5,y=p.y-6-bob;
+  ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.imageSmoothingEnabled=true;
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(x+.4,y+.6,5.4,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,5.4,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x-1.5,y+4.6);ctx.lineTo(x,y+7.4);ctx.lineTo(x+1.5,y+4.6);ctx.fill();
+  ctx.fillStyle=e.v>0?'#ffd23f':'#ff5a4a';ctx.strokeStyle='#2a1a10';ctx.lineWidth=.55;ctx.beginPath();ctx.arc(x,y,4.1,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2a1a10';ctx.lineCap='round';
+  if(e.v>0){ctx.beginPath();ctx.arc(x-1.4,y-1,.55,0,7);ctx.arc(x+1.4,y-1,.55,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y+.2,2,.2,Math.PI-.2);ctx.lineWidth=.6;ctx.stroke()}
+  else{ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x-2.3,y-2.3);ctx.lineTo(x-.6,y-1.5);ctx.moveTo(x+2.3,y-2.3);ctx.lineTo(x+.6,y-1.5);ctx.stroke();ctx.beginPath();ctx.arc(x-1.4,y-.7,.5,0,7);ctx.arc(x+1.4,y-.7,.5,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y+2.6,1.8,Math.PI+.35,-.35);ctx.stroke()}
+  ctx.restore()}}
 
 /* ================= INTERFAZ ================= */
 const IC={
