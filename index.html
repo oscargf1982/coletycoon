@@ -399,10 +399,10 @@ const RIMG={inf:'img/room-inf.webp',aula:'img/room-aula.webp',bib:'img/room-bib.
 /* vista ilustrada (casa de muñecas): imágenes de ChatGPT en alta resolución */
 const SC=3;cv.width=640*SC;cv.height=380*SC;
 const XI={};let XREADY=false;
-const FIGS={};['i3','i4','i5','p1','p2','p3','p4','p5','p6','ef','ing','mus'].forEach(id=>FIGS['f_'+id]='img/fig-'+id+'.webp');
+const FIGS={};['i3','i4','i5','p1','p2','p3','p4','p5','p6','ef','ing','mus','ori','pt','rel','dir','cons','coc','coc2','limp','limp2'].forEach(id=>FIGS['f_'+id]='img/fig-'+id+'.webp');
 {const L={montes:'img/ext-montes.webp',aspa:'img/ext-aspa.webp',colina:'img/ext-colina.webp',aldea:'img/ext-aldea.webp',tejado:'img/ext-tejado.webp',tejgym:'img/ext-tejado-gym.webp',granito:'img/ext-granito.webp',subsuelo:'img/ext-subsuelo.webp',arbol:'img/ext-arbol.webp',bus:'img/ext-bus.webp',patio:'img/ext-patio.webp',nubes:'img/ext-nubes.webp',...RIMG,...FIGS};
  const ks=Object.keys(L);let n=0;const done=()=>{if(++n>=ks.length)XREADY=true};
- ks.forEach(k=>{const im=new Image();im.onload=()=>{XI[k]=im;done()};im.onerror=done;im.src=L[k]+'?v=1215e'});setTimeout(()=>{XREADY=true},6000)}
+ ks.forEach(k=>{const im=new Image();im.onload=()=>{XI[k]=im;done()};im.onerror=done;im.src=L[k]+'?v=1215f'});setTimeout(()=>{XREADY=true},6000)}
 const PIMG={i3:'img/i3.webp',i4:'img/i4.webp',i5:'img/i5.webp',p1:'img/p1.webp',p2:'img/p2.webp',p3:'img/p3.webp',p4:'img/p4.webp',p5:'img/p5.webp',p6:'img/p6.webp',ef:'img/ef.webp',ing:'img/ing.webp',cons:'img/cons.webp',mus:'img/mus.webp',dir:'img/dir.webp',ori:'img/ori.webp',pt:'img/pt.webp',insp:'img/insp.webp',coc:'img/coc.webp',coc2:'img/coc2.webp',limp:'img/limp.webp',limp2:'img/limp2.webp'};
 const AVC=id=>PIMG[id]?`<img class="av" src="${PIMG[id]}" alt="">`:`<span class="av" style="background:${(TPAL[id]||{}).T||'#3a4f46'}">${(T0.find(x=>x.id===id)||{n:'?'}).n[0]}</span>`;
 const PROV={
@@ -1553,15 +1553,15 @@ function people(list,ts){
   const cm=RM.com;if(m<810)for(let k=0;k<5;k++)spots.push({r:cm,x:cm.x+8+k*12,y:cm.y+cm.h-4});
   free.forEach((id,k)=>{const p=spots[k];if(!p)return;const x=teacher(id);if(p.sit)Sd(p.x,p.y-1,tp(x),id);else A(p.x+sw(id,3),p.y,tp(x),Math.abs(Math.sin(ts*.4+k))>.95,k,id)})
  }
- const d=RM.dir;Sd(d.x+13,d.y+d.h-4,PAL.dir);
+ const d=RM.dir;Sd(d.x+13,d.y+d.h-4,PAL.dir,'dir');
  /* conserje: en conserjería salvo cuando tiene tarea (caldera, una avería que le toca o un encargo en un aula) */
  {const ci=S.inc.find(i=>i.st==='rep'&&i.via==='cons'),hf=S.heatFrom??480;let z='cons';
   if(ci)z=ci.room;else if(S.heat&&((m>=hf&&m<hf+25)||(m>=575&&m<590)))z='cal';else if(S.day<(S.consBusy||0)&&m>=540&&m<840)z=CLASSES[(Math.floor(m/45)+S.day)%9];
-  const r=RM[z];if(z==='cons')A(r.x+14,r.y+r.h-5,PAL.cons,false);else if(z===(ci&&ci.room))A(r.x+r.w-20,r.y+r.h-4,PAL.cons,false);else A(r.x+(z==='cal'?40:r.w-16)+Math.round(Math.sin(ts*.8)*3),r.y+r.h-4,PAL.cons,true)}
- if(m>=640&&m<910){const c=RM.coc,cy=c.y+c.h-5;A(c.x+9,cy,PAL.cook,false);A(c.x+21,cy,PAL.cook2,false,1)}
+  const r=RM[z];if(z==='cons')A(r.x+14,r.y+r.h-5,PAL.cons,false,0,'cons');else if(z===(ci&&ci.room))A(r.x+r.w-20,r.y+r.h-4,PAL.cons,false,0,'cons');else A(r.x+(z==='cal'?40:r.w-16)+Math.round(Math.sin(ts*.8)*3),r.y+r.h-4,PAL.cons,true,0,'cons')}
+ if(m>=640&&m<910){const c=RM.coc,cy=c.y+c.h-5;A(c.x+12,cy,PAL.cook,false,0,'coc');A(c.x+36,cy,PAL.cook2,false,1,'coc2')}
  /* limpieza (contrata del Concello): de 15:00 a 22:00 recorre el cole sala por sala */
  if(m>=900&&!(S.huelga&&!S.huelga.ext)){const RT=['p1','p2','p3','prof','dir','com','coc','i3','i4','i5','cons','p4','p5','p6','bib','gym','arq','alm'],q=Math.floor((m-900)/9);
-  [[q%RT.length,PAL.limp],[(q+9)%RT.length,PAL.limp2]].forEach(([k,pl],n)=>{const r=RM[RT[k]];A(r.x+r.w*.35+n*6+Math.round(Math.sin(ts*1.3+n*2)*r.w*.15),r.y+r.h-4,pl,true,n)})}
+  [[q%RT.length,PAL.limp,'limp'],[(q+9)%RT.length,PAL.limp2,'limp2']].forEach(([k,pl,fid],n)=>{const r=RM[RT[k]];A(r.x+r.w*.35+n*6+Math.round(Math.sin(ts*1.3+n*2)*r.w*.15),r.y+r.h-4,pl,true,n,fid)})}
  if(m>=840&&m<900){const c=RM.com;A(c.x+66,c.y+c.h-4,PAL.mon,true,2);A(c.x+40,c.y+c.h-4,PAL.mon,true,3)}
  for(const i of S.inc){if(i.st!=='rep')continue;const r=RM[i.room];if(i.via!=='cons')A(r.x+r.w-20,r.y+r.h-4,(i.via==='ticU'||i.via==='tic')?TPAL[TIC]:PAL.work,false);list.push({key:r.y+r.h,f:()=>{R(r.x+r.w-12,r.y+r.h-9,5,5,'#ff7f11');R(r.x+r.w-11,r.y+r.h-7,3,1,'#ffffff')}})}
 }
