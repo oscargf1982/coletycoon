@@ -402,7 +402,7 @@ const XI={};let XREADY=false;
 const FIGS={};['i3','i4','i5','p1','p2','p3','p4','p5','p6','ef','ing','mus'].forEach(id=>FIGS['f_'+id]='img/fig-'+id+'.webp');
 {const L={montes:'img/ext-montes.webp',aspa:'img/ext-aspa.webp',colina:'img/ext-colina.webp',aldea:'img/ext-aldea.webp',tejado:'img/ext-tejado.webp',tejgym:'img/ext-tejado-gym.webp',granito:'img/ext-granito.webp',subsuelo:'img/ext-subsuelo.webp',arbol:'img/ext-arbol.webp',bus:'img/ext-bus.webp',patio:'img/ext-patio.webp',nubes:'img/ext-nubes.webp',...RIMG,...FIGS};
  const ks=Object.keys(L);let n=0;const done=()=>{if(++n>=ks.length)XREADY=true};
- ks.forEach(k=>{const im=new Image();im.onload=()=>{XI[k]=im;done()};im.onerror=done;im.src=L[k]+'?v=1215d'});setTimeout(()=>{XREADY=true},6000)}
+ ks.forEach(k=>{const im=new Image();im.onload=()=>{XI[k]=im;done()};im.onerror=done;im.src=L[k]+'?v=1215e'});setTimeout(()=>{XREADY=true},6000)}
 const PIMG={i3:'img/i3.webp',i4:'img/i4.webp',i5:'img/i5.webp',p1:'img/p1.webp',p2:'img/p2.webp',p3:'img/p3.webp',p4:'img/p4.webp',p5:'img/p5.webp',p6:'img/p6.webp',ef:'img/ef.webp',ing:'img/ing.webp',cons:'img/cons.webp',mus:'img/mus.webp',dir:'img/dir.webp',ori:'img/ori.webp',pt:'img/pt.webp',insp:'img/insp.webp',coc:'img/coc.webp',coc2:'img/coc2.webp',limp:'img/limp.webp',limp2:'img/limp2.webp'};
 const AVC=id=>PIMG[id]?`<img class="av" src="${PIMG[id]}" alt="">`:`<span class="av" style="background:${(TPAL[id]||{}).T||'#3a4f46'}">${(T0.find(x=>x.id===id)||{n:'?'}).n[0]}</span>`;
 const PROV={
@@ -1396,12 +1396,12 @@ function buildHB(){
  if(XI.tejado)g.drawImage(XI.tejado,170,36,400,400*XI.tejado.height/XI.tejado.width);
  if(XI.tejgym)g.drawImage(XI.tejgym,552,199,96,96*XI.tejgym.height/XI.tejgym.width);
  return c}
+const WORMS=[[20,318,.5,0],[120,336,.4,2],[60,352,.6,4],[200,322,.35,1],[30,368,.45,3],[240,372,.5,5],[230,340,.4,6]];
 function drawBack(ts,mo){
  ctx.imageSmoothingEnabled=true;
  const mt=XI.montes,hw=mt.width/2;ctx.drawImage(mt,0,0,hw,mt.height,-40,MY,hw*MS,mt.height*MS);ctx.drawImage(mt,hw,0,hw,mt.height,380,MY,hw*MS,mt.height*MS);
  const as=XI.aspa;if(as)MHUB.forEach(([hx,hy,L],i)=>{const k=L/82*MS,x=hx<836?hx*MS-40:(hx-836)*MS+380,y=MY+(hy-290)*MS,w=as.width*k,h=as.height*k;for(let j=0;j<3;j++){ctx.save();ctx.translate(x,y);ctx.rotate(ts*.45+i*1.3+j*2.0944);ctx.drawImage(as,-w/2,-h+1.5*k,w,h);ctx.restore()}ctx.fillStyle='#f3efe6';ctx.beginPath();ctx.arc(x,y,1.2*k*3,0,7);ctx.fill()});
  const c=XI.colina;if(c){const h=118,w=167*h/158;ctx.drawImage(c,0,0,c.width/2,c.height,0,GY-h+4,w,h);ctx.drawImage(c,c.width/2,0,c.width/2,c.height,640-w,GY-h+4,w,h)}
- const a=XI.aldea;if(a)ctx.drawImage(a,-6,GY-a.height/SC,a.width/SC,a.height/SC);
  if(XI.arbol){const t=XI.arbol,cw=t.width/4,idx=mo===9?1:mo===10?2:mo===11?3:0,w=96,h=w*t.height/cw;ctx.drawImage(t,idx*cw,0,cw,t.height,128-w/2,GY-h+3,w,h)}
  ctx.imageSmoothingEnabled=false;
 }
@@ -1427,6 +1427,9 @@ function draw(ts){
  if(XI.montes)drawBack(ts,mo);if(!XI.arbol)ctx.drawImage(treeCanvas(mo),83,GY-82);
  ctx.drawImage(SHELL,0,0);
  if(HB){ctx.imageSmoothingEnabled=true;ctx.drawImage(HB,0,0,W,H);ctx.imageSmoothingEnabled=false}
+ // lombrices diminutas que se arrastran despacio por la tierra
+ if(XI.subsuelo){ctx.save();ctx.fillStyle='rgba(214,120,118,.85)';for(const [bx,by,sp,ph] of WORMS){const t=ts*sp+ph,x0=((bx+t*3)%272+272)%272,x=x0<186?x0:x0+368,y=by+Math.sin(t*.7)*2.5;
+  if(x>186&&x<554&&y<364)continue;for(let k=0;k<5;k++){const xx=x-k*.75,yy=y+Math.sin(t*3-k*.9)*.35;ctx.fillRect(xx,yy,.8,.7)}}ctx.restore()}
  if(XI.tejado){ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(255,230,180,.5)';ctx.font="700 9px Fredoka,sans-serif";ctx.fillText('CEIP',370.4,88.4);ctx.font="700 7.5px Fredoka,sans-serif";ctx.fillText('OS CASTIÑEIROS',370.4,99.4);ctx.fillStyle='#3b2210';ctx.font="700 9px Fredoka,sans-serif";ctx.fillText('CEIP',370,88);ctx.font="700 7.5px Fredoka,sans-serif";ctx.fillText('OS CASTIÑEIROS',370,99);ctx.restore()}
  if(mo>=10)for(let i=0;i<14;i++)R(88+((i*37)%70),GY+(i%3),2,1,i%2?'#b5702f':'#d99a4a');
  if(rain){R(0,GY,186,5,'rgba(60,70,90,.25)');[[96,30],[150,18],[20,14]].forEach(([px,pw])=>{R(px,GY+1,pw,2,mix(sky,'#ffffff',.2));const q=(ts*2+px)%1;R(px+pw*q,GY+1,2,1,'#ffffff')})}
