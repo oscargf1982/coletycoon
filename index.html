@@ -44,8 +44,8 @@ h1,h2,h3{font-family:var(--pix);font-weight:700;line-height:1.1}
  <div class="stats" id="stats"></div>
  <div class="tools">
   <div class="lang"><button data-act="lang" data-v="es" id="lg-es">ES</button><button data-act="lang" data-v="gl" id="lg-gl">GL</button></div>
-  <button class="ib" data-act="save" aria-label="Guardar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></button>
-  <button class="ib" data-act="menu" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="ib" data-act="save" data-al="al_save" aria-label="Guardar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></button>
+  <button class="ib" data-act="menu" data-al="al_menu" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
  </div>
 </header>
 
@@ -81,19 +81,19 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-acti
  <nav class="side" id="nav"></nav>
  <main>
   <div class="stage">
-   <div class="cvw" id="cvw"><canvas id="cv" width="640" height="380" aria-label="Vista del colegio"></canvas></div>
-   <div class="zm"><button data-act="zoom" data-v="-1" aria-label="Alejar">−</button><button data-act="zoom" data-v="1" aria-label="Acercar">+</button></div>
+   <div class="cvw" id="cvw"><canvas id="cv" width="640" height="380" data-al="al_cv" aria-label="Vista del colegio"></canvas></div>
+   <div class="zm"><button data-act="zoom" data-v="-1" data-al="al_zout" aria-label="Alejar">−</button><button data-act="zoom" data-v="1" data-al="al_zin" aria-label="Acercar">+</button></div>
    <div class="tip" id="tip"></div>
    <div class="bar">
     <div class="clock"><b id="clk">08:00</b><span id="dt">Lun 14 sep</span></div>
     <div class="wx"><svg id="wxi" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg><div><b id="wxt">18 °C</b><span id="wxp">Monforte</span></div></div>
     <button class="cafe" data-act="coffee"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="6" width="9" height="7" fill="#f6f1e4"/><rect x="3" y="7" width="7" height="2" fill="#6b3f22"/><rect x="11" y="7" width="3" height="4" fill="none" stroke="#f6f1e4"/><rect x="4" y="2" width="1" height="3" fill="#a7b8ae"/><rect x="7" y="1" width="1" height="3" fill="#a7b8ae"/></svg><span id="cafeL">Café</span></button>
     <div class="spd" id="spd">
-     <button data-act="speed" data-v="0" aria-label="Pausa">II</button>
+     <button data-act="speed" data-v="0" data-al="al_pause" aria-label="Pausa">II</button>
      <button data-act="speed" data-v="1">1×</button>
      <button data-act="speed" data-v="2">5×</button>
      <button data-act="speed" data-v="3">20×</button>
-     <button data-act="ff" aria-label="Fin del día">»|</button>
+     <button data-act="ff" data-al="al_ff" aria-label="Fin del día">»|</button>
     </div>
    </div>
   </div>
@@ -187,14 +187,14 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-acti
 .ch.u{background:#cdeed3;color:#14532d}.ch.d{background:#ffd5cc;color:#7a1c0c}
 .lat{display:block;margin:12px auto 0;border:0;background:none;text-decoration:underline;color:#4c544f;font-weight:700;min-height:40px}
 .memo .sello{position:absolute;right:14px;top:12px;transform:rotate(8deg);border:3px solid #c33d2e;color:#c33d2e;font:700 13px var(--pix);padding:2px 8px;border-radius:6px;opacity:.75}
-.toasts{position:fixed;bottom:18px;left:112px;z-index:70;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100% - 28px));pointer-events:none}
+.toasts{position:fixed;top:86px;left:112px;z-index:70;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100% - 28px));pointer-events:none}
 .toast{background:#f6f1e4;color:#1d2522;border:2px solid #1d2522;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;box-shadow:3px 3px 0 #000;animation:tin .25s ease-out}
 .toast.bad{background:#ffd5cc}.toast.good{background:#d8f3dc}
 @keyframes tin{from{transform:translateY(8px);opacity:0}}
-@media (max-width:760px){.toasts{left:14px;bottom:96px}}
+@media (max-width:760px){.toasts{left:14px;top:auto;bottom:96px}}
 @media (max-width:760px){
  body{font-size:15px}
- .top{display:grid;grid-template-columns:1fr auto;padding:6px 8px;gap:6px;top:0}
+ .top{display:grid;grid-template-columns:1fr auto;padding:6px 8px;gap:6px;top:calc(-1 * var(--hoff,0px))}
  .logo svg{width:28px;height:28px}.logo b{font-size:16px}.logo small{font-size:11px}
  .tools .ib{height:36px;min-width:36px}.lang button{height:34px;padding:0 9px}
  .stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;overflow:visible}
@@ -253,14 +253,14 @@ o1:'Familias ≥ 70 %',o2:'Claustro ≥ 65 %',o3:'Toda la burocracia en plazo',o
 pend:'Pendiente',passed:'Superada',failed:'Suspendida',ontime:'en plazo',late:'fuera de plazo',
 mant:'Empresa de mantenimiento',conc:'Pedírselo al Concello',concD:'Gratis · tarda lo que tarde',consj:'Que lo mire Manolo (conserje)',consjD:'Gratis · 1 día · puede fallar',consjNo:'Manolo dice que «eso no es de conserje»',
 temp:'Temperatura',dirt:'Suciedad',kids:'alumnos',teacher:'Tutor/a',onleave:'de baja',subin:'sustituto en',sub:'Sustituto/a',guard:'cubierto con guardias',
-coffeeNo:'Ya llevas 3 cafés. El cuarto es delito.',tired:'Estás agotado. Tómate un café o espera a mañana.',saved:'Partida guardada',
+coffeeNo:'Ya llevas 3 cafés. El cuarto es delito.',tired:'Te has quedado sin energía. Tómate un café o espera a mañana.',lateDay:'Son casi las cinco. Mañana más.',ticU:'Que lo arregle el coordinador TIC ya',ticUD:'Gratis · hoy mismo · alguien tiene que cubrir su clase',ticL:'Que lo mire el coordinador TIC en sus horas TIC',ticLD:'Gratis · 2-4 días · sin prisas',tecn:'Llamar a un técnico',ticRole:'Coordinador TIC',covers:'cubre la clase de',injRisk:'Riesgo de lesión en el gimnasio',menuSp:'Menús especiales',consBusy:'Manolo está cortando el césped',concH:'Hartazgo del Concello',concHD:'Sube cuando presionas al Concello. Si se llena, no arreglan nada durante unos días.',pANPA:'Presionar al Concello a través de la ANPA',pANPAD:'Tarda la mitad',pPress:'Mandar una nota de queja a la prensa',pPressD:'Lo arreglan mañana (o eso dicen)',concBlk:'El Concello no coge el teléfono',concFull:'El Concello se ha hartado: no arreglará nada en',dirCov:'sus clases las cubres tú',daily:'cada día',vets:'Veteranas',prizeCh:'Posible premio',inspBar:'Cansancio de Inspección',inspHarto:'Inspección empieza a estar harta de tus correos',inspBarD:'Sube cada vez que le pasas un conflicto. Por encima de 50 puede presentarse sin avisar.',teachersW:'docentes',covMus:'cubren las clases de Música (y no les hace ninguna gracia)',ownRoom:'Es su propia aula: lo arregla en el recreo',sure:'¿Seguro? Se perderá la partida actual',al_save:'Guardar',al_menu:'Menú',al_pause:'Pausa',al_ff:'Fin del día',al_cv:'Vista del colegio',al_zin:'Acercar',al_zout:'Alejar',saved:'Partida guardada',
 c_title:'Estado del centro',c_desc:'Temperatura y limpieza de cada espacio. Por debajo de 18 °C las familias y el claustro empiezan a quejarse.',
 cl_desc:'El ánimo del claustro es la media del ánimo de cada docente. Una charla en el despacho sube el ánimo, pero cansa.',talk:'Charla',bfast:'Desayuno de claustro (−60 €)',bfastD:'Churros para todos. Una vez por semana.',
 fa_desc:'La confianza de las familias sube con un buen comedor, aulas calentitas y respuestas rápidas.',news:'Publicar en la web del cole',newsD:'Fotos del huerto. Las familias lo adoran. Una vez al día.',absT:'Caso de absentismo',
 ab1:'Detección',ab2:'Contacto del tutor',ab3:'Citación o derivación',ab4:'Plan de seguimiento',absNone:'Sin casos abiertos por ahora.',
 co_desc:'El comedor se paga con la cuota de las familias. Si el catering cuesta más que la cuota, pierdes dinero cada día.',comens:'Comensales hoy',fee:'Cuota por menú',menuCost:'Coste por menú',net:'Saldo diario',quality:'Calidad',menuT:'Menú de hoy',
 pr_desc:'Cada contrato se puede cambiar una vez al mes. Lo barato sale caro… a veces.',limp:'Limpieza',cat:'Catering',gas:'Gasóleo',man:'Mantenimiento',reliab:'Fiabilidad',choose:'Contratar',current:'Contratado',changedM:'Ya cambiado este mes',permonth:'/mes',permenu:'/menú',perl:'/litro',dly:'días de espera',
-ca_desc:'La caldera gasta 14 litros por hora encendida. Si encendes antes, las aulas llegan calentitas a las 9:00.',heatOn:'Calefacción encendida',heatOff:'Calefacción apagada',turnOn:'Encender',turnOff:'Apagar',from:'Encender a las',fuel:'Depósito',order:'Pedir',arrives:'Llega en',boilerKO:'¡La caldera está averiada!',avgT:'Media en aulas',
+ca_desc:'La caldera gasta 14 litros por hora encendida. Si la enciendes antes, las aulas llegan calentitas a las 9:00.',heatOn:'Calefacción encendida',heatOff:'Calefacción apagada',turnOn:'Encender',turnOff:'Apagar',from:'Encender a las',fuel:'Depósito',order:'Pedir',arrives:'Llega en',boilerKO:'¡La caldera está averiada!',avgT:'Media en aulas',
 bu_desc:'Cada documento necesita unos cuantos sellos. Cada sello cuesta energía y diez minutos. Si se pasa el plazo, llega un requerimiento de Inspección (3 y estás fuera).',stamp:'SELLAR',deleg:'Delegar en Jefatura',delegD:'Hace la mitad, pero Carmela se enfada',dueIn:'Plazo',today:'hoy',overdue:'¡fuera de plazo!',req:'Requerimientos',noDocs:'Sin papeles pendientes. Disfruta el momento.',reward:'Premio',
 fi_desc:'Gastos de funcionamiento del centro. La Consellería ingresa otro tramo a principios de noviembre.',lastMov:'Últimos movimientos',
 start:'Empezar el trimestre',cont:'Continuar partida',newg:'Nueva partida',intro1:'Eres la nueva dirección del CEIP Os Castiñeiros. Sobrevive al primer trimestre: del 14 de septiembre al 22 de diciembre.',
@@ -281,7 +281,7 @@ o1:'Familias ≥ 70 %',o2:'Claustro ≥ 65 %',o3:'Toda a burocracia en prazo',o4
 pend:'Pendente',passed:'Superada',failed:'Suspensa',ontime:'en prazo',late:'fóra de prazo',
 mant:'Empresa de mantemento',conc:'Pedirllo ao Concello',concD:'De balde · tarda o que tarde',consj:'Que o mire Manolo (conserxe)',consjD:'De balde · 1 día · pode fallar',consjNo:'Manolo di que «iso non é de conserxe»',
 temp:'Temperatura',dirt:'Sucidade',kids:'alumnos',teacher:'Titor/a',onleave:'de baixa',subin:'substituto en',sub:'Substituto/a',guard:'cuberto con gardas',
-coffeeNo:'Xa levas 3 cafés. O cuarto é delito.',tired:'Estás esgotado. Toma un café ou agarda a mañá.',saved:'Partida gardada',
+coffeeNo:'Xa levas 3 cafés. O cuarto é delito.',tired:'Quedaches sen enerxía. Toma un café ou agarda ata mañá.',lateDay:'Son case as cinco. Mañá máis.',ticU:'Que o arranxe o coordinador TIC xa',ticUD:'De balde · hoxe mesmo · alguén ten que cubrir a súa clase',ticL:'Que o mire o coordinador TIC nas súas horas TIC',ticLD:'De balde · 2-4 días · sen présa',tecn:'Chamar a un técnico',ticRole:'Coordinador TIC',covers:'cobre a clase de',injRisk:'Risco de lesión no ximnasio',menuSp:'Menús especiais',consBusy:'Manolo está cortando a herba',concH:'Fartura do Concello',concHD:'Sobe cando presionas o Concello. Se se enche, non arranxan nada durante uns días.',pANPA:'Presionar o Concello a través da ANPA',pANPAD:'Tarda a metade',pPress:'Mandar unha nota de queixa á prensa',pPressD:'Arránxano mañá (ou iso din)',concBlk:'O Concello non colle o teléfono',concFull:'O Concello fartouse: non arranxará nada en',dirCov:'as súas clases cóbreas ti',daily:'cada día',vets:'Veteranas',prizeCh:'Posible premio',inspBar:'Cansazo de Inspección',inspHarto:'Inspección empeza a estar farta dos teus correos',inspBarD:'Sobe cada vez que lle pasas un conflito. Por riba de 50 pode presentarse sen avisar.',teachersW:'docentes',covMus:'cobren as clases de Música (e non lles fai ningunha graza)',ownRoom:'É a súa propia aula: arránxao no recreo',sure:'Seguro? Perderase a partida actual',al_save:'Gardar',al_menu:'Menú',al_pause:'Pausa',al_ff:'Fin do día',al_cv:'Vista do colexio',al_zin:'Achegar',al_zout:'Afastar',saved:'Partida gardada',
 c_title:'Estado do centro',c_desc:'Temperatura e limpeza de cada espazo. Por debaixo de 18 °C as familias e o claustro comezan a queixarse.',
 cl_desc:'O ánimo do claustro é a media do ánimo de cada docente. Unha charla no despacho sobe o ánimo, pero cansa.',talk:'Charla',bfast:'Almorzo de claustro (−60 €)',bfastD:'Churros para todos. Unha vez por semana.',
 fa_desc:'A confianza das familias sobe cun bo comedor, aulas quentiñas e respostas rápidas.',news:'Publicar na web do cole',newsD:'Fotos da horta. As familias adóranas. Unha vez ao día.',absT:'Caso de absentismo',
@@ -289,11 +289,11 @@ ab1:'Detección',ab2:'Contacto do titor',ab3:'Citación ou derivación',ab4:'Pla
 co_desc:'O comedor págase coa cota das familias. Se o cáterin custa máis ca a cota, perdes cartos cada día.',comens:'Comensais hoxe',fee:'Cota por menú',menuCost:'Custo por menú',net:'Saldo diario',quality:'Calidade',menuT:'Menú de hoxe',
 pr_desc:'Cada contrato pódese cambiar unha vez ao mes. O barato sae caro… ás veces.',limp:'Limpeza',cat:'Cáterin',gas:'Gasóleo',man:'Mantemento',reliab:'Fiabilidade',choose:'Contratar',current:'Contratado',changedM:'Xa cambiado este mes',permonth:'/mes',permenu:'/menú',perl:'/litro',dly:'días de espera',
 ca_desc:'A caldeira gasta 14 litros por hora acesa. Se a acendes antes, as aulas chegan quentiñas ás 9:00.',heatOn:'Calefacción acesa',heatOff:'Calefacción apagada',turnOn:'Acender',turnOff:'Apagar',from:'Acender ás',fuel:'Depósito',order:'Pedir',arrives:'Chega en',boilerKO:'A caldeira está avariada!',avgT:'Media nas aulas',
-bu_desc:'Cada documento precisa uns cantos selos. Cada selo custa enerxía e dez minutos. Se pasa o prazo, chega un requirimento de Inspección (3 e estás fóra).',stamp:'SELAR',deleg:'Delegar en Xefatura',delegD:'Fai a metade, pero Carmela anoxase',dueIn:'Prazo',today:'hoxe',overdue:'fóra de prazo!',req:'Requirimentos',noDocs:'Sen papeis pendentes. Goza o momento.',reward:'Premio',
+bu_desc:'Cada documento precisa uns cantos selos. Cada selo custa enerxía e dez minutos. Se pasa o prazo, chega un requirimento de Inspección (3 e estás fóra).',stamp:'SELAR',deleg:'Delegar en Xefatura',delegD:'Fai a metade, pero Carmela anóxase',dueIn:'Prazo',today:'hoxe',overdue:'fóra de prazo!',req:'Requirimentos',noDocs:'Sen papeis pendentes. Goza do momento.',reward:'Premio',
 fi_desc:'Gastos de funcionamento do centro. A Consellería ingresa outro tramo a comezos de novembro.',lastMov:'Últimos movementos',
 start:'Comezar o trimestre',cont:'Continuar partida',newg:'Nova partida',intro1:'Es a nova dirección do CEIP Os Castiñeiros. Sobrevive ao primeiro trimestre: do 14 de setembro ao 22 de decembro.',
 how:'Como se xoga',h1:'O tempo corre só. Cambia a velocidade embaixo; as decisións urxentes pausan.',h2:'Resolve avarías, contesta a familias e docentes e escolle provedores.',h3:'Sela a burocracia antes de que caduque o prazo.',h4:'Vixía a túa enerxía: cada decisión cansa. O café axuda (con moderación).',
-lose:'Fin da partida',again:'Xogar outra vez',report:'Boletín do director',final:'Nota final',grades:['Insuficiente','Insuficiente','Suficiente','Ben','Notable','Sobresaliente','Sobresaliente con mención'],
+lose:'Fin da partida',again:'Xogar outra vez',report:'Boletín do director',final:'Nota final',grades:['Insuficiente','Insuficiente','Suficiente','Ben','Notable','Sobresaínte','Sobresaínte con mención'],
 weekend:'Fin de semana. Recargas pilas (e lavadoras).',menuTxt:'Menú',resume:'Seguir',madeby:'Centro ficticio. Calquera parecido co teu claustro é pura coincidencia.',
 newMonth:'Novo mes: cóbrase a limpeza',subArr:'chega o seu substituto/a',back:'volve da baixa',fixed:'reparado',fail:'A reparación non aguantou',concNo:'O Concello di que iso é cousa da Consellería',
 reqT:'Requirimento de Inspección',lit:'litros',expired:'Caducou sen resposta',delivered:'Gasóleo descargado',delay:'O camión do gasóleo atrásase',good:'Saíu ben',bad:'Saíu mal',
@@ -347,6 +347,7 @@ const PROV={
  gas:[{id:'g1',n:'Gasóleos O Fol',c:1.12,q:.95,rel:.97,d:1},{id:'g2',n:'Combustibles Furancho',c:.98,q:.8,rel:.85,d:2},{id:'g3',n:'O gasóleo do primo',c:.84,q:.55,rel:.6,d:4}],
  man:[{id:'m1',n:'Reparaciones Mans de Ouro',c:1.35,q:.95,rel:.95,d:1},{id:'m2',n:'Fontanería e Electricidade Pinga',c:1,q:.82,rel:.85,d:2},{id:'m3',n:'Manitas de Guardia',c:.7,q:.58,rel:.7,d:4}]
 };
+const TIC='ef';
 const FEE=4.75,FUELH=14,TANK=3000;
 const MENUS=[['Lentejas con verduras · merluza a la gallega · fruta','Lentellas con verduras · pescada á galega · froita'],['Caldo gallego · tortilla con ensalada · yogur','Caldo galego · tortilla con ensalada · iogur'],['Macarrones con tomate · pollo asado · fruta','Macarróns con tomate · polo asado · froita'],['Crema de calabaza · albóndigas · natillas','Crema de cabaza · albóndegas · natillas'],['Arroz a la cubana · abadejo · mandarinas','Arroz á cubana · abadexo · mandarinas'],['Cocido (versión jueves) · pan de Cea · fruta','Cocido (versión xoves) · pan de Cea · froita']];
 
@@ -360,7 +361,9 @@ const INC=[
  {id:'pdi',n:['Pizarra digital sin señal','Encerado dixital sen sinal'],sev:2,c:220,k:['aula']},
  {id:'horno',n:['Horno de la cocina averiado','Forno da cociña avariado'],sev:2,c:320,k:['coc']},
  {id:'gotera',n:['Gotera','Goteira'],sev:3,c:420,k:['aula','bib'],rain:1,top:1},
- {id:'caldera',n:['La caldera no arranca','A caldeira non arranca'],sev:3,c:650,k:['cal'],cold:1}
+ {id:'caldera',n:['La caldera no arranca','A caldeira non arranca'],sev:3,c:650,k:['cal'],cold:1},
+ {id:'goteraGym',n:['Goteras en el gimnasio','Goteiras no ximnasio'],sev:2,c:380,k:['gym'],rain:1},
+ {id:'material',n:['Material deportivo en mal estado','Material deportivo en mal estado'],sev:1,c:150,k:['gym']}
 ];
 const INCM=Object.fromEntries(INC.map(i=>[i.id,i]));
 
@@ -371,7 +374,7 @@ const WHO={dir:['Dirección','Dirección','#f4c542'],prof:['Profesorado','Profes
 const P=(es,gl,u,dl,rw)=>({n:[es,gl],u,dl,rw});
 const CARDS={};
 const C=(id,o)=>{CARDS[id]=Object.assign({id,w:1},o)};
-C('bienvenida',{who:'dir',fixed:1,urg:1,tt:['Primer día de curso','Primeiro día de curso'],tx:['Faltan dos interinos por llegar, la fotocopiadora pide tóner y tienes 14 correos marcados como «urgente». Bienvenido a la dirección.','Faltan dous interinos por chegar, a fotocopiadora pide tóner e tes 14 correos marcados como «urxente». Benvido á dirección.'],
+C('bienvenida',{who:'dir',fixed:1,urg:1,tt:['Primer día de curso','Primeiro día de curso'],tx:['Faltan dos interinos por llegar, la fotocopiadora pide tóner y tienes 14 correos marcados como «urgente». Te damos la bienvenida a la dirección.','Faltan dous interinos por chegar, a fotocopiadora pide tóner e tes 14 correos marcados como «urxente». Dámosche a benvida á dirección.'],
  op:[['Vamos allá','Imos alá',{}],['Primero, un café','Primeiro, un café',{e:6,m:-1}]]});
 C('impresora',{who:'prof',tt:['Ha muerto la impresora de la sala de profes','Morreu a impresora da sala de mestres'],tx:['Otra vez. Hay cola de seis docentes con un USB en la mano y la mirada perdida.','Outra vez. Hai cola de seis docentes cun USB na man e a mirada perdida.'],
  op:[['Comprar una nueva','Mercar unha nova',{m:-380,c:4}],['Llamar al técnico','Chamar ao técnico',{m:-90,rnd:[.5,{c:2},{c:-3}]}],['Que impriman en casa','Que impriman na casa',{c:-6}]],ign:{c:-4}});
@@ -440,7 +443,7 @@ C('evaluacion',{pp:'p2',who:'dir',fixed:1,urg:1,tt:['Semana de sesiones de evalu
  op:[['A por las actas','A polas actas',{p:P('Actas de evaluación','Actas de avaliación',12,5)}],['Pedir ayuda a Jefatura','Pedir axuda a Xefatura',{tm:{p2:-6},p:P('Actas de evaluación','Actas de avaliación',7,5)}]]});
 C('villancicos',{pp:'mus',who:'prof',fixed:1,urg:1,tt:['Festival de Nadal: ¿en qué idioma?','Festival de Nadal: en que idioma?'],tx:['El claustro está dividido entre villancicos en gallego, en castellano y en inglés. Tucho ya ha afinado la gaita.','O claustro está dividido entre panxoliñas en galego, en castelán e en inglés. Tucho xa afinou a gaita.'],
  op:[['Uno en cada idioma','Unha en cada idioma',{c:3,f:3,e:-5}],['Todo en gallego, con gaita','Todo en galego, con gaita',{rnd:[.6,{f:5,tm:{mus:8}},{f:-2}]}],['Que lo vote el alumnado','Que o vote o alumnado',{c:1,f:2}]]});
-C('baja',{who:'prof',w:0,urg:1,dyn:'baja',op:[['Pedir sustituto a la Jefatura Territorial','Pedir substituto á Xefatura Territorial',{sub:1,p:P('Solicitud de sustitución','Solicitude de substitución',2,2)}],['Cubrirlo con guardias','Cubrilo con gardas',{c:-3}]],ign:{c:-3}});
+C('baja',{who:'prof',w:0,urg:1,dyn:'baja',op:[['Pedir sustituto a la Jefatura Territorial','Pedir substituto á Xefatura Territorial',{sub:1,p:P('Solicitud de sustitución','Solicitude de substitución',2,2)}],['Pedir sustituto y cubrir tú sus clases mientras llega','Pedir substituto e cubrir ti as súas clases mentres chega',{sub:1,dirC:1,c:3,p:P('Solicitud de sustitución','Solicitude de substitución',2,2)}],['Cubrirlo con guardias','Cubrilo con gardas',{c:-3}]],ign:{c:-3}});
 C('abs1',{pp:'p3',who:'prof',fixed:1,urg:1,tt:['Lucas, de 3º, falta mucho','Lucas, de 3º, falta moito'],tx:['Xurxo avisa: siete faltas sin justificar en septiembre y hoy tampoco ha venido.','Xurxo avisa: sete faltas sen xustificar en setembro e hoxe tampouco veu.'],
  op:[['Activar el protocolo: el tutor llama a la familia y registra las faltas','Activar o protocolo: o titor chama á familia e rexistra as faltas',{abs:2,tm:{p3:-2},p:P('Registro de faltas de Lucas','Rexistro de faltas de Lucas',3,5),then:['abs2',5]}],['Esperar a fin de mes, igual es un virus','Agardar a fin de mes, igual é un virus',{abs:1,then:['abs2',8]}],['Que lo arregle el tutor solo','Que o arranxe o titor só',{abs:1,tm:{p3:-6},then:['abs2',7]}]]});
 C('abs2',{pp:'p3',who:'prof',w:0,urg:1,tt:['Lucas sigue faltando','Lucas segue faltando'],tx:['La familia no contesta al teléfono. Ya son once faltas.','A familia non contesta ao teléfono. Xa son once faltas.'],
@@ -449,6 +452,54 @@ C('abs3',{who:'fam',w:0,urg:1,tt:['Reunión con la familia de Lucas','Reunión c
  op:[['Plaza en madrugadores y seguimiento semanal','Praza en madrugadores e seguimento semanal',{abs:4,f:5,c:2,then:['abs4',10]}],['Firmar un compromiso de asistencia','Asinar un compromiso de asistencia',{abs:4,f:2,p:P('Compromiso de asistencia','Compromiso de asistencia',2,3),then:['abs4',10]}],['Echarle la bronca','Botarlle a bronca',{abs:-1,f:-6}]],ign:{abs:-1}});
 C('abs4',{pp:'p3',who:'prof',w:0,tt:['Lucas lleva dos semanas sin faltar','Lucas leva dúas semanas sen faltar'],tx:['Xurxo lo cuenta en la sala de profes como si fuera un gol en el descuento.','Xurxo cóntao na sala de mestres coma se fose un gol no desconto.'],
  op:[['¡Bien hecho, equipo!','Ben feito, equipo!',{c:4,f:2,tm:{p3:6}}]]});
+C('absRe',{who:'conc',w:0,urg:1,tt:['Servicios Sociales pregunta por Lucas','Servizos Sociais preguntan por Lucas'],tx:['La educadora social del Concello ha visto a Lucas en el parque a las once de la mañana. Un martes. Pregunta, con mucha educación, qué piensa hacer el cole.','A educadora social do Concello viu a Lucas no parque ás once da mañá. Un martes. Pregunta, con moita educación, que pensa facer o cole.'],
+ op:[['Retomar el protocolo: citación formal desde Dirección','Retomar o protocolo: citación formal dende Dirección',{abs:3,e:-6,f:2,p:P('Carta de citación (segundo intento)','Carta de citación (segundo intento)',3,3),then:['abs3',4]}],['Trabajarlo junto con la educadora social','Traballalo xunto coa educadora social',{abs:3,e:-4,p:P('Derivación a servicios sociales','Derivación a servizos sociais',4,5),then:['abs3',6]}],['Decirle que ya lo tenéis controlado','Dicirlle que xa o tedes controlado',{abs:-1,f:-4,c:-2}]],ign:{abs:-1,f:-4}});
+C('gymFrio',{pp:'ef',who:'prof',rep:15,cond:()=>S.rooms.gym.temp<16&&!S.flags.gymHeat,tt:['El gimnasio es una nevera','O ximnasio é unha neveira'],tx:['Fermín da la clase con gorro y dice que se le ve el aliento al pitar. Los de 1º hacen la croqueta para entrar en calor.','Fermín dá a clase con gorro e di que se lle ve o alento ao asubiar. Os de 1º fan a croqueta para quentar.'],
+ op:[['Comprar dos calefactores industriales','Mercar dous quentadores industriais',{m:-260,tm:{ef:8},f:2,flag:'gymHeat'}],['Que corran más, que así entran en calor','Que corran máis, que así quentan',{tm:{ef:-6},f:-2}],['EF en el aula hasta que mejore el tiempo','EF na aula ata que mellore o tempo',{tm:{ef:-4},c:-2}]],ign:{tm:{ef:-5}}});
+C('gymSucio',{pp:'ef',who:'prof',rep:12,cond:()=>S.rooms.gym.dirt>40,tt:['El gimnasio huele a calcetín','O ximnasio cheira a calcetín'],tx:['Fermín ha encontrado debajo de las espalderas una mandarina de septiembre. Ya no es naranja.','Fermín atopou debaixo das espaldeiras unha mandarina de setembro. Xa non é laranxa.'],
+ op:[['Limpieza extra del gimnasio','Limpeza extra do ximnasio',{m:-60,tm:{ef:4},fn:'cleanGym'}],['Cinco minutos de recogida al final de cada clase','Cinco minutos de recollida ao final de cada clase',{tm:{ef:-2},f:1,fn:'gymHalf'}],['Es un gimnasio, huele a gimnasio','É un ximnasio, cheira a ximnasio',{tm:{ef:-5},f:-3}]],ign:{tm:{ef:-4},f:-2}});
+C('materialEF',{pp:'ef',who:'prof',rep:25,tt:['Fermín pide material nuevo','Fermín pide material novo'],tx:['Quedan dos cuerdas de saltar para veinticinco niños y el paracaídas de colores tiene más agujeros que paracaídas.','Quedan dúas cordas de saltar para vinte e cinco nenos e o paracaídas de cores ten máis buratos ca paracaídas.'],
+ op:[['Comprar material nuevo','Mercar material novo',{m:-450,tm:{ef:10},f:2,fn:'fixMat'}],['Pedirle a la ANPA que lo pague','Pedirlle á ANPA que o pague',{e:-6,rnd:[.6,{tm:{ef:6},f:1,fn:'fixMat'},{tm:{ef:-3}}]}],['Que tiren de imaginación','Que tiren de imaxinación',{tm:{ef:-8}}]],ign:{tm:{ef:-4}}});
+C('lesion',{pp:'ef',who:'prof',w:0,urg:1,tt:['Un esguince en Educación Física','Unha escordadura en Educación Física'],tx:['Una alumna se ha torcido el tobillo saltando el plinto. Fermín ya le ha puesto hielo y está más asustado que ella.','Unha alumna torceu o nocello saltando o plinto. Fermín xa lle puxo xeo e está máis asustado ca ela.'],
+ op:[['Llamar a la familia y hacer el parte de accidente','Chamar á familia e facer o parte de accidente',{e:-4,f:2,p:P('Parte de accidente escolar','Parte de accidente escolar',2,2)}],['Acompañar al centro de salud','Acompañar ao centro de saúde',{e:-10,f:5,tm:{ef:3},min:60}],['Hielo y a seguir con la clase','Xeo e a seguir coa clase',{tm:{ef:-2},rnd:[.6,{},{f:-8,p:P('Respuesta a la queja de la familia','Resposta á queixa da familia',3,4)}]}]],ign:{f:-6}});
+C('pelea',{who:'alu',urg:1,rep:10,tt:['Pelea en el recreo','Liorta no recreo'],tx:['Dos de 6º se han enganchado por un cromo repetido. Hay medio patio haciendo corro y nadie sabe ya de quién era el cromo.','Dous de 6º engarráronse por un cromo repetido. Hai medio patio facendo roda e ninguén sabe xa de quen era o cromo.'],
+ op:[['Mediar con los dos en Dirección','Mediar cos dous en Dirección',{e:-8,f:2,c:1}],['Llamar a las dos familias','Chamar ás dúas familias',{e:-5,f:1,p:P('Comunicación a las familias','Comunicación ás familias',1,2)}],['Una semana sin recreo','Unha semana sen recreo',{f:-3,c:-3}]],ign:{f:-4}});
+C('merienda',{who:'alu',rep:15,tt:['Sin merienda otra vez','Sen merenda outra vez'],tx:['Un niño de 2º lleva tres días sin traer nada al recreo. Hoy ha dicho que «no tiene hambre» mientras miraba fijamente el bocadillo de un compañero.','Un neno de 2º leva tres días sen traer nada ao recreo. Hoxe dixo que «non ten fame» mentres miraba fixamente o bocadillo dun compañeiro.'],
+ op:[['Hablar con la familia con discreción','Falar coa familia con discreción',{e:-6,f:3,tm:{p2:2}}],['Bocadillo del comedor y seguimiento discreto','Bocadillo do comedor e seguimento discreto',{m:-15,f:2,c:1}],['Que compartan los compañeros','Que compartan os compañeiros',{rnd:[.5,{f:1},{f:-4}]}]],ign:{f:-3}});
+C('movilPatio',{who:'fam',rep:20,cond:()=>S.day>5,tt:['«Los profes, mirando el móvil»','«Os mestres, mirando o móbil»'],tx:['Una madre ha grabado desde la verja a un docente con el móvil mientras dos niños se tiraban arena. El vídeo ya da la vuelta al grupo de WhatsApp.','Unha nai gravou dende o valado a un docente co móbil mentres dous nenos se tiraban area. O vídeo xa dá a volta ao grupo de WhatsApp.'],
+ op:[['Repasar en el claustro el cuadrante de vigilancia','Repasar no claustro o cadrante de vixilancia',{c:-3,f:4,tm:{p6:-3}}],['Hablarlo en privado con el docente','Falalo en privado co docente',{e:-6,f:2,c:-1}],['Explicar que estaba consultando el cuadrante','Explicar que estaba consultando o cadrante',{rnd:[.4,{f:2},{f:-6}]}]],ign:{f:-5}});
+C('ensayo',{pp:'mus',who:'prof',fixed:1,urg:1,tt:['Tucho se ofrece a ensayar villancicos','Tucho ofrécese para ensaiar panxoliñas'],tx:['Quiere ensayar con el coro todas las mañanas hasta el festival de Nadal. Promete un «Ya vienen los Reyes» a cuatro voces y con gaita. Mientras tanto, alguien tendrá que dar sus clases de Música.','Quere ensaiar co coro todas as mañás ata o festival de Nadal. Promete un «Xa veñen os Reis» a catro voces e con gaita. Mentres, alguén terá que dar as súas clases de Música.'],
+ op:[['¡Adelante! Que cubran sus clases','Adiante! Que cubran as súas clases',{f:12,tm:{mus:10},cov:[3,-7],flag:'ensayos'}],['Solo en el recreo (Tucho se queda sin café)','Só no recreo (Tucho queda sen café)',{f:4,tm:{mus:-4}}],['Este año, villancicos por Spotify','Este ano, panxoliñas por Spotify',{f:-3,tm:{mus:-10}}]]});
+C('confNota',{pp:'p5',who:'fam',rep:25,tt:['«Rosa le tiene manía a mi hijo»', '«Rosa halle teima ao meu fillo»'],tx:['Una familia de 5º exige que Rosa cambie un 4 en Matemáticas. Traen el examen subrayado en fosforito y una teoría sobre el tono de las correcciones.', 'Unha familia de 5º esixe que Rosa cambie un 4 en Matemáticas. Traen o exame subliñado en fluorescente e unha teoría sobre o ton das correccións.'],
+ op:[['Dar la razón a la familia','Darlle a razón á familia',{f:6,tm:{p5:-12},c:-3}],['Respaldar al docente','Apoiar o docente',{f:-6,tm:{p5:10},c:2}],['No mojarse: pasárselo a Inspección','Non mollarse: pasarllo a Inspección',{e:-3,insp:25,f:-1,tm:{p5:-2},p:P('Informe del conflicto para Inspección','Informe do conflito para Inspección',2,3)}]],ign:{f:-4,tm:{p5:-3}}});
+C('confExcursion',{pp:'p3',who:'fam',rep:25,tt:['Sin excursión por portarse mal', 'Sen excursión por portarse mal'],tx:['Xurxo ha dejado a un alumno sin la excursión al Courel por su comportamiento. La familia ha pagado el autobús y viene a recuperar el dinero o la dignidad, lo que llegue antes.', 'Xurxo deixou un alumno sen a excursión ao Courel polo seu comportamento. A familia pagou o autobús e vén recuperar os cartos ou a dignidade, o que chegue antes.'],
+ op:[['Dar la razón a la familia','Darlle a razón á familia',{f:6,tm:{p3:-12},c:-3}],['Respaldar al docente','Apoiar o docente',{f:-6,tm:{p3:10},c:2}],['No mojarse: pasárselo a Inspección','Non mollarse: pasarllo a Inspección',{e:-3,insp:25,f:-1,tm:{p3:-2},p:P('Informe del conflicto para Inspección','Informe do conflito para Inspección',2,3)}]],ign:{f:-4,tm:{p3:-3}}});
+C('confPuerta',{pp:'i3',who:'fam',rep:25,tt:['«No nos deja entrar en el aula»', '«Non nos deixa entrar na aula»'],tx:['Las familias de Infantil 3 se quejan de que Maruxa cierra la puerta a las 9:00 en punto y no deja pasar ni a despedirse. Maruxa dice que en treinta años no ha perdido a ningún niño y que no piensa empezar ahora.', 'As familias de Infantil 3 quéixanse de que Maruxa pecha a porta ás 9:00 en punto e non deixa pasar nin para despedirse. Maruxa di que en trinta anos non perdeu ningún neno e que non pensa empezar agora.'],
+ op:[['Dar la razón a la familia','Darlle a razón á familia',{f:6,tm:{i3:-12},c:-3}],['Respaldar al docente','Apoiar o docente',{f:-6,tm:{i3:10},c:2}],['No mojarse: pasárselo a Inspección','Non mollarse: pasarllo a Inspección',{e:-3,insp:25,f:-1,tm:{i3:-2},p:P('Informe del conflicto para Inspección','Informe do conflito para Inspección',2,3)}]],ign:{f:-4,tm:{i3:-3}}});
+C('confVoz',{pp:'p4',who:'fam',rep:25,tt:['«Le gritó a mi hija»', '«Berroulle á miña filla»'],tx:['Un padre dice que Iago le gritó a su hija en clase. Iago jura que fue «voz de patio» y que lleva tres noches sin dormir por el bebé.', 'Un pai di que Iago lle berrou á súa filla na clase. Iago xura que foi «voz de patio» e que leva tres noites sen durmir polo bebé.'],
+ op:[['Dar la razón a la familia','Darlle a razón á familia',{f:6,tm:{p4:-12},c:-3}],['Respaldar al docente','Apoiar o docente',{f:-6,tm:{p4:10},c:2}],['No mojarse: pasárselo a Inspección','Non mollarse: pasarllo a Inspección',{e:-3,insp:25,f:-1,tm:{p4:-2},p:P('Informe del conflicto para Inspección','Informe do conflito para Inspección',2,3)}]],ign:{f:-4,tm:{p4:-3}}});
+C('menuCeliaca',{who:'cat',once:1,tt:['Celiaquía en 1º', 'Celiaquía en 1º'],tx:['A una alumna de 1º le acaban de diagnosticar celiaquía. La familia pregunta si el comedor puede hacer menú sin gluten «desde mañana, a poder ser».', 'A unha alumna de 1º acaban de diagnosticarlle celiaquía. A familia pregunta se o comedor pode facer menú sen glute «dende mañá, a poder ser».'],
+ op:[['Pedir justificante médico y menú especial','Pedir xustificante médico e menú especial',{e:-3,f:3,menuX:.04,p:P('Solicitud de menú especial','Solicitude de menú especial',2,5)}],['Que traiga su comida en un táper y se la calentamos','Que traia a súa comida nun táper e quentámoslla',{f:-6}],['Menú especial a ojo, sin papeles','Menú especial a ollo, sen papeis',{menuX:.04,rnd:[.6,{f:2},{f:-10}]}]],ign:{f:-5}});
+C('menuLactosa',{who:'cat',once:1,tt:['Intolerancia a la lactosa en 4º', 'Intolerancia á lactosa en 4º'],tx:['Un alumno de 4º no tolera la lactosa y el postre de los jueves es natillas. Su madre ha mandado un audio de seis minutos explicándolo.', 'Un alumno de 4º non tolera a lactosa e a sobremesa dos xoves son natillas. A súa nai mandou un audio de seis minutos explicándoo.'],
+ op:[['Pedir justificante médico y menú especial','Pedir xustificante médico e menú especial',{e:-3,f:3,menuX:.04,p:P('Solicitud de menú especial','Solicitude de menú especial',2,5)}],['Que traiga su comida en un táper y se la calentamos','Que traia a súa comida nun táper e quentámoslla',{f:-6}],['Menú especial a ojo, sin papeles','Menú especial a ollo, sen papeis',{menuX:.04,rnd:[.6,{f:2},{f:-10}]}]],ign:{f:-5}});
+C('menuDiabetes',{who:'cat',once:1,tt:['Diabetes en 3º', 'Diabetes en 3º'],tx:['Un alumno de 3º tiene diabetes tipo 1 y necesita un menú con los hidratos contados. La cocinera del catering ha dicho «ya veremos», que en su idioma significa «no».', 'Un alumno de 3º ten diabetes tipo 1 e precisa un menú cos hidratos contados. A cociñeira do cáterin dixo «xa veremos», que no seu idioma significa «non».'],
+ op:[['Pedir justificante médico y menú especial','Pedir xustificante médico e menú especial',{e:-3,f:3,menuX:.04,p:P('Solicitud de menú especial','Solicitude de menú especial',2,5)}],['Que traiga su comida en un táper y se la calentamos','Que traia a súa comida nun táper e quentámoslla',{f:-6}],['Menú especial a ojo, sin papeles','Menú especial a ollo, sen papeis',{menuX:.04,rnd:[.6,{f:2},{f:-10}]}]],ign:{f:-5}});
+C('efLenguas',{pp:'ing',who:'prof',fixed:0,w:0,tt:['Día Europeo de las Lenguas', 'Día Europeo das Linguas'],tx:['Sabela propone un «pasaporte de idiomas»: cada clase saluda en una lengua distinta y el alumnado sella su pasaporte. Ya ha plastificado cuarenta.', 'Sabela propón un «pasaporte de linguas»: cada clase saúda nunha lingua distinta e o alumnado sela o seu pasaporte. Xa plastificou corenta.'],
+ op:[['¡Adelante, que se note!','Adiante, que se note!',{f:6,vet:-6,tm:{ing:4},prize:.3}],['Una versión reducida, sin alborotar','Unha versión reducida, sen alborotar',{f:2,vet:-2,prize:.1}],['Este año no, que vamos justos','Este ano non, que imos xustos',{f:-2,tm:{ing:-6}}]],ign:{tm:{ing:-3}}});
+C('efAlimentacion',{pp:'p1',who:'prof',fixed:0,w:0,tt:['Día Mundial de la Alimentación', 'Día Mundial da Alimentación'],tx:['Uxía quiere montar un mercado de fruta de temporada en el patio, con báscula, monedas de cartón y un puesto de grelos.', 'Uxía quere montar un mercado de froita de tempada no patio, con báscula, moedas de cartón e un posto de grelos.'],
+ op:[['¡Adelante, que se note!','Adiante, que se note!',{f:6,vet:-6,tm:{p1:4},prize:.3}],['Una versión reducida, sin alborotar','Unha versión reducida, sen alborotar',{f:2,vet:-2,prize:.1}],['Este año no, que vamos justos','Este ano non, que imos xustos',{f:-2,tm:{p1:-6}}]],ign:{tm:{p1:-3}}});
+C('efInfancia',{pp:'i5',who:'prof',fixed:0,w:0,tt:['Día de los Derechos de la Infancia', 'Día dos Dereitos da Infancia'],tx:['Brais propone que el alumnado redacte una «Constitución del recreo» y la lea en asamblea. Ya hay propuesta de artículo 1: «Prohibido acabar el recreo».', 'Brais propón que o alumnado redacte unha «Constitución do recreo» e a lea en asemblea. Xa hai proposta de artigo 1: «Prohibido rematar o recreo».'],
+ op:[['¡Adelante, que se note!','Adiante, que se note!',{f:6,vet:-6,tm:{i5:4},prize:.3}],['Una versión reducida, sin alborotar','Unha versión reducida, sen alborotar',{f:2,vet:-2,prize:.1}],['Este año no, que vamos justos','Este ano non, que imos xustos',{f:-2,tm:{i5:-6}}]],ign:{tm:{i5:-3}}});
+C('efConstitucion',{pp:'p6',who:'prof',fixed:0,w:0,tt:['Día de la Constitución', 'Día da Constitución'],tx:['Paco quiere hacer elecciones a delegado en todos los cursos, con urnas, papeletas y campaña electoral. Ya hay un candidato de 4º que promete «deberes cero».', 'Paco quere facer eleccións a delegado en todos os cursos, con urnas, papeletas e campaña electoral. Xa hai un candidato de 4º que promete «deberes cero».'],
+ op:[['¡Adelante, que se note!','Adiante, que se note!',{f:6,vet:-6,tm:{p6:4},prize:.3}],['Una versión reducida, sin alborotar','Unha versión reducida, sen alborotar',{f:2,vet:-2,prize:.1}],['Este año no, que vamos justos','Este ano non, que imos xustos',{f:-2,tm:{p6:-6}}]],ign:{tm:{p6:-3}}});
+C('premioInnov',{who:'cons',w:0,urg:1,tt:['¡Premio de innovación educativa!','Premio de innovación educativa!'],tx:['La Consellería premia una actividad del centro con 1.500 €. Las veteranas dicen que eso ya lo hacían en 1998, pero sin fotos.','A Consellería premia unha actividade do centro con 1.500 €. As veteranas din que iso xa o facían en 1998, pero sen fotos.'],op:[['¡A por la placa!','A pola placa!',{m:1500,f:4,c:2}]]});
+C('nuevoBrasil',{pp:'p4',who:'prof',cond:()=>S.day>15,tt:['Alumno nuevo en 4º', 'Alumno novo en 4º'],tx:['Llega un alumno nuevo desde Brasil a mitad de trimestre. Habla portugués y entiende el gallego mejor que la mitad del claustro, pero no tiene libros, ni expediente, ni idea de qué es XADE.', 'Chega un alumno novo dende o Brasil a metade de trimestre. Fala portugués e entende o galego mellor ca a metade do claustro, pero non ten libros, nin expediente, nin idea de que é XADE.'],
+ op:[['Pedir la intervención de la orientadora','Pedir a intervención da orientadora',{tm:{ori:-6,p4:2},f:2,p:P('Informe de acogida','Informe de acollida',2,4)}],['Que se organice su tutor o tutora','Que se organice o seu titor ou titora',{tm:{p4:-8}}]],ign:{tm:{p4:-8}}});
+C('nuevoApoyo',{pp:'p2',who:'prof',cond:()=>S.day>15,tt:['Alumna nueva en 2º', 'Alumna nova en 2º'],tx:['Llega una alumna nueva a 2º que necesita bastante apoyo en clase. El informe del colegio anterior llegará «en breve», que en lenguaje administrativo significa «en primavera».', 'Chega unha alumna nova a 2º que precisa bastante apoio na clase. O informe do colexio anterior chegará «en breve», que en linguaxe administrativa significa «na primavera».'],
+ op:[['Pedir la intervención de la orientadora','Pedir a intervención da orientadora',{tm:{ori:-6,p2:2},f:2,p:P('Informe de acogida','Informe de acollida',2,4)}],['Que se organice su tutor o tutora','Que se organice o seu titor ou titora',{tm:{p2:-8}}]],ign:{tm:{p2:-8}}});
+C('cesped',{pp:'cons',who:'conser',rep:15,tt:['Hay que cortar el césped del patio','Hai que cortar a herba do patio'],tx:['La hierba ya tapa las porterías pequeñas y en la esquina del castaño ha aparecido un ecosistema. Un alumno de 3º jura que ha visto un jabalí.','A herba xa tapa as porterías pequenas e na esquina do castiñeiro apareceu un ecosistema. Un alumno de 3º xura que viu un xabarín.'],
+ op:[['Que lo haga Manolo (tarda 3 días)','Que o faga Manolo (tarda 3 días)',{f:-2,cbusy:3}],['Pedírselo al Concello','Pedirllo ao Concello',{e:-2,rnd:[.6,{f:-1},{f:-6}]}],['Contratar una empresa de jardinería','Contratar unha empresa de xardinaría',{m:-180,f:3}]],ign:{f:-3}});
+C('inspSorpresa',{who:'insp',w:0,fixed:1,urg:1,dyn:'insp2',op:[['Firmar el acta (otra vez)','Asinar a acta (outra vez)',{}]]});
 C('fuelLow',{who:'dir',w:0,urg:1,tt:['Queda poco gasóleo','Queda pouco gasóleo'],dyn:'fuel',op:[['Pedir 1.000 litros','Pedir 1.000 litros',{fuel:1000}],['Pedir 2.000 litros','Pedir 2.000 litros',{fuel:2000}],['Ya pediremos','Xa pediremos',{}]]});
 C('limpFalta',{who:'limp',w:0,urg:1,tt:['Hoy no ha venido la limpieza','Hoxe non veu a limpeza'],tx:['La empresa habla de «un problema de cuadrante». Las aulas parecen el día después de un cumpleaños.','A empresa fala de «un problema de cadrante». As aulas parecen o día despois dun aniversario.'],
  op:[['Reclamar un descuento','Reclamar un desconto',{m:80,p:P('Reclamación a la limpieza','Reclamación á limpeza',2,4)}],['Recoger entre todos','Recoller entre todos',{c:-5,fn:'cleanHalf'}],['Aguantar','Aguantar',{f:-3}]]});
@@ -467,7 +518,7 @@ C('fotocopias',{who:'prof',rep:20,tt:['Récord de fotocopias','Récord de fotoco
 C('padreEF',{who:'fam',tt:['Un padre quiere dar una charla','Un pai quere dar unha charla'],tx:['Es bombero y se ofrece a hacer un simulacro de evacuación. Con camión.','É bombeiro e ofrécese a facer un simulacro de evacuación. Con camión.'],
  op:[['¡Claro que sí!','Claro que si!',{f:6,e:-5,p:P('Informe del simulacro','Informe do simulacro',3,5)}],['Mejor en primavera','Mellor na primavera',{f:-1}]]});
 
-const FIX={'2026-09-14':['bienvenida'],'2026-10-01':['frio'],'2026-10-05':['abs1'],'2026-10-15':['consejo'],'2026-10-29':['samain'],'2026-11-02':['libramento'],'2026-11-10':['magosto'],'2026-11-18':['inspAnuncio'],'2026-11-25':['inspDia'],'2026-12-14':['evaluacion'],'2026-12-18':['villancicos']};
+const FIX={'2026-09-14':['bienvenida'],'2026-10-01':['frio'],'2026-10-05':['abs1'],'2026-10-15':['consejo'],'2026-10-29':['samain'],'2026-11-02':['libramento'],'2026-11-10':['magosto'],'2026-11-18':['inspAnuncio'],'2026-11-25':['inspDia'],'2026-09-25':['efLenguas'],'2026-10-16':['efAlimentacion'],'2026-11-20':['efInfancia'],'2026-12-01':['ensayo'],'2026-12-04':['efConstitucion'],'2026-12-14':['evaluacion'],'2026-12-18':['villancicos']};
 
 /* ===== calendario ===== */
 const pad=n=>String(n).padStart(2,'0');
@@ -482,11 +533,12 @@ const MO={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov',
 const dateLbl=i=>{const d=pd(DAYS[Math.min(i,DAYS.length-1)]);return WD[lang][d.getDay()]+' '+d.getDate()+' '+MO[lang][d.getMonth()]};
 
 /* ================= ESTADO ================= */
-let S=null,speed=1,ff=false,lastHour=8,modalOpen=null,prevSpeed=1,started=false;
+let ovMode='intro',S=null,speed=1,ff=false,lastHour=8,modalOpen=null,prevSpeed=1,started=false;
 const SPEEDS=[0,5,25,100];
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const prov=k=>PROV[k].find(p=>p.id===S.prov[k]);
+const catC=()=>prov('cat').c+(S.menuX||0);
 const catQ=()=>{let q=prov('cat').q;if(S.inc.some(i=>i.type==='horno'&&i.st==='open'))q-=.15;return q};
 const claustro=()=>S.teachers.reduce((a,x)=>a+x.mood,0)/S.teachers.length;
 const openInc=()=>S.inc.filter(i=>i.st!=='done');
@@ -529,11 +581,21 @@ function applyFx(fx,ctx,title){
  if(fx.flag)S.flags[fx.flag]=1;
  if(fx.then)S.sched.push({day:S.day+fx.then[1],id:fx.then[0],ctx:ctx||{}});
  if(fx.heat!=null){S.heat=true;S.heatFrom=fx.heat}
- if(fx.abs!=null)S.abs=fx.abs;
- if(fx.min)S.min=Math.min(1019,S.min+fx.min);
+ if(fx.abs!=null){S.abs=fx.abs;if(fx.abs<0&&!S.flags.absRe){const dd=Math.min(5,DAYS.length-2-S.day);if(dd>=1){S.flags.absRe=1;S.flags.absRePend=1;S.sched.push({day:S.day+dd,id:'absRe',ctx:{}})}}}
+ if(fx.min){const b0=S.min;S.min=Math.min(1019,S.min+fx.min);S.clock+=S.min-b0}
+ if(fx.cbusy){S.consBusy=S.day+fx.cbusy;toast(t('consBusy'))}
+ if(fx.dirC&&ctx&&ctx.tid){const tt=teacher(ctx.tid);if(tt)tt.dirCover=true}
  if(fx.sub&&ctx&&ctx.tid){const tt=teacher(ctx.tid);if(tt){tt.subReq=true;tt.sub=rnd(2,6)}}
  if(fx.fuel)orderFuel(fx.fuel);
  if(fx.fn==='cleanHalf')for(const r of ROOMS)S.rooms[r.id].dirt*=.5;
+ if(fx.vet)S.teachers.filter(x=>x.tr==='vet').forEach(x=>{x.mood=clamp(x.mood+fx.vet)});
+ if(fx.prize&&!S.flags.premio&&Math.random()<fx.prize){S.flags.premio=1;S.sched.push({day:S.day+rnd(5,9),id:'premioInnov',ctx:{}})}
+ if(fx.menuX){S.menuX=Math.round(((S.menuX||0)+fx.menuX)*100)/100}
+ if(fx.insp){const b0=S.inspT||0;S.inspT=clamp(b0+fx.insp);if(b0<50&&S.inspT>=50)toast(t('inspHarto'),'bad')}
+ if(fx.cov){const pool=S.teachers.filter(x=>x.st==='ok'&&x.id!=='mus');const hit=[];for(let k=0;k<fx.cov[0]&&pool.length;k++){const x=pool.splice(Math.floor(Math.random()*pool.length),1)[0];moodAdd(x,fx.cov[1]);hit.push(x.n.split(' ')[0])}if(hit.length)toast(`${hit.join(', ')}: ${t('covMus')}`,'bad')}
+ if(fx.fn==='cleanGym')S.rooms.gym.dirt=0;
+ if(fx.fn==='gymHalf')S.rooms.gym.dirt*=.5;
+ if(fx.fn==='fixMat'){const i=S.inc.find(x=>x.type==='material'&&x.st!=='done');if(i){i.st='done';toast(tx(INCM.material.n)+': '+t('fixed'),'good')}}
  if(fx.fixInc){const i=S.inc.find(x=>x.uid===fx.fixInc);if(i&&i.st!=='done'){i.st='done';toast(tx(INCM[i.type].n)+': '+t('fixed'),'good')}}
  if(fx.rnd){const ok=Math.random()<fx.rnd[0];applyFx(ok?fx.rnd[1]:fx.rnd[2],ctx,title);toast(ok?t('good'):t('bad'),ok?'good':'bad')}
 }
@@ -551,11 +613,17 @@ function pushCard(id,ctx){
  const hrs=c.urg?3:18;
  S.inbox.push({uid:S.uid++,id,ctx:ctx||{},exp:S.clock+hrs*60});
  S.used[id]=S.day;
+ if(id==='absRe')S.flags.absRePend=0;
 }
 function cardView(it){
  const c=CARDS[it.id];let tt=c.tt,txx=c.tx;
  if(c.dyn==='baja'){const x=teacher(it.ctx.tid);const nm=x?x.n:'';tt=[`Baja de ${nm}`,`Baixa de ${nm}`];txx=[`${nm} ha avisado a las 8:05 con fiebre. Estará unos días fuera y su grupo se queda sin docente.`,`${nm} avisou ás 8:05 con febre. Estará uns días fóra e o seu grupo queda sen docente.`]}
+ if(c.id==='lesion'&&it.ctx.cover){const cv=teacher(it.ctx.cover),co=teacher(TIC),a=cv?cv.n.split(' ')[0]:'',b=co.n.split(' ')[0];tt=c.tt;txx=[`Mientras ${b} arreglaba la pizarra digital, ${a} cubría su clase en el gimnasio. Un niño ha saltado del plinto sin colchoneta «porque ${b} siempre lo hace así». Esguince de tobillo.`,`Mentres ${b} arranxaba o encerado dixital, ${a} cubría a súa clase no ximnasio. Un neno saltou do plinto sen colchoneta «porque ${b} sempre o fai así». Escordadura de nocello.`]}
  if(c.dyn==='fuel'){const g=prov('gas');tt=c.tt;txx=[`Quedan ${Math.round(S.fuel)} litros, unas ${Math.floor(S.fuel/FUELH)} horas de calefacción. ${g.n} cobra ${g.c.toFixed(2)} € el litro.`,`Quedan ${Math.round(S.fuel)} litros, unhas ${Math.floor(S.fuel/FUELH)} horas de calefacción. ${g.n} cobra ${g.c.toFixed(2)} € o litro.`]}
+ if(c.dyn==='insp2'){const r=it.ctx.r||{};const L=(ok,es,gl)=>(ok?'✔ ':'✘ ')+(lang==='gl'?gl:es);
+  tt=['Visita sorpresa de Inspección','Visita sorpresa de Inspección'];
+  const lines=[L(r.a,'Burocracia en plazo','Burocracia en prazo'),L(r.b,'Tres incidencias abiertas como mucho','Tres incidencias abertas como moito'),L(r.c,'Edificio en buen estado','Edificio en bo estado')].join(' · ');
+  txx=['El inspector aparece sin avisar: «Ya que me escribís tanto, vengo a verlo en persona». '+(r.pass?'Se va sin requerimiento, pero con apuntes. ':'Se va con un requerimiento y cara de lunes. ')+lines,'O inspector aparece sen avisar: «Xa que me escribides tanto, veño velo en persoa». '+(r.pass?'Marcha sen requirimento, pero con apuntamentos. ':'Marcha cun requirimento e cara de luns. ')+lines]}
  if(c.dyn==='insp'){const r=it.ctx.r||{};const L=(ok,es,gl)=>(ok?'✔ ':'✘ ')+(lang==='gl'?gl:es);
   tt=r.pass?['Inspección superada','Inspección superada']:['Inspección suspendida','Inspección suspensa'];
   const lines=[L(r.a,'Burocracia en plazo','Burocracia en prazo'),L(r.b,'Tres incidencias abiertas como mucho','Tres incidencias abertas como moito'),L(r.c,'Edificio en buen estado','Edificio en bo estado'),L(r.d,'Protocolo de absentismo activado','Protocolo de absentismo activado')].join(' · ');
@@ -563,6 +631,7 @@ function cardView(it){
    (r.pass?'A inspectora marcha satisfeita, aínda que te mirou raro ao ver a gaita. ':'A inspectora deixa un requirimento e unha mirada que doe máis. ')+lines+(r.bonus?' · As carpetas de cores axudaron.':'')]}
  return {tt:tx(tt),tx:tx(txx)};
 }
+const ttBoth=it=>{const L0=lang;lang='es';const a=cardView(it).tt;lang='gl';const b=cardView(it).tt;lang=L0;return[a,b]};
 function chips(fx){
  if(!fx)return '';const o=[];const ar=(v,l)=>o.push(`<span class="ch ${v>0?'u':'d'}">${l} ${v>0?'▲':'▼'}${Math.abs(v)>=6?(v>0?'▲':'▼'):''}</span>`);
  if(fx.m)o.push(`<span class="ch ${fx.m>0?'u':'d'}">${fx.m>0?'+':'−'}${fmt(Math.abs(fx.m))} €</span>`);
@@ -571,6 +640,13 @@ function chips(fx){
  if(fx.tm)for(const k in fx.tm){const x=teacher(k);if(x)ar(fx.tm[k],x.n.split(' ')[0])}
  if(fx.p)o.push(`<span class="ch">${t('paper')} +${fx.p.u}</span>`);
  if(fx.heat!=null)o.push(`<span class="ch">🔥 ${Math.floor(fx.heat/60)}:${pad(fx.heat%60)}</span>`.replace('🔥 ',t('n_cal')+' '));
+ if(fx.cbusy)o.push(`<span class="ch">Manolo: ${fx.cbusy} ${t('days')}</span>`);
+ if(fx.dirC)o.push(`<span class="ch d">${t('ene')} ▼▼ ${t('daily')}</span>`);
+ if(fx.vet)o.push(`<span class="ch d">${t('vets')} ${Math.abs(fx.vet)>=6?'▼▼':'▼'}</span>`);
+ if(fx.prize)o.push(`<span class="ch">${t('prizeCh')}</span>`);
+ if(fx.menuX)o.push(`<span class="ch d">${t('menuSp')} +${fx.menuX.toFixed(2)} €${t('permenu')}</span>`);
+ if(fx.insp)o.push(`<span class="ch d">${t('inspBar')} +${fx.insp}</span>`);
+ if(fx.cov)o.push(`<span class="ch d">${fx.cov[0]} ${t('teachersW')} ▼▼</span>`);
  if(fx.min)o.push(`<span class="ch">+${fx.min} ${t('time')}</span>`);
  if(fx.rnd)o.push(`<span class="ch">${t('rnd')}</span>`);
  return o.join('');
@@ -601,7 +677,7 @@ function portrait(cv2,who,seed,tp,bgc){
  const long=P([0,0,1]);F(4+o,1+o,8-2*o,3,hair);F(3+o,2+o,1,long?8:3,hair);F(12-o,2+o,1,long?8:3,hair);
  F(6,7,1,1,'#1b1b1b');F(9,7,1,1,'#1b1b1b');F(6,6,1,1,mix(hair,'#000000',.2));F(9,6,1,1,mix(hair,'#000000',.2));
  F(7,9,2,1,who==='prov'?'#ffffff':'#a33a3a');if(who==='prov'){F(6,9,1,1,'#ffffff');F(9,9,1,1,'#ffffff')}
- if(who==='dir'||who==='insp'||who==='cons'){g.strokeStyle='#1b1b1b';[5,8].forEach(x=>{F(x,6,3,1,'#1b1b1b');F(x,8,3,1,'#1b1b1b');F(x,7,1,1,'#1b1b1b');F(x+2,7,1,1,'#1b1b1b')});F(6,7,1,1,'#1b1b1b');F(9,7,1,1,'#1b1b1b')}
+ if(who==='dir'||who==='insp'||who==='cons'){g.strokeStyle='#1b1b1b';[5,8].forEach(x=>{F(x,6,3,1,'#8f9aa3');F(x,8,3,1,'#8f9aa3');F(x,7,1,1,'#8f9aa3');F(x+2,7,1,1,'#8f9aa3')});F(6,7,1,1,'#1b1b1b');F(9,7,1,1,'#1b1b1b')}
  if(who==='cat'){F(4,0,8,3,'#ffffff');F(3,0,10,1,'#ffffff');F(4,3,8,1,'#dddddd')}
  if(who==='limp'||who==='conser'){F(4,1,8,2,who==='limp'?'#2a9d8f':'#3a5a8c');F(10,3,4,1,who==='limp'?'#1f7a6f':'#2b4670')}
  if(who==='cons'||who==='conc'||who==='prov'){F(7,12,2,4,who==='prov'?'#e63946':'#b5483a');F(5,12,2,1,'#ffffff');F(9,12,2,1,'#ffffff')}
@@ -613,7 +689,7 @@ function choose(uid,i){
  const c=CARDS[it.id],o=c.op[i];
  S.inbox=S.inbox.filter(x=>x!==it);
  S.energy=clamp(S.energy-3);
- applyFx(o[2],it.ctx,[cardView(it).tt,cardView(it).tt]);
+ applyFx(o[2],it.ctx,ttBoth(it));
  closeModal();refreshUI(true);checkOver();
 }
 
@@ -635,28 +711,50 @@ function showInc(uid){
  modalOpen={type:'inc',uid};
  const cost=Math.round(d.c*m.c);
  const st=i.st==='open'?'':`<p><b>${i.st==='rep'?t('inrep'):t('waitc')}</b> · ${i.days} ${t('days')}</p>`;
- $('memo').innerHTML=`<span class="who" style="background:#ff8b7b">${t('avg')} · ${'!'.repeat(d.sev)}</span><h3>${tx(d.n)}</h3><p>${tx(r.n)}. ${incFlavor(i.type)}</p>${st}
- ${i.st==='open'?`
+ $('memo').innerHTML=`<span class="who" style="background:#ff8b7b">${t('avg')} · ${'!'.repeat(d.sev)}</span><h3>${tx(d.n)}</h3><p>${tx(r.n)}. ${incFlavor(i.type)}</p>${st}${i.st==='wait'&&i.via==='conc'?concPress(i,uid):''}
+ ${i.st==='open'&&i.type==='pdi'?ticOpts(i,uid,cost,m):''}${i.st==='open'&&i.type!=='pdi'?`
  <button class="op" data-act="incopt" data-u="${uid}" data-v="man">${t('mant')}<div class="chs"><span class="ch d">−${fmt(cost)} €</span><span class="ch">${m.n}</span><span class="ch">${m.d} ${t('days')}</span></div></button>
- <button class="op" data-act="incopt" data-u="${uid}" data-v="conc">${t('conc')}<div class="chs"><span class="ch">${t('concD')}</span></div></button>
- <button class="op" data-act="incopt" data-u="${uid}" data-v="cons" ${d.sev>2?'disabled style="opacity:.45"':''}>${t('consj')}<div class="chs"><span class="ch">${d.sev>2?t('consjNo'):t('consjD')}</span></div></button>
- <button class="lat" data-act="mclose">${t('later')}</button>`:`<button class="lat" data-act="mclose">${t('close')}</button>`}`;
+ <button class="op" data-act="incopt" data-u="${uid}" data-v="conc" ${concOff()?'disabled style="opacity:.45"':''}>${t('conc')}<div class="chs"><span class="ch">${concOff()?t('concBlk')+' · '+(S.concBlock-S.day)+' '+t('days'):t('concD')}</span><span class="ch">${t('concH')}: ${Math.round(S.concH||0)} %</span></div></button>
+ <button class="op" data-act="incopt" data-u="${uid}" data-v="cons" ${d.sev>2||S.day<(S.consBusy||0)?'disabled style="opacity:.45"':''}>${t('consj')}<div class="chs"><span class="ch">${S.day<(S.consBusy||0)?t('consBusy'):d.sev>2?t('consjNo'):t('consjD')}</span></div></button>
+ `:''}<button class="lat" data-act="mclose">${i.st==='open'?t('later'):t('close')}</button>`;
  showModal();
 }
-function incFlavor(k){const F={grifo:['Plic. Plic. Plic. Toda la mañana.','Plic. Plic. Plic. Toda a mañá.'],fluor:['La clase parece una discoteca de los 90.','A clase parece unha discoteca dos 90.'],pers:['Un tercio de la clase vive en penumbra.','Un terzo da clase vive en penumbra.'],puerta:['Cada corriente de aire es un portazo.','Cada corrente de aire é un portazo.'],vater:['Nadie quiere hablar de ello.','Ninguén quere falar diso.'],enchufe:['Media aula sin cargadores. Pánico.','Media aula sen cargadores. Pánico.'],pdi:['La pizarra digital vuelve a ser pizarra a secas.','O encerado dixital volve ser encerado a secas.'],horno:['El catering trae la comida tibia.','O cáterin trae a comida morna.'],gotera:['Hay un cubo con nombre propio: «Paquito».','Hai un balde con nome propio: «Paquiño».'],caldera:['Sin calefacción hasta nuevo aviso.','Sen calefacción ata novo aviso.']};return tx(F[k]||['',''])}
+function ticCover(i){const co=teacher(TIC),tut=teacher(i.room);if(i.room===teacher(TIC).r)return null;if(i.cover){const c=teacher(i.cover);if(c&&c.st==='ok')return c}
+ const pool=['ing','mus'].map(teacher).filter(x=>x&&x.st==='ok');const alt=S.teachers.filter(x=>x.st==='ok'&&x.id!==TIC&&x.id!==i.room&&!pool.includes(x));const c=pool.length?pick(pool):alt.length?pick(alt):null;i.cover=c?c.id:null;return c}
+function ticOpts(i,uid,cost,m){const co=teacher(TIC),tut=teacher(i.room),fn=x=>x.n.split(' ')[0];const off=co.st==='baja',cv=off?null:ticCover(i),own=i.room===co.r;
+ const dis=off||(!own&&!cv)?'disabled style="opacity:.45"':'';
+ const ch=own?`<span class="ch">${t('ownRoom')}</span><span class="ch u">${fn(co)} ▲</span>`:cv?`<span class="ch">${t('ticUD')}</span><span class="ch d">${fn(co)} ▼</span><span class="ch d">${fn(cv)} ▼</span>${tut?`<span class="ch u">${fn(tut)} ▲</span>`:''}<span class="ch">${t('injRisk')}</span>`:'';
+ return `<button class="op" data-act="incopt" data-u="${uid}" data-v="ticU" ${dis}>${t('ticU')} (${co.n})<div class="chs">${off?`<span class="ch">${co.n} ${t('onleave')}</span>`:ch}</div></button>
+ <button class="op" data-act="incopt" data-u="${uid}" data-v="man">${t('tecn')}<div class="chs"><span class="ch d">−${fmt(cost)} €</span><span class="ch">${m.n}</span><span class="ch">${m.d+1} ${t('days')}</span></div></button>
+ <button class="op" data-act="incopt" data-u="${uid}" data-v="tic" ${off?'disabled style="opacity:.45"':''}>${t('ticL')}<div class="chs"><span class="ch">${off?co.n+' '+t('onleave'):t('ticLD')}</span></div></button>
+ `}
+function incFlavor(k){const F={grifo:['Plic. Plic. Plic. Toda la mañana.','Plic. Plic. Plic. Toda a mañá.'],fluor:['La clase parece una discoteca de los 90.','A clase parece unha discoteca dos 90.'],pers:['Un tercio de la clase vive en penumbra.','Un terzo da clase vive en penumbra.'],puerta:['Cada corriente de aire es un portazo.','Cada corrente de aire é un portazo.'],vater:['Nadie quiere hablar de ello.','Ninguén quere falar diso.'],enchufe:['Media aula sin cargadores. Pánico.','Media aula sen cargadores. Pánico.'],pdi:['La pizarra digital vuelve a ser pizarra a secas.','O encerado dixital volve ser encerado a secas.'],horno:['El catering trae la comida tibia.','O cáterin trae a comida morna.'],goteraGym:['Tres cubos en la pista. Fermín los usa de conos.','Tres baldes na pista. Fermín úsaos de conos.'],material:['Los balones botan como piedras y la colchoneta tiene más cinta americana que colchoneta.','Os balóns botan coma pedras e a colchoneta ten máis cinta americana ca colchoneta.'],gotera:['Hay un cubo con nombre propio: «Paquito».','Hai un balde con nome propio: «Paquiño».'],caldera:['Sin calefacción hasta nuevo aviso.','Sen calefacción ata novo aviso.']};return tx(F[k]||['',''])}
+const concOff=()=>S.day<(S.concBlock||0);
+function concPress(i,uid){if(concOff())return `<p><b>${t('concBlk')}</b> · ${S.concBlock-S.day} ${t('days')}</p>`;const h=`<span class="ch">${t('concH')}: ${Math.round(S.concH||0)} %</span>`;
+ return (i.pA?'':`<button class="op" data-act="press" data-u="${uid}" data-v="anpa">${t('pANPA')}<div class="chs"><span class="ch">${t('pANPAD')}</span><span class="ch d">${t('ene')} ▼</span><span class="ch d">${t('concH')} +25</span>${h}</div></button>`)+
+ (i.pP?'':`<button class="op" data-act="press" data-u="${uid}" data-v="prensa">${t('pPress')}<div class="chs"><span class="ch">${t('pPressD')}</span><span class="ch u">${t('fam')} ▲</span><span class="ch d">${t('ene')} ▼▼</span><span class="ch d">${t('concH')} +40</span>${h}</div></button>`)}
+function pressConc(uid,v){const i=S.inc.find(x=>x.uid===uid);if(!i||i.st!=='wait'||i.via!=='conc'||concOff())return;
+ const ec=v==='anpa'?4:6;if(S.energy<ec){toast(t('tired'),'bad');return}S.energy=clamp(S.energy-ec);
+ if(v==='anpa'){if(i.pA)return;i.pA=1;i.days=Math.max(1,Math.ceil(i.days/2));S.fam=clamp(S.fam+1);S.concH=clamp((S.concH||0)+25)}
+ else{if(i.pP)return;i.pP=1;i.days=1;S.fam=clamp(S.fam+2);S.concH=clamp((S.concH||0)+40)}
+ if(S.concH>=100){const n=rnd(4,7);S.concBlock=S.day+n;S.concH=0;toast(`${t('concFull')} ${n} ${t('days')}`,'bad')}
+ closeModal();refreshUI(true)}
 function incOpt(uid,v){
  const i=S.inc.find(x=>x.uid===uid);if(!i||i.st!=='open')return;
  if(S.energy<3){toast(t('tired'),'bad');return}
  const d=INCM[i.type],m=prov('man');S.energy=clamp(S.energy-3);
- if(v==='man'){const cost=Math.round(d.c*m.c);S.money-=cost;addLog([`${tx(d.n)} (${m.n})`,`${tx(d.n)} (${m.n})`],-cost);i.st='rep';i.days=m.d;i.via='man'}
- if(v==='conc'){i.st='wait';i.days=rnd(3,12);i.via='conc';i.nope=Math.random()<.25;S.energy=clamp(S.energy-2)}
- if(v==='cons'){if(d.sev>2)return;i.st='rep';i.days=1;i.via='cons'}
+ if(v==='man'){const cost=Math.round(d.c*m.c);S.money-=cost;addLog([`${d.n[0]} (${m.n})`,`${d.n[1]} (${m.n})`],-cost);i.st='rep';i.days=m.d+(i.type==='pdi'?1:0);i.via='man'}
+ if(v==='ticU'||v==='tic'){const co=teacher(TIC);if(!co||co.st==='baja')return;
+  if(v==='ticU'){if(i.room===co.r)moodAdd(co,3);else{const cv=ticCover(i);if(!cv)return;moodAdd(co,-5);moodAdd(cv,-5);const tut=teacher(i.room);if(tut)moodAdd(tut,6);toast(`${cv.n} ${t('covers')} ${co.n}`);if(S.min<900&&Math.random()<(S.inc.some(x=>x.type==='material'&&x.st!=='done')?.5:.3))S.pendLes={at:Math.min(S.min+60,900),cover:cv.id}}i.st='rep';i.days=1;i.via='ticU'}
+  else{i.st='rep';i.days=rnd(2,4);i.via='tic'}}
+ if(v==='conc'){if(concOff())return;i.st='wait';i.days=rnd(3,12);i.via='conc';i.nope=Math.random()<.25;S.energy=clamp(S.energy-2)}
+ if(v==='cons'){if(d.sev>2||S.day<(S.consBusy||0))return;i.st='rep';i.days=1;i.via='cons'}
  closeModal();refreshUI(true);
 }
 function resolveInc(i){
  const d=INCM[i.type];
  if(i.via==='conc'&&i.nope){i.st='open';i.via=null;toast(t('concNo'),'bad');addDoc(['Solicitud a la Consellería: '+tx([d.n[0],d.n[0]]),'Solicitude á Consellería: '+d.n[1]],3,S.day+8,{fixInc:i.uid});return}
- let p=i.via==='man'?prov('man').q:i.via==='cons'?(d.sev===1?.8:.45):.92;
+ let p=i.via==='ticU'||i.via==='tic'?.92:i.via==='man'?prov('man').q:i.via==='cons'?(d.sev===1?.8:.45):.92;
  if(S.flags.manoloTrucos&&i.via==='cons')p+=.1;
  if(Math.random()<p){i.st='done';toast(`${tx(d.n)} · ${tx(RM[i.room].n)}: ${t('fixed')}`,'good')}
  else{i.st='open';i.via=null;toast(`${tx(d.n)}: ${t('fail')}`,'bad')}
@@ -671,11 +769,15 @@ function startDay(){
  const out=S.weather.t,ok=heatOK();
  for(const rm of ROOMS){const rs=S.rooms[rm.id];rs.temp=out+4;}
  if(ok&&S.heatFrom<540){const h=Math.max(0,(480-S.heatFrom)/60);for(const rm of ROOMS)S.rooms[rm.id].temp=Math.min(21,out+4+h*5);S.fuel=Math.max(0,S.fuel-h*FUELH)}
+ S.rooms.gym.temp=Math.min(S.rooms.gym.temp,ok&&S.heatFrom<540?(S.flags.gymHeat?20:17):out+2);
+ if(S.inspSurp){S.inspSurp=0;if(!(FIX[k]||[]).includes('inspDia'))S.inbox.push({uid:S.uid++,id:'inspSorpresa',ctx:{r:inspectX()},exp:S.clock+180})}
  (FIX[k]||[]).forEach(id=>{if(id==='inspDia'){S.inbox.push({uid:S.uid++,id,ctx:{r:inspect()},exp:S.clock+180})}else pushCard(id)});
  S.sched=S.sched.filter(x=>{if(x.day<=S.day){pushCard(x.id,x.ctx);return false}return true});
  if(S.weather.storm&&Math.random()<.6)pushCard('temporal');
  S.min=480;lastHour=8;
 }
+function inspectX(){const a=!S.papers.some(d=>!d.done&&S.day>d.due),b=openInc().length<=3,c=edificio()>=55;const pass=[a,b,c].filter(Boolean).length>=2;
+ if(pass)S.fam=clamp(S.fam+2);else{S.req++;S.fam=clamp(S.fam-4)}S.inspT=Math.max(0,(S.inspT||0)-50);S.lastSurp=S.day;return{a,b,c,pass}}
 function inspect(){
  const a=!S.papers.some(d=>!d.done&&S.day>d.due)&&S.late===0;
  const b=openInc().length<=3,c=edificio()>=55,d=S.abs>=2;
@@ -687,7 +789,7 @@ function inspect(){
 function hourly(h){
  const out=S.weather.t,heating=heatOK()&&h*60>S.heatFrom&&h<=16;
  if(heating)S.fuel=Math.max(0,S.fuel-FUELH);
- for(const r of ROOMS){const rs=S.rooms[r.id];const tg=heating?21:out+4;rs.temp+=(tg-rs.temp)*.35;
+ for(const r of ROOMS){const rs=S.rooms[r.id];const tg=r.k==='gym'?(heating?(S.flags.gymHeat?20:17):out+2):heating?21:out+4;rs.temp+=(tg-rs.temp)*.35;
   if(h>=10&&h<=14&&(r.k==='aula'||r.k==='inf'))rs.dirt+=2.6;
   if(h>=15&&r.k==='com')rs.dirt+=8;if(h>=11&&h<=15&&r.k==='coc')rs.dirt+=2;if(r.k==='gym'&&h>=10)rs.dirt+=1.5;if(r.k==='prof'||r.k==='bib')rs.dirt+=.8;
   rs.dirt=clamp(rs.dirt)}
@@ -696,10 +798,14 @@ function hourly(h){
  }
  const ad=avgDirt();if(ad>45){S.fam=clamp(S.fam-.25);S.teachers.forEach(x=>x.mood=clamp(x.mood-.15))}
  for(const i of openInc()){const s=INCM[i.type].sev;S.fam=clamp(S.fam-.06*s);S.teachers.forEach(x=>x.mood=clamp(x.mood-.04*s))}
- const unc=S.teachers.filter(x=>x.st==='baja'&&!x.hasSub).length;
+ const unc=S.teachers.filter(x=>x.st==='baja'&&!x.hasSub&&!x.dirCover).length;
+ const dcv=S.teachers.filter(x=>x.st==='baja'&&!x.hasSub&&x.dirCover).length;if(dcv&&h>=9&&h<=14)S.energy=clamp(S.energy-2*dcv);
  if(unc){S.teachers.forEach(x=>x.mood=clamp(x.mood-.22*unc));S.fam=clamp(S.fam-.1*unc)}
  if(S.fam<74)S.fam+=.05;S.teachers.forEach(x=>{if(x.mood<74)x.mood+=.04});
  S.energy=clamp(S.energy-.8);
+ if(S.pendLes&&S.min>=S.pendLes.at){if(!S.inbox.some(x=>x.id==='lesion'))pushCard('lesion',{cover:S.pendLes.cover});S.pendLes=null}
+ {const ef=teacher('ef'),gi=openInc().filter(i=>i.room==='gym');if(ef&&ef.st==='ok'){if(gi.length)ef.mood=clamp(ef.mood-.2*gi.length);if(gymClass(h*60)&&S.rooms.gym.temp<16)ef.mood=clamp(ef.mood-.3)}
+  if(gymClass(h*60)&&Math.random()<(gi.some(i=>i.type==='material')?.07:.015)&&!S.inbox.some(x=>x.id==='lesion')&&S.day-(S.used.lesion??-99)>=6)pushCard('lesion')}
  if(h>=9&&h<=15){
   if(Math.random()<.14)randomCard();
   if(Math.random()<(S.weather.rain?.075:.05))spawnInc();
@@ -716,18 +822,21 @@ function endDay(){
  const L=prov('limp'),came=Math.random()<L.rel;
  for(const r of ROOMS){const rs=S.rooms[r.id];rs.dirt=came?rs.dirt*(1-L.q):clamp(rs.dirt+4)}
  if(!came)S.sched.push({day:S.day+1,id:'limpFalta'});
- const Cc=prov('cat'),net=S.comens*(FEE-Cc.c);S.money+=net;addLog([`Comedor: ${S.comens} menús`,`Comedor: ${S.comens} menús`],net);
+ const Cc=prov('cat'),net=S.comens*(FEE-catC());S.money+=net;addLog([`Comedor: ${S.comens} menús`,`Comedor: ${S.comens} menús`],net);
  S.fam=clamp(S.fam+(catQ()-.7)*5);
  for(const x of S.teachers){
   if(x.tr==='quem')x.mood=clamp(x.mood-.5);if(x.tr==='ent')x.mood=clamp(x.mood+.3);
   if(x.st==='baja'){
    x.bd--;if(x.subReq&&!x.hasSub){x.sub--;if(x.sub<=0){x.hasSub=true;toast(`${x.n}: ${t('subArr')}`,'good')}}
-   if(x.bd<=0){x.st='ok';x.hasSub=false;x.subReq=false;toast(`${x.n} ${t('back')}`,'good')}
-  }else if(Math.random()<(x.tr==='pai'||x.tr==='quem'?.012:.008)&&S.day<DAYS.length-3){x.st='baja';x.bd=rnd(3,9);x.hasSub=false;x.subReq=false;S.sched.push({day:S.day+1,id:'baja',ctx:{tid:x.id}})}
+   if(x.bd<=0){x.st='ok';x.hasSub=false;x.subReq=false;x.dirCover=false;toast(`${x.n} ${t('back')}`,'good')}
+  }else if(Math.random()<(x.tr==='pai'||x.tr==='quem'?.012:.008)&&S.day<DAYS.length-3){x.st='baja';x.bd=rnd(3,9);x.hasSub=false;x.subReq=false;x.dirCover=false;S.sched.push({day:S.day+1,id:'baja',ctx:{tid:x.id}})}
  }
- for(const i of S.inc){if(i.st==='rep'||i.st==='wait'){i.days--;if(i.days<=0)resolveInc(i)}}
+ S.concH=Math.max(0,(S.concH||0)-3);
+ for(const i of S.inc){if(i.st==='wait'&&concOff())continue;if(i.st==='rep'||i.st==='wait'){i.days--;if(i.days<=0)resolveInc(i)}}
  S.deliv=S.deliv.filter(d=>{if(d.day<=S.day+1){S.fuel=Math.min(TANK,S.fuel+d.l);toast(`${t('delivered')}: ${d.l} ${t('lit')}`,'good');return false}return true});
+ S.pendLes=null;
  const prevMonth=pd(DAYS[S.day]).getMonth(),prevDate=pd(DAYS[S.day]);
+ S.inspT=Math.max(0,(S.inspT||0)-2);if(S.inspT>=50&&S.day-(S.lastSurp??-99)>=5&&Math.random()<(S.inspT-40)/200)S.inspSurp=1;
  S.day++;
  for(const d of S.papers){if(!d.done&&S.day>d.due&&!d.late){d.late=true;S.late++;S.req++;S.fam=clamp(S.fam-3);d.due+=5;toast(`${t('reqT')} (${S.req}/3): ${tx(d.n)}`,'bad')}}
  if(S.day>=DAYS.length){finish();return}
@@ -762,12 +871,12 @@ function loop(now){
  draw(now/1000);
  if(sheetOpen&&sheetOpen.startsWith('room:')){const z=$('zc'),r=RM[sheetOpen.slice(5)];if(z&&r){const zc=z.getContext('2d');zc.imageSmoothingEnabled=false;zc.drawImage(cv,r.x-4,r.y-4,r.w+8,r.h+8,0,0,z.width,z.height)}}
  uiT+=dt;if(uiT>.25){uiT=0;if(S)refreshUI()}
- zT+=dt;if(zT>1.5){zT=0;if(S&&sheetOpen&&sheetOpen.startsWith('room:')&&!$('sheet').contains(document.activeElement))renderSheet(sheetOpen)}
+ zT+=dt;if(zT>1.5){zT=0;if(S&&!pressing&&sheetOpen&&sheetOpen.startsWith('room:')&&!$('sheet').contains(document.activeElement))renderSheet(sheetOpen)}
  requestAnimationFrame(loop);
 }
 function expire(it){
  S.inbox=S.inbox.filter(x=>x!==it);const c=CARDS[it.id];
- if(c.ign)applyFx(c.ign,it.ctx,[cardView(it).tt,cardView(it).tt]);
+ if(c.ign)applyFx(c.ign,it.ctx,ttBoth(it));
  if(c.id==='baja'){}
  toast(`${t('expired')}: ${cardView(it).tt}`,'bad');
 }
@@ -838,7 +947,7 @@ let G=ctx;
 const R=(x,y,w,h,c)=>{G.fillStyle=c;G.fillRect(x|0,y|0,w|0,h|0)};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 let seedN=7;const sr=()=>{seedN=(seedN*16807)%2147483647;return seedN/2147483647};
-const FONT={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247','0':'75557','1':'26227','2':'61247','3':'61216','4':'55711','5':'74616','6':'34757','7':'71222','8':'75757','9':'75716','º':'25200','Ñ':'63655',' ':'00000','!':'22202','·':'00200','-':'00700',':':'02020','+':'02720','=':'07070'};
+const FONT={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247','0':'75557','1':'26227','2':'61247','3':'61216','4':'55711','5':'74616','6':'34757','7':'71222','8':'75757','9':'75716','º':'25200','Ñ':'70655',' ':'00000','!':'22202','·':'00200','-':'00700',':':'02020','+':'02720','=':'07070'};
 function txt(s,x,y,c,sc=1){G.fillStyle=c;let cx=x;for(const ch of s){const g=FONT[ch]||FONT[' '];for(let r=0;r<5;r++){const b=+g[r];for(let q=0;q<3;q++)if(b&(4>>q))G.fillRect(cx+q*sc,y+r*sc,sc,sc)}cx+=4*sc}}
 function spr(rows,x,y,pal){x=Math.round(x);y=Math.round(y);for(let r=0;r<rows.length;r++){const row=rows[r];for(let c=0;c<5;c++){const ch=row[c];if(ch!=='.'){G.fillStyle=pal[ch];G.fillRect(x+c,y+r,1,1)}}}}
 function drawKid(k,x,y,mode,ts){
@@ -1088,7 +1197,7 @@ function draw(ts){
   if(i.st==='open'){const c=Math.floor(ts*3)%2?'#ff3b30':'#c62828';R(bx2-1,by-1,11,12,'#1d1d1d');R(bx2,by,9,10,c);R(bx2+4,by+2,1,4,'#ffffff');R(bx2+4,by+7,1,1,'#ffffff');R(bx2+3,by+11,3,1,'#1d1d1d');R(bx2+4,by+10,1,2,c)}
   else if(i.st==='wait'){R(bx2-1,by-1,11,12,'#1d1d1d');R(bx2,by,9,10,'#9a9a9a');R(bx2+2,by+2,5,1,'#ffffff');R(bx2+3,by+3,3,2,'#f4c542');R(bx2+4,by+5,1,1,'#f4c542');R(bx2+3,by+6,3,2,'#f4c542');R(bx2+2,by+8,5,1,'#ffffff')}
   if(i.type==='fluor'&&i.st==='open'&&Math.random()<.35){G.fillStyle='rgba(0,0,0,.3)';G.fillRect(r.x,r.y,r.w,r.h)}
-  if(i.type==='gotera'&&i.st==='open'){const q=(ts*1.6)%1;R(r.x+(r.w>>1),r.y+3+q*(r.h-12),1,2,'#7fc8ff');R(r.x+(r.w>>1)-4,r.y+r.h-9,9,5,'#8a8a8a');R(r.x+(r.w>>1)-3,r.y+r.h-8,7,1,'#7fc8ff')}
+  if((i.type==='gotera'||i.type==='goteraGym')&&i.st==='open'){const q=(ts*1.6)%1;R(r.x+(r.w>>1),r.y+3+q*(r.h-12),1,2,'#7fc8ff');R(r.x+(r.w>>1)-4,r.y+r.h-9,9,5,'#8a8a8a');R(r.x+(r.w>>1)-3,r.y+r.h-8,7,1,'#7fc8ff')}
  }
  // luz: exterior en penumbra, aulas iluminadas
  const d=Math.min(.55,darkAt(m)+(rain?.1:0));
@@ -1119,10 +1228,10 @@ function people(list,ts){
  const d=RM.dir;Sd(d.x+13,d.y+d.h-4,PAL.dir);
  const cs=RM.cons;A(cs.x+14,cs.y+cs.h-5,PAL.cons,false);
  const pf=RM.prof,pfy=pf.y+pf.h-4;['ing','mus'].forEach((id,i)=>{const x=teacher(id);if(x.st==='ok'&&(m<690||m>=720))Sd(pf.x+10+i*12,pfy-1,TPAL[id])});
- if(m>=690&&m<720){A(pf.x+44,pfy,TPAL.p6,false);A(140+Math.round(Math.sin(ts*.5)*10),GY,PAL.pat,true)}
+ if(m>=690&&m<720){if(teacher('p6').st==='ok')A(pf.x+44,pfy,TPAL.p6,false);A(140+Math.round(Math.sin(ts*.5)*10),GY,PAL.pat,true)}
  if(m>=640&&m<930){const c=RM.coc,cy=c.y+c.h-5;A(c.x+9,cy,PAL.cook,false);A(c.x+21,cy,PAL.cook2,false,1)}
  if(m>=840&&m<930){const c=RM.com;A(c.x+66,c.y+c.h-4,PAL.mon,true,2)}
- for(const i of S.inc){if(i.st!=='rep')continue;const r=RM[i.room];A(r.x+r.w-20,r.y+r.h-4,PAL.work,false);list.push({key:r.y+r.h,f:()=>{R(r.x+r.w-12,r.y+r.h-9,5,5,'#ff7f11');R(r.x+r.w-11,r.y+r.h-7,3,1,'#ffffff')}})}
+ for(const i of S.inc){if(i.st!=='rep')continue;const r=RM[i.room];A(r.x+r.w-20,r.y+r.h-4,(i.via==='ticU'||i.via==='tic')?TPAL[TIC]:PAL.work,false);list.push({key:r.y+r.h,f:()=>{R(r.x+r.w-12,r.y+r.h-9,5,5,'#ff7f11');R(r.x+r.w-11,r.y+r.h-7,3,1,'#ffffff')}})}
 }
 
 /* ================= INTERFAZ ================= */
@@ -1141,26 +1250,31 @@ function buildStatic(){
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
  $('lg-es').classList.toggle('on',lang==='es');$('lg-gl').classList.toggle('on',lang==='gl');
  $('cafeL').textContent=t('cafe');$('hint').textContent=t('hint');
+ document.querySelectorAll('[data-al]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.al)));
 }
+let pressing=false;
+document.addEventListener('pointerdown',()=>{pressing=true},true);
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{pressing=false},80),true));
+const setH=(el,h,force)=>{if(!el||(pressing&&!force))return;if(el._h!==h){el.innerHTML=h;el._h=h}};
 function refreshUI(full){
  const cl=claustro(),ed=edificio(),pend=docsPending();
  const stats=[['money',fmt(S.money)+' €',S.money<0],['cla',Math.round(cl)+' %',cl<40],['fam',Math.round(S.fam)+' %',S.fam<40],['edi',ed+' %',ed<50],['bur',pend.length+(S.req?` · ${S.req}⚠`:''),pend.some(d=>d.due-S.day<=1)],['ene',Math.round(S.energy)+' %',S.energy<25]];
- $('stats').innerHTML=stats.map(([k,v,b])=>`<div class="st${b?' bad':''}">${IC[k]}<div><span>${t(k)}</span><b>${v}</b></div></div>`).join('');
+ setH($('stats'),stats.map(([k,v,b])=>`<div class="st${b?' bad':''}">${IC[k]}<div><span>${t(k)}</span><b>${v}</b></div></div>`).join(''),full);
  const hh=Math.floor(S.min/60),mm=Math.floor(S.min%60);$('clk').textContent=pad(Math.min(hh,17))+':'+pad(hh>=17?0:mm);
  $('dt').textContent=dateLbl(S.day);
  $('wxt').textContent=S.weather.t+' °C';$('wxp').textContent=S.weather.storm?(lang==='gl'?'Temporal':'Temporal'):S.weather.rain?(lang==='gl'?'Chuvia':'Lluvia'):(lang==='gl'?'Ceo limpo':'Despejado');
- $('wxi').innerHTML=S.weather.rain?'<rect x="3" y="4" width="10" height="5" fill="#b7bec4"/><rect x="5" y="2" width="5" height="2" fill="#b7bec4"/><rect x="4" y="11" width="1" height="3" fill="#7fc8ff"/><rect x="8" y="10" width="1" height="3" fill="#7fc8ff"/><rect x="12" y="11" width="1" height="3" fill="#7fc8ff"/>':'<rect x="5" y="5" width="6" height="6" fill="#ffe28a"/><rect x="7" y="1" width="2" height="2" fill="#ffe28a"/><rect x="7" y="13" width="2" height="2" fill="#ffe28a"/><rect x="1" y="7" width="2" height="2" fill="#ffe28a"/><rect x="13" y="7" width="2" height="2" fill="#ffe28a"/>';
+ setH($('wxi'),S.weather.rain?'<rect x="3" y="4" width="10" height="5" fill="#b7bec4"/><rect x="5" y="2" width="5" height="2" fill="#b7bec4"/><rect x="4" y="11" width="1" height="3" fill="#7fc8ff"/><rect x="8" y="10" width="1" height="3" fill="#7fc8ff"/><rect x="12" y="11" width="1" height="3" fill="#7fc8ff"/>':'<rect x="5" y="5" width="6" height="6" fill="#ffe28a"/><rect x="7" y="1" width="2" height="2" fill="#ffe28a"/><rect x="7" y="13" width="2" height="2" fill="#ffe28a"/><rect x="1" y="7" width="2" height="2" fill="#ffe28a"/><rect x="13" y="7" width="2" height="2" fill="#ffe28a"/>',true);
  document.querySelectorAll('#spd [data-act=speed]').forEach(b=>b.classList.toggle('on',+b.dataset.v===speed&&!ff));
  // incidencias
  const oi=openInc();$('incN').textContent=oi.length;$('incN').className='cnt'+(oi.length?'':' z');
- $('incL').innerHTML=oi.length?oi.map(i=>{const d=INCM[i.type];return`<button class="it${i.st==='open'?' urg':''}" data-act="inc" data-u="${i.uid}"><i style="background:${i.st==='open'?'#ff8b7b':'#f4a261'}">${'!'.repeat(d.sev)}</i><div><b>${tx(d.n)}</b><span>${tx(RM[i.room].n)} · ${i.st==='open'?t('open'):(i.st==='rep'?t('inrep'):t('waitc'))+' · '+i.days+' '+t('days')}</span></div></button>`}).join(''):`<div class="empty">${t('allok')}</div>`;
+ setH($('incL'),oi.length?oi.map(i=>{const d=INCM[i.type];return`<button class="it${i.st==='open'?' urg':''}" data-act="inc" data-u="${i.uid}"><i style="background:${i.st==='open'?'#ff8b7b':'#f4a261'}">${'!'.repeat(d.sev)}</i><div><b>${tx(d.n)}</b><span>${tx(RM[i.room].n)} · ${i.st==='open'?t('open'):(i.st==='rep'?t('inrep'):t('waitc'))+' · '+i.days+' '+t('days')}</span></div></button>`}).join(''):`<div class="empty">${t('allok')}</div>`,full);
  // bandeja
  $('inbN').textContent=S.inbox.length;$('inbN').className='cnt'+(S.inbox.length?'':' z');
- $('inbL').innerHTML=S.inbox.length?S.inbox.map(it=>{const c=CARDS[it.id],w=WHO[c.who]||WHO.dir,v=cardView(it),left=Math.max(0,(it.exp-S.clock)/60);return`<button class="it${c.urg?' urg':''}" data-act="card" data-u="${it.uid}"><i style="background:${w[2]}">${(lang==='gl'?w[1]:w[0])[0]}</i><div><b>${v.tt}</b><span>${lang==='gl'?w[1]:w[0]} · ${t('expires')} ${left<1?Math.ceil(left*60)+' '+t('time'):left.toFixed(1)+' '+t('h')}</span></div></button>`}).join(''):`<div class="empty">${t('noinbox')}</div>`;
+ setH($('inbL'),S.inbox.length?S.inbox.map(it=>{const c=CARDS[it.id],w=WHO[c.who]||WHO.dir,v=cardView(it),left=Math.max(0,(it.exp-S.clock)/60);return`<button class="it${c.urg?' urg':''}" data-act="card" data-u="${it.uid}"><i style="background:${w[2]}">${(lang==='gl'?w[1]:w[0])[0]}</i><div><b>${v.tt}</b><span>${lang==='gl'?w[1]:w[0]} · ${t('expires')} ${left<1?Math.ceil(left*60)+' '+t('time'):left.toFixed(1)+' '+t('h')}</span></div></button>`}).join(''):`<div class="empty">${t('noinbox')}</div>`,full);
  // objetivos
  $('dayN').textContent=`${t('day')} ${S.day+1} / ${DAYS.length}`;
  const O=objectives();
- $('objL').innerHTML=O.map(o=>`<div class="ob"><div><span>${o.n}</span><em class="${o.st}">${o.v}</em></div><div class="pb"><i style="width:${Math.round(clamp(o.p*100))}%;${o.st==='ko'?'background:var(--co)':''}"></i></div></div>`).join('');
+ setH($('objL'),O.map(o=>`<div class="ob"><div><span>${o.n}</span><em class="${o.st}">${o.v}</em></div><div class="pb"><i style="width:${Math.round(clamp(o.p*100))}%;${o.st==='ko'?'background:var(--co)':''}"></i></div></div>`).join(''),full);
  // punto de aviso en nav
  const dotB=document.getElementById('nv-bur');if(dotB&&!dotB.querySelector('.dot')&&pend.some(d=>d.due-S.day<=2))dotB.insertAdjacentHTML('beforeend','<span class="dot"></span>');if(dotB&&!pend.some(d=>d.due-S.day<=2))dotB.querySelector('.dot')?.remove();
  if(full&&sheetOpen)renderSheet(sheetOpen);
@@ -1184,23 +1298,23 @@ function renderSheet(k){
  const head=(ti,d)=>`<div class="sh-h"><h2>${ti}</h2><button class="ib" data-act="sclose" aria-label="${t('close')}">✕</button></div><p>${d}</p>`;
  let h='';
  if(k==='centro'){
-  h=head(t('c_title'),t('c_desc'))+ROOMS.map(r=>{const rs=S.rooms[r.id],inc=openInc().filter(i=>i.room===r.id);return`<div class="row"><div class="g"><b>${tx(r.n)}</b><small>${r.kids?r.kids+' '+t('kids')+' · ':''}${inc.length?inc.map(i=>tx(INCM[i.type].n)).join(', '):t('allok')}</small></div><div><small>${t('temp')}</small><b class="${rs.temp<18?'neg':''}">${rs.temp.toFixed(1)} °C</b></div><div><small>${t('dirt')}</small><b class="${rs.dirt>50?'neg':''}">${Math.round(rs.dirt)} %</b></div></div>`}).join('');
+  h=head(t('c_title'),t('c_desc'))+`<div class="kv"><div><span>${t('concH')}</span><b class="${(S.concH||0)>=70||concOff()?'neg':''}">${concOff()?t('concBlk')+' · '+(S.concBlock-S.day)+' '+t('days'):Math.round(S.concH||0)+' %'}</b><div class="pb"><i style="width:${concOff()?100:Math.round(S.concH||0)}%;background:${(S.concH||0)>=70||concOff()?'var(--co)':'var(--y)'}"></i></div></div></div><p style="font-size:13px">${t('concHD')}</p>`+ROOMS.map(r=>{const rs=S.rooms[r.id],inc=openInc().filter(i=>i.room===r.id);return`<div class="row"><div class="g"><b>${tx(r.n)}</b><small>${r.kids?r.kids+' '+t('kids')+' · ':''}${inc.length?inc.map(i=>tx(INCM[i.type].n)).join(', '):t('allok')}</small></div><div><small>${t('temp')}</small><b class="${rs.temp<18?'neg':''}">${rs.temp.toFixed(1)} °C</b></div><div><small>${t('dirt')}</small><b class="${rs.dirt>50?'neg':''}">${Math.round(rs.dirt)} %</b></div></div>`}).join('');
  }
  if(k==='claustro'){
   const wk=Math.floor(S.day/5);
   h=head(t('n_claustro'),t('cl_desc'))+`<div class="row"><div class="g"><b>${t('bfast')}</b><small>${t('bfastD')}</small></div><button class="btn" data-act="bfast" ${S.bfast===wk?'disabled':''}>☕</button></div>`+
-  S.teachers.map(x=>{const role=x.r&&x.r!=='gym'?`${t('teacher')} · ${tx(RM[x.r].n)}`:tx(ROLE[x.id]);const st=x.st==='baja'?`<b class="neg">${t('onleave')} (${x.bd} ${t('days')})</b> · ${x.hasSub?t('sub'):x.subReq?t('subin')+' '+x.sub+' '+t('days'):t('guard')}`:'';
-   return`<div class="row">${AVC(x.id)}<div class="g"><b>${x.n}${x.jefa?(lang==='gl'?' · Xefa de estudos':' · Jefa de estudios'):''}</b><small>${role}</small><small><i>${tx(TRAIT[x.tr])}</i></small>${st?`<small>${st}</small>`:''}<div class="pb"><i style="width:${Math.round(x.mood)}%;background:${x.mood<35?'var(--co)':x.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${x.id}" ${x.talk===S.day||x.st==='baja'?'disabled':''}>${t('talk')}</button></div>`}).join('');
+  S.teachers.map(x=>{const role=x.r&&x.r!=='gym'?`${t('teacher')} · ${tx(RM[x.r].n)}`:tx(ROLE[x.id]);const st=x.st==='baja'?`<b class="neg">${t('onleave')} (${x.bd} ${t('days')})</b> · ${x.hasSub?t('sub'):(x.dirCover?t('dirCov')+' · ':'')+(x.subReq?t('subin')+' '+x.sub+' '+t('days'):t('guard'))}`:'';
+   return`<div class="row">${AVC(x.id)}<div class="g"><b>${x.n}${x.id===TIC?' · '+t('ticRole'):''}${x.jefa?(lang==='gl'?' · Xefa de estudos':' · Jefa de estudios'):''}</b><small>${role}</small><small><i>${tx(TRAIT[x.tr])}</i></small>${st?`<small>${st}</small>`:''}<div class="pb"><i style="width:${Math.round(x.mood)}%;background:${x.mood<35?'var(--co)':x.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${x.id}" ${x.talk===S.day||x.st==='baja'?'disabled':''}>${t('talk')}</button></div>`}).join('');
  }
  if(k==='familias'){
   const st=[t('ab1'),t('ab2'),t('ab3'),t('ab4')];
   h=head(t('n_familias'),t('fa_desc'))+`<div class="kv"><div><span>${t('fam')}</span><b>${Math.round(S.fam)} %</b></div><div><span>ANPA</span><b>${S.fam>65?'😊':S.fam>40?'😐':'😠'}</b></div></div>
   <div class="row"><div class="g"><b>${t('news')}</b><small>${t('newsD')}</small></div><button class="btn" data-act="news" ${S.news===S.day?'disabled':''}>+</button></div>
-  <h3>${t('absT')}</h3>${S.abs===0?`<p>${t('absNone')}</p>`:`<div class="steps">${st.map((s,i)=>`<div class="${S.abs<0&&i>0?'ko':Math.abs(S.abs)>i||(S.abs>0&&S.abs>i)?'on':''}">${s}</div>`).join('')}</div><p>${S.abs<0?(lang==='gl'?'O caso quedou sen encarreirar. A Inspección vai preguntar.':'El caso se ha quedado sin encauzar. Inspección va a preguntar.'):S.abs===4?(lang==='gl'?'Caso encarreirado. Bo traballo.':'Caso encauzado. Buen trabajo.'):(lang==='gl'?'Protocolo en marcha: atende as cartas que vaian chegando.':'Protocolo en marcha: atiende las cartas que vayan llegando.')}</p>`}`;
+  <h3>${t('absT')}</h3>${S.abs===0?`<p>${t('absNone')}</p>`:`<div class="steps">${st.map((s,i)=>`<div class="${S.abs<0&&i>0?'ko':Math.abs(S.abs)>i||(S.abs>0&&S.abs>i)?'on':''}">${s}</div>`).join('')}</div><p>${S.abs<0&&S.flags.absRePend?(lang==='gl'?'Caso atascado. Alguén volverá preguntar por Lucas, seguro.':'Caso atascado. Alguien volverá a preguntar por Lucas, seguro.'):S.abs<0?(lang==='gl'?'O caso quedou sen encarreirar. A Inspección vai preguntar.':'El caso se ha quedado sin encauzar. Inspección va a preguntar.'):S.abs===4?(lang==='gl'?'Caso encarreirado. Bo traballo.':'Caso encauzado. Buen trabajo.'):(lang==='gl'?'Protocolo en marcha: atende as cartas que vaian chegando.':'Protocolo en marcha: atiende las cartas que vayan llegando.')}</p>`}`;
  }
  if(k==='comedor'){
-  const c=prov('cat'),net=S.comens*(FEE-c.c);
-  h=head(t('n_comedor'),t('co_desc'))+`<div class="kv"><div><span>${t('comens')}</span><b>${S.comens}</b></div><div><span>${t('fee')}</span><b>${FEE.toFixed(2)} €</b></div><div><span>${t('menuCost')}</span><b>${c.c.toFixed(2)} €</b></div><div><span>${t('net')}</span><b class="${net<0?'neg':'pos'}">${net>0?'+':''}${fmt(net)} €</b></div></div>
+  const c=prov('cat'),net=S.comens*(FEE-catC());
+  h=head(t('n_comedor'),t('co_desc'))+`<div class="kv"><div><span>${t('comens')}</span><b>${S.comens}</b></div><div><span>${t('fee')}</span><b>${FEE.toFixed(2)} €</b></div><div><span>${t('menuCost')}</span><b>${catC().toFixed(2)} €</b>${S.menuX?`<small style="display:block;font-size:11px;color:var(--mut)">${t('menuSp')}: +${S.menuX.toFixed(2)} €</small>`:''}</div><div><span>${t('net')}</span><b class="${net<0?'neg':'pos'}">${net>0?'+':''}${fmt(net)} €</b></div></div>
   <div class="row"><div class="g"><small>${t('menuT')}</small><b>${tx(MENUS[S.menu])}</b></div></div>
   <div class="row"><div class="g"><small>${t('cat')}</small><b>${c.n}</b><small>${t('quality')}: <span class="stars">${stars(catQ())}</span></small></div><button class="btn s" data-act="nav" data-v="prov">${t('n_prov')}</button></div>`;
  }
@@ -1221,14 +1335,14 @@ function renderSheet(k){
  }
  if(k==='bur'){
   const pend=docsPending();
-  h=head(t('n_bur'),t('bu_desc'))+`<div class="kv"><div><span>${t('bur')}</span><b>${pend.length}</b></div><div><span>${t('req')}</span><b class="${S.req?'neg':''}">${S.req} / 3</b></div><div><span>${t('ene')}</span><b>${Math.round(S.energy)} %</b></div></div>`+
+  h=head(t('n_bur'),t('bu_desc'))+`<div class="kv"><div><span>${t('bur')}</span><b>${pend.length}</b></div><div><span>${t('req')}</span><b class="${S.req?'neg':''}">${S.req} / 3</b></div><div><span>${t('ene')}</span><b>${Math.round(S.energy)} %</b></div><div><span>${t('inspBar')}</span><b class="${(S.inspT||0)>=50?'neg':''}">${Math.round(S.inspT||0)} %</b><div class="pb"><i style="width:${Math.round(S.inspT||0)}%;background:${(S.inspT||0)>=50?'var(--co)':'var(--y)'}"></i></div></div></div><p style="font-size:13px">${t('inspBarD')}</p>`+
   (pend.length?pend.sort((a,b)=>a.due-b.due).map(d=>{const left=d.due-S.day;return`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><b>${tx(d.n)}</b><small class="${left<=1?'neg':''}">${t('dueIn')}: ${left<0?t('overdue'):left===0?t('today'):left+' '+t('days')}</small></div>
   ${d.rw?`<small>${t('reward')}: ${chips(d.rw).replace(/<[^>]+>/g,' ')}</small>`:''}<div class="pb"><i style="width:${d.done/d.u*100}%"></i></div><small>${d.done} / ${d.u}</small>
   <button class="stamp" data-act="stamp" data-v="${d.id}">${t('stamp')} ✦</button>
   ${d.u-d.done>2?`<button class="btn s" style="margin-top:6px;width:100%" data-act="deleg" data-v="${d.id}">${t('deleg')} · <small style="display:inline">${t('delegD')}</small></button>`:''}</div>`}).join(''):`<p>${t('noDocs')}</p>`);
  }
  if(k==='fin'){
-  h=head(t('n_fin'),t('fi_desc'))+`<div class="kv"><div><span>${t('money')}</span><b class="${S.money<0?'neg':''}">${fmt(S.money)} €</b></div><div><span>${t('limp')}</span><b>${fmt(prov('limp').c)} €${t('permonth')}</b></div><div><span>${t('net')} (${t('n_comedor')})</span><b>${fmt(S.comens*(FEE-prov('cat').c))} €</b></div></div>
+  h=head(t('n_fin'),t('fi_desc'))+`<div class="kv"><div><span>${t('money')}</span><b class="${S.money<0?'neg':''}">${fmt(S.money)} €</b></div><div><span>${t('limp')}</span><b>${fmt(prov('limp').c)} €${t('permonth')}</b></div><div><span>${t('net')} (${t('n_comedor')})</span><b>${fmt(S.comens*(FEE-catC()))} €</b></div></div>
   <h3>${t('lastMov')}</h3><div class="log">${S.log.map(l=>`<div><span>${dateLbl(l.d)} · ${tx(l.t)}</span><b class="${l.m<0?'neg':'pos'}">${l.m>0?'+':''}${fmt(l.m)} €</b></div>`).join('')}</div>`;
  }
 
@@ -1239,7 +1353,7 @@ function renderSheet(k){
   h=head(tx(r.n),r.kids?`${r.kids} ${t('kids')}`:'')+(RIMG[r.k]?`<img src="${RIMG[r.k]}" alt="" style="width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;border:2px solid var(--line);display:block;margin-bottom:8px">`:'')+`<canvas id="zc" width="${(r.w+8)*5}" height="${(r.h+8)*5}" style="width:100%;height:auto;image-rendering:pixelated;border-radius:10px;border:2px solid var(--line);display:block;background:#0b1210"></canvas>`+
   `<div class="kv"><div><span>${t('temp')}</span><b class="${rs.temp<18?'neg':''}">${rs.temp.toFixed(1)} °C</b></div><div><span>${t('dirt')}</span><b class="${rs.dirt>50?'neg':''}">${Math.round(rs.dirt)} %</b></div><div><span>${t('incid')}</span><b class="${inc.length?'neg':''}">${inc.length}</b></div></div>`+
   inc.map(i=>`<div class="row"><div class="g"><b>${tx(INCM[i.type].n)}</b><small>${i.st==='open'?t('open'):(i.st==='rep'?t('inrep'):t('waitc'))+' · '+i.days+' '+t('days')}</small></div>${i.st==='open'?`<button class="btn" data-act="inc" data-u="${i.uid}">${t('resolve')}</button>`:''}</div>`).join('')+
-  extraAv+(tch?`<div class="row">${AVC(tch.id)}<div class="g"><b>${tch.n}</b><small>${tx(TRAIT[tch.tr])}</small>${tch.st==='baja'?`<small class="neg">${t('onleave')} · ${tch.hasSub?t('sub'):t('guard')}</small>`:''}<div class="pb"><i style="width:${Math.round(tch.mood)}%;background:${tch.mood<35?'var(--co)':tch.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${tch.id}" ${tch.talk===S.day||tch.st==='baja'?'disabled':''}>${t('talk')}</button></div>`:'')+
+  extraAv+(tch?`<div class="row">${AVC(tch.id)}<div class="g"><b>${tch.n}</b><small>${tx(TRAIT[tch.tr])}</small>${tch.st==='baja'?`<small class="neg">${t('onleave')} · ${tch.hasSub?t('sub'):(tch.dirCover?t('dirCov')+' · ':'')+(tch.subReq?t('subin')+' '+tch.sub+' '+t('days'):t('guard'))}</small>`:''}<div class="pb"><i style="width:${Math.round(tch.mood)}%;background:${tch.mood<35?'var(--co)':tch.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${tch.id}" ${tch.talk===S.day||tch.st==='baja'?'disabled':''}>${t('talk')}</button></div>`:'')+
   `<div class="row"><div class="g"><b>${t('cleanX')}</b><small>${t('cleanD')}</small></div><button class="btn s" data-act="clean" data-v="${r.id}" ${(S.cleaned||{})[r.id]===S.day?'disabled':''}>−40 €</button></div>`+
   (link?`<button class="btn" style="width:100%;margin-top:6px" data-act="nav" data-v="${link}">${t('goPanel')}: ${t(link==='cal'?'n_cal':link==='bur'?'n_bur':link==='prov'?'n_prov':'n_'+link)}</button>`:'');
  }
@@ -1257,34 +1371,42 @@ function hasSave(){try{return !!localStorage.getItem('coleTycoon.v1')}catch(e){r
 function save(quiet){try{localStorage.setItem('coleTycoon.v1',JSON.stringify(S));if(!quiet)toast(t('saved'),'good')}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem('coleTycoon.v1'));if(s&&s.v===1&&!s.over){S=s;return true}}catch(e){}return false}
 function intro(){
- $('ov').hidden=false;
+ ovMode='intro';$('ov').hidden=false;
  $('ovb').innerHTML=`<div style="display:flex;gap:14px;align-items:center"><img src="img/dir.webp" alt="" style="width:92px;height:92px;border-radius:14px;border:3px solid var(--line)"><div><h1>COLE TYCOON</h1><p style="color:var(--y);font-family:var(--pix);margin:4px 0 0">CEIP Os Castiñeiros · ${lang==='gl'?'1º trimestre':'1er trimestre'}</p></div></div>
  <p>${t('intro1')}</p><h2>${t('how')}</h2><ul><li>${t('h1')}</li><li>${t('h2')}</li><li>${t('h3')}</li><li>${t('h4')}</li></ul>
  <div class="lang" style="display:inline-flex"><button data-act="lang" data-v="es" class="${lang==='es'?'on':''}">Castellano</button><button data-act="lang" data-v="gl" class="${lang==='gl'?'on':''}">Galego</button></div>
  <div class="acts">${hasSave()?`<button class="btn" data-act="cont">${t('cont')}</button><button class="btn s" data-act="start">${t('newg')}</button>`:`<button class="btn" data-act="start">${t('start')}</button>`}</div>
  <p style="font-size:12px;color:var(--mut);margin-top:14px">${t('madeby')}</p>`;
 }
-function menu(){
- prevSpeed=speed;speed=0;$('ov').hidden=false;
+function menu(again){
+ if(!again){prevSpeed=speed;speed=0}ovMode='menu';$('ov').hidden=false;
  $('ovb').innerHTML=`<h1>COLE TYCOON</h1><div class="acts"><button class="btn" data-act="resume">${t('resume')}</button><button class="btn s" data-act="save">${lang==='gl'?'Gardar':'Guardar'}</button><button class="btn s" data-act="start">${t('newg')}</button></div><h2>${t('how')}</h2><ul><li>${t('h1')}</li><li>${t('h2')}</li><li>${t('h3')}</li><li>${t('h4')}</li></ul>`;
 }
+let OVERM=null;
 function gameOver(k){
- closeModal();$('sheet').hidden=true;
- const M={fam:['La ANPA ha recogido 300 firmas pidiendo tu dimisión. Algunas son de abuelos sin nietos en el centro.','A ANPA recolleu 300 sinaturas pedindo a túa dimisión. Algunhas son de avós sen netos no centro.'],
+ closeModal();$('sheet').hidden=true;ovMode='over:'+k;
+ OVERM={fam:['La ANPA ha recogido 300 firmas pidiendo tu dimisión. Algunas son de abuelos sin nietos en el centro.','A ANPA recolleu 300 sinaturas pedindo a túa dimisión. Algunhas son de avós sen netos no centro.'],
   cla:['El claustro aprueba una moción de censura por unanimidad. Hasta Tucho ha dejado la gaita para votar.','O claustro aproba unha moción de censura por unanimidade. Ata Tucho deixou a gaita para votar.'],
   money:['La Consellería interviene las cuentas del centro. Te han dejado una calculadora y una mirada de decepción.','A Consellería intervén as contas do centro. Deixáronche unha calculadora e unha mirada de decepción.'],
   req:['Tercer requerimiento de Inspección. Se abre expediente y te asignan una inspectora solo para ti.','Terceiro requirimento de Inspección. Ábrese expediente e asígnanche unha inspectora só para ti.']};
  try{localStorage.removeItem('coleTycoon.v1')}catch(e){}
  $('ov').hidden=false;
+ renderOver(k)
+}
+function renderOver(k){
+ const M=OVERM;
  $('ovb').innerHTML=`<h1>${t('lose')}</h1><p style="font-size:18px;margin:14px 0">${tx(M[k])}</p><p style="color:var(--mut)">${dateLbl(S.day)} · ${t('day')} ${S.day+1} / ${DAYS.length}</p><div class="acts"><button class="btn" data-act="start">${t('again')}</button></div>`;
 }
 function finish(){
- S.over=true;closeModal();$('sheet').hidden=true;S.day=DAYS.length-1;
+ S.over=true;closeModal();$('sheet').hidden=true;S.day=DAYS.length-1;ovMode='final';
+ try{localStorage.removeItem('coleTycoon.v1')}catch(e){}
+ renderFinal()
+}
+function renderFinal(){
  const O=objectives();const pass=[S.fam>=70,claustro()>=65,S.late===0,S.insp===1,S.abs===4,S.money>=0];
  const n=pass.filter(Boolean).length;
  const CM=[['El claustro ya está buscando a tu sustituto. En Abalar.','O claustro xa busca o teu substituto. En Abalar.'],['Has sobrevivido, que no es poco. En enero, más.','Sobreviviches, que non é pouco. En xaneiro, máis.'],['Un trimestre digno. Manolo te ha guardado el último turrón.','Un trimestre digno. Manolo gardouche o último turrón.'],['Las familias hablan bien de ti en el grupo de WhatsApp. Casi todas.','As familias falan ben de ti no grupo de WhatsApp. Case todas.'],['Tucho ha compuesto una muiñeira en tu honor. Es larga.','Tucho compuxo unha muiñeira na túa honra. É longa.']];
  const cm=n<=1?CM[0]:n<=2?CM[1]:n<=3?CM[2]:n<=5?CM[3]:CM[4];
- try{localStorage.removeItem('coleTycoon.v1')}catch(e){}
  $('ov').hidden=false;
  $('ovb').innerHTML=`<h1>${t('report')}</h1><p style="color:var(--mut)">CEIP Os Castiñeiros · 22 ${MO[lang][11]} 2026</p>
  ${O.map((o,i)=>`<div class="grade"><span>${o.n}</span><b class="${pass[i]?'pos':'neg'}">${pass[i]?'✔':'✘'} ${o.v}</b></div>`).join('')}
@@ -1295,30 +1417,31 @@ function finish(){
 /* ===== acciones ===== */
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
- if(a==='lang'){lang=v;try{localStorage.setItem('coleTycoon.lang',v)}catch(er){}buildStatic();if(S)refreshUI(true);if(!started)intro();else if(modalOpen){const mo=modalOpen;closeModal();mo.type==='card'?openCard(mo.uid):showInc(mo.uid)}return}
- if(a==='start'){newGame();started=true;speed=1;$('ov').hidden=true;refreshUI(true);return}
- if(a==='cont'){if(load()){started=true;speed=0;$('ov').hidden=true;lastHour=Math.floor(S.min/60);for(const k of KIDS){k.z='home'}refreshUI(true)}return}
- if(a==='resume'){$('ov').hidden=true;speed=prevSpeed;return}
+ if(a==='lang'){lang=v;try{localStorage.setItem('coleTycoon.lang',v)}catch(er){}buildStatic();if(S)refreshUI(true);if(!started||ovMode==='intro'&&!$('ov').hidden)intro();else if(!$('ov').hidden&&ovMode==='menu')menu(true);else if(!$('ov').hidden&&ovMode.startsWith('over:'))renderOver(ovMode.slice(5));else if(!$('ov').hidden&&ovMode==='final')renderFinal();else if(modalOpen){const mo=modalOpen;closeModal();mo.type==='card'?openCard(mo.uid):showInc(mo.uid)}return}
+ if(a==='start'){if((ovMode==='menu'||(ovMode==='intro'&&hasSave()))&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=t('sure');return}newGame();started=true;speed=1;ovMode='';$('ov').hidden=true;refreshUI(true);return}
+ if(a==='cont'){if(load()){started=true;speed=0;ovMode='';$('ov').hidden=true;lastHour=Math.floor(S.min/60);for(const k of KIDS){k.z='home'}refreshUI(true)}return}
+ if(a==='resume'){$('ov').hidden=true;ovMode='';speed=prevSpeed;return}
  if(a==='zoom'){zl=Math.max(0,Math.min(ZL.length-1,zl+(+v)));applyZoom();return}
  if(!S)return;
  if(a==='menu'){menu();return}
  if(a==='save'){save();return}
  if(a==='speed'){speed=+v;ff=false;refreshUI();return}
  if(a==='ff'){ff=true;return}
- if(a==='coffee'){if(S.coffee>=3){toast(t('coffeeNo'),'bad');return}S.coffee++;S.energy=clamp(S.energy+15);S.money-=1.2;toast('☕ +15 '+t('ene'));refreshUI();return}
+ if(a==='coffee'){if(S.coffee>=3){toast(t('coffeeNo'),'bad');return}S.coffee++;S.energy=clamp(S.energy+15);S.money-=1.2;addLog(['Café de máquina','Café de máquina'],-1.2);toast('☕ +15 '+t('ene'));refreshUI();return}
  if(a==='zoom'){zl=Math.max(0,Math.min(ZL.length-1,zl+(+v)));applyZoom();return}
  if(a==='nav'){renderSheet(v);return}
  if(a==='sclose'){$('sheet').hidden=true;sheetOpen=null;document.querySelectorAll('.side button').forEach(x=>x.classList.remove('on'));return}
  if(a==='card'){openCard(+b.dataset.u);return}
  if(a==='inc'){showInc(+b.dataset.u);return}
  if(a==='choose'){choose(+b.dataset.u,+b.dataset.i);return}
+ if(a==='press'){pressConc(+b.dataset.u,v);return}
  if(a==='incopt'){incOpt(+b.dataset.u,v);return}
  if(a==='mclose'){closeModal();return}
- if(a==='stamp'){const d=S.papers.find(x=>x.id===+v);if(!d||d.done)return;if(S.energy<2){toast(t('tired'),'bad');return}
-  S.energy=clamp(S.energy-2);S.min=Math.min(1019,S.min+10);S.clock+=10;d.done++;b.animate&&b.animate([{transform:'scale(.92) rotate(-2deg)'},{transform:'none'}],{duration:160});
+ if(a==='stamp'){const d=S.papers.find(x=>x.id===+v);if(!d||d.done>=d.u)return;if(S.energy<2){toast(t('tired'),'bad');return}if(S.min+10>1019){toast(t('lateDay'),'bad');return}
+  S.energy=clamp(S.energy-2);S.min+=10;S.clock+=10;d.done++;b.animate&&b.animate([{transform:'scale(.92) rotate(-2deg)'},{transform:'none'}],{duration:160});
   if(d.done>=d.u){d.done=d.u;docDone(d)}refreshUI(true);return}
  if(a==='deleg'){const d=S.papers.find(x=>x.id===+v);if(!d)return;d.done=Math.min(d.u,d.done+Math.ceil((d.u-d.done)/2));moodAdd(teacher('p2'),-8);if(d.done>=d.u)docDone(d);refreshUI(true);return}
- if(a==='talk'){const x=teacher(v);if(!x||x.talk===S.day)return;if(S.energy<8){toast(t('tired'),'bad');return}x.talk=S.day;S.energy=clamp(S.energy-8);moodAdd(x,9);S.min=Math.min(1019,S.min+20);refreshUI(true);return}
+ if(a==='talk'){const x=teacher(v);if(!x||x.talk===S.day)return;if(S.energy<8){toast(t('tired'),'bad');return}if(S.min+20>1019){toast(t('lateDay'),'bad');return}x.talk=S.day;S.energy=clamp(S.energy-8);moodAdd(x,9);S.min+=20;S.clock+=20;refreshUI(true);return}
  if(a==='bfast'){const wk=Math.floor(S.day/5);if(S.bfast===wk)return;S.bfast=wk;S.money-=60;addLog(['Desayuno de claustro','Almorzo de claustro'],-60);S.teachers.forEach(x=>moodAdd(x,4));refreshUI(true);return}
  if(a==='news'){if(S.news===S.day)return;if(S.energy<6){toast(t('tired'),'bad');return}S.news=S.day;S.energy=clamp(S.energy-6);S.fam=clamp(S.fam+2);refreshUI(true);return}
  if(a==='prov'){const c=b.dataset.c,mk=pd(DAYS[S.day]).getMonth();if(S.provCh[c]===mk)return;S.prov[c]=v;S.provCh[c]=mk;if(c==='limp'){}toast(`${t(c)}: ${prov(c).n}`,'good');refreshUI(true);return}
@@ -1329,7 +1452,7 @@ document.addEventListener('click',e=>{
 });
 function docDone(d){
  const ontime=S.day<=d.due&&!d.late;if(ontime)S.ontime++;
- if(ontime&&d.rw)applyFx(d.rw,{},[tx(d.n),tx(d.n)]);
+ if(ontime&&d.rw)applyFx(d.rw,{},Array.isArray(d.n)?d.n:[d.n,d.n]);
  S.papers=S.papers.filter(x=>x!==d);
  toast('✔ '+tx(d.n),'good');
 }
@@ -1360,7 +1483,9 @@ function applyZoom(center){const w=$('cvw'),c=cv;const fx=(w.scrollLeft+w.client
  addEventListener('pointerup',()=>{d=null});}
 applyZoom(true);
 /* arranque */
-buildStatic();
+function hdrOff(){document.documentElement.style.setProperty('--hoff',(matchMedia('(max-width:760px)').matches?Math.max(0,$('stats').offsetTop-4):0)+'px')}
+addEventListener('resize',hdrOff);
+buildStatic();hdrOff();
 S=null;
 { // vista previa de fondo bajo la portada
  newGame();S.min=700;S.inbox=[];started=true;for(let i=0;i<200;i++)updateKids(.05);started=false;
