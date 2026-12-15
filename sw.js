@@ -1,6 +1,6 @@
 /* Cole Tycoon: service worker para jugar sin conexión.
    Cambia VERSION cada vez que se publique una versión nueva del juego. */
-const VERSION = 'cole-2026-12-15-edificio';
+const VERSION = 'cole-2026-12-16-salas';
 const CORE = [
   './img/insp.webp',
   './img/coc.webp',
@@ -34,6 +34,12 @@ const CORE = [
   './img/kids-56.webp',
   './img/room-bib.webp',
   './img/room-coc.webp',
+  './img/room-ing.webp',
+  './img/room-mus.webp',
+  './img/room-pt.webp',
+  './img/room-ori.webp',
+  './img/room-tic.webp',
+  './img/room-wc.webp',
   './img/room-cons.webp',
   './img/room-gym.webp',
   './img/room-arq.webp',
