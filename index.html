@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1715">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cole Tycoon">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Cole Tycoon</title>
 <meta name="claude:search" content="Cole Tycoon es un juego de gestión en pixel art detallado, con vista en corte del colegio, ciclo de luz, lluvia y autobús escolar, en el que diriges un colegio de Infantil y Primaria durante el primer trimestre. Atiendes averías, familias, profesorado, comedor, calefacción, limpieza, proveedores y burocracia con cartas de decisión y humor de sala de profesores. Simulador tipo tycoon en castellano y gallego.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -184,6 +192,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-acti
 .op:hover,.op:focus-visible{background:#ffe9a6}
 .op .chs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .ch{font-size:12px;font-weight:800;padding:1px 7px;border-radius:5px;background:#e4ddcb;color:#3b3b32}
+.cats{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}.cat{font-size:11px;font-weight:800;padding:1px 7px;border-radius:9px;color:#fff;letter-spacing:.2px}.cat-v{background:#7a5a3a}.cat-n{background:#4f8a5b}.cat-d{background:#3d5a80}.cat-i{background:#b0662b}.cat-I{background:#8a3f8f}.cat-t{background:#6b6b5e}.row small.rx{font-size:11.5px}.row b.pn{display:inline}
 .ch.u{background:#cdeed3;color:#14532d}.ch.d{background:#ffd5cc;color:#7a1c0c}
 .lat{display:block;margin:12px auto 0;border:0;background:none;text-decoration:underline;color:#4c544f;font-weight:700;min-height:40px}
 .memo .sello{position:absolute;right:14px;top:12px;transform:rotate(8deg);border:3px solid #c33d2e;color:#c33d2e;font:700 13px var(--pix);padding:2px 8px;border-radius:6px;opacity:.75}
@@ -339,6 +348,45 @@ const ROLE={ef:['Educación Física','Educación Física'],ing:['Inglés','Ingl�
 const TRAIT={vet:['Veterana: ha visto pasar tres leyes educativas','Veterana: viu pasar tres leis educativas'],nova:['Recién llegada: aún cree en el calendario','Recén chegada: aínda cre no calendario'],
  ent:['Entusiasta: propone proyectos los viernes a las 14:00','Entusiasta: propón proxectos os venres ás 14:00'],quem:['Quemado: cuenta los días hasta julio','Queimado: conta os días ata xullo'],
  pai:['Padre reciente: duerme cuatro horas','Pai recente: durme catro horas'],sind:['Sindicalista: cita el DOG de memoria','Sindicalista: cita o DOG de memoria'],gai:['Gaitero: afina en el recreo','Gaiteiro: afina no recreo'],pt:['Especialista en PT: lleva el horario de apoyos en una hoja de cálculo con catorce colores','Especialista en PT: leva o horario de apoios nunha folla de cálculo con catorce cores'],ori:['Orientadora compartida: martes y jueves aquí, el resto en otros dos centros','Orientadora compartida: martes e xoves aquí, o resto noutros dous centros']};
+
+/* ===== categorías del profesorado: experiencia · situación · estilo ===== */
+const CATS={i3:'vdt',p2:'vdt',p6:'vdt',mus:'vdi',ori:'vdi',p3:'vit',p1:'vii',pt:'vii',p4:'ndt',i5:'ndi',ef:'ndi',p5:'nit',i4:'nii',ing:'nii'};
+const GEN={i3:'f',i4:'f',i5:'m',p1:'f',p2:'f',p3:'m',p4:'m',p5:'f',p6:'m',ef:'m',ing:'f',mus:'m',ori:'f',pt:'f'};
+const CATL={v:[['Veterano','Veterana'],['Veterano','Veterana']],n:[['Novato','Novata'],['Novato','Novata']],
+ d:[['Definitivo','Definitiva'],['Definitivo','Definitiva']],i:[['Interino','Interina'],['Interino','Interina']],
+ I:[['Innovador','Innovadora'],['Innovador','Innovadora']],t:[['Tradicional','Tradicional'],['Tradicional','Tradicional']]};
+/* neg/pos: multiplican lo que le afecta cada decisión · i/t/w: ánimo extra ante decisiones innovadoras, tradicionales o que cargan al claustro */
+const PERS={
+ vdt:{neg:.75,pos:.8,i:-6,t:2,w:-3,f:-6,p:-3,n:['La institución','A institución'],d:['Lleva aquí desde que la calefacción era de carbón. Lo de siempre le sienta de maravilla; lo nuevo, el doble de mal.','Leva aquí dende que a calefacción era de carbón. O de sempre séntalle de marabilla; o novo, o dobre de mal.']},
+ vdi:{neg:.75,pos:.9,i:6,t:-2,w:-2,f:3,p:1,n:['Leyenda de los proyectos','Lenda dos proxectos'],d:['Hizo la primera web del cole en 1998 y no ha parado. Las ideas nuevas le dan la vida y casi nada le quema.','Fixo a primeira web do cole en 1998 e non parou. As ideas novas dánlle a vida e case nada a queima.']},
+ vit:{neg:.6,pos:.6,i:-2,t:1,w:-1,f:-6,p:-3,n:['Maleta siempre hecha','Maleta sempre feita'],d:['Quince destinos en veinte años. Ya no deshace la maleta ni se altera por nada: todo le afecta poco, para bien y para mal.','Quince destinos en vinte anos. Xa non desfai a maleta nin se altera por nada: todo lle afecta pouco, para ben e para mal.']},
+ vii:{neg:.9,pos:1.15,i:4,t:-6,w:-1,f:3,p:1,n:['Proyecto con ruedas','Proxecto con rodas'],d:['Trae un proyecto a cada cole por el que pasa. Si le dices que no a una idea nueva, se lo toma como algo personal.','Trae un proxecto a cada cole polo que pasa. Se lle dis que non a unha idea nova, tómao como algo persoal.']},
+ ndt:{neg:1.2,pos:1.1,i:-3,t:3,w:-5,f:-3,p:-2,n:['Temario andante','Temario andante'],d:['Acaba de sacar la plaza y se sabe la normativa de memoria. Defiende su horario hasta el último minuto: la carga extra le sienta fatal.','Acaba de sacar a praza e sabe a normativa de memoria. Defende o seu horario ata o último minuto: a carga extra séntalle fatal.']},
+ ndi:{neg:1.25,pos:1.25,i:5,t:-5,w:-3,f:6,p:1,n:['Revolución con plaza','Revolución con praza'],d:['Tiene plaza y ganas de cambiarlo todo. Vive cada decisión a lo grande, para bien y para mal.','Ten praza e ganas de cambialo todo. Vive cada decisión a lo grande, para ben e para mal.']},
+ nit:{neg:.8,pos:1.4,i:-2,t:2,w:0,f:-3,p:-2,n:['Perfil bajo','Perfil baixo'],d:['Está en la lista y no quiere hacer ruido. Encaja los golpes en silencio y agradece el doble cualquier gesto.','Está na lista e non quere facer ruído. Encaixa os golpes en silencio e agradece o dobre calquera xesto.']},
+ nii:{neg:1.4,pos:1.4,i:4,t:-3,w:-1,f:6,p:1,n:['Mil apps','Mil apps'],d:['Llega con la tableta y quince apps nuevas. Todo le entusiasma y todo le hunde. En junio, a saber dónde estará.','Chega coa tableta e quince apps novas. Todo a entusiasma e todo a afunde. En xuño, vai ti saber onde estará.']}};
+const persOf=x=>PERS[CATS[x.id]]||{neg:1,pos:1,i:0,t:0,w:0,f:0,p:0};
+const tutStyle=(s,pr)=>S.teachers.filter(x=>x.r&&x.r!=='gym'&&(!pr||x.r[0]==='p')&&x.st==='ok'&&CATS[x.id]&&CATS[x.id][2]===s);
+const pickTut=(s,pr)=>()=>{const l=tutStyle(s,pr);return l.length?{tid:l[Math.floor(Math.random()*l.length)].id}:{}};
+const CATX={rx:['Cómo reacciona','Como reacciona'],enc:['Lo malo','O malo'],cel:['Lo bueno','O bo'],inn:['Ideas nuevas','Ideas novas'],tra:['Lo de siempre','O de sempre'],wk:['Carga extra','Carga extra'],fe:['Celebraciones','Celebracións'],ptR:['Apoyar a PT','Apoiar a PT'],
+ sI:['En clase: alumnado motivado, pero aula y patio más movidos. Algunas familias creen que «solo juegan».','Na clase: alumnado motivado, pero aula e patio máis movidos. Algunhas familias cren que «só xogan».'],sT:['En clase: orden y temario, pero alumnado desmotivado. Las familias casi no llegan a Dirección, salvo por deberes o rigidez.','Na clase: orde e temario, pero alumnado desmotivado. As familias case non chegan a Dirección, agás por deberes ou rixidez.'],
+
+ innP:['Innovadores','Innovadores'],traP:['Tradicionales','Tradicionais'],defP:['Definitivos','Definitivos'],
+ tI:['Al sector innovador le encanta; el tradicional tuerce el gesto','Ao sector innovador encántalle; o tradicional torce o xesto'],tT:['El sector tradicional asiente; el innovador suspira','O sector tradicional asente; o innovador suspira'],tW:['En la sala de profes ya se habla de «horas que no cobra nadie»','Na sala de mestres xa se fala de «horas que non cobra ninguén»'],
+ tF:['Celebración: el sector innovador ya compra purpurina; el tradicional mira el calendario','Celebración: o sector innovador xa merca purpurina; o tradicional mira o calendario'],tP:['En algunas tutorías se oye «otra vez PT…»','Nalgunhas titorías óese «outra vez PT…»']};
+function catTags(x){const c=CATS[x.id];if(!c)return'';const g=GEN[x.id]==='m'?0:1,L=lang==='gl'?1:0;return[c[0]==='v'?'v':'n',c[1]==='d'?'d':'i',c[2]==='i'?'I':'t'].map(k=>`<span class="cat cat-${k}">${CATL[k][L][g]}</span>`).join('')}
+function catHTML(x){const p=PERS[CATS[x.id]];if(!p)return'';const m=v=>v<=.85?'▼':v>=1.15?'▲':'=',a=v=>v>=4?'▲▲':v>0?'▲':v<=-4?'▼▼':v<0?'▼':'=';
+ return`<span class="cats">${catTags(x)}</span><small><b class="pn">${tx(p.n)}.</b> ${tx(p.d)}</small><small class="rx">${tx(CATX.rx)}: ${tx(CATX.enc)} ${m(p.neg)} · ${tx(CATX.cel)} ${m(p.pos)} · ${tx(CATX.inn)} ${a(p.i)} · ${tx(CATX.tra)} ${a(p.t)} · ${tx(CATX.wk)} ${a(p.w)} · ${tx(CATX.fe)} ${a(p.f)} · ${tx(CATX.ptR)} ${a(p.p)}</small>${x.r&&x.r!=='gym'?`<small class="rx">${tx(CATS[x.id][2]==='i'?CATX.sI:CATX.sT)}</small>`:''}`}
+/* etiquetas de estilo de algunas opciones de carta: i = innovadora, t = tradicional, w = carga extra para el claustro */
+/* f = celebración (innovadores ▲, tradicionales ▼; doble si innovador novato o tradicional veterano), p = decisión a favor de PT (tutorías tradicionales ▼) */
+const STYLE={pizarras:[{i:1},null,{t:.5}],robotica:[{i:1},{i:1},{t:1}],proyecto:[{i:1},{i:1,w:1},{t:.5}],deberes:[null,{w:1},{t:1}],
+ samain:[{f:1},{f:.5},{t:1}],magosto:[{f:1},{f:1},{f:.5}],ensayo:[{f:1},{f:.5},{t:1}],villancicos:[{i:.5},{t:1},{i:.5}],ptDentro:[{i:1,p:1},{t:1},null],padreEF:[{i:.5},{t:.5}],
+ ptAula:[{p:.5},{p:.5},null],ptConfIni:[null,{p:1},null,null],ptEvalIni:[{p:.5},null,null],ptEvalFin:[null,{p:1},null,null],ptMaterial:[{p:.5},null,null],ptVillancico:[{p:.5},null,null],
+ efLenguas:[null,null,{t:1}],efAlimentacion:[null,null,{t:1}],efInfancia:[null,null,{t:1}],efConstitucion:[null,null,{t:1}],
+ ptGuardias:[{w:1,p:1},null,null],monitora:[null,{w:.5},null],baja:[null,null,{w:1}]};
+function applySty(s,fx){const own=fx&&fx.tm?Object.keys(fx.tm):[];
+ for(const x of S.teachers){if(own.includes(x.id))continue;const p=persOf(x);const d=(s.i||0)*p.i+(s.t||0)*p.t+(s.w||0)*p.w+(s.f||0)*p.f+(s.p&&x.r&&x.r!=='gym'?s.p*p.p:0);if(d)x.mood=clamp(x.mood+d)}
+ const k=(s.f||0)>=.5?'tF':(s.i||0)>=.5?'tI':(s.t||0)>=.5?'tT':(s.w||0)>=.5?'tW':(s.p||0)>=.5?'tP':null;if(k)toast(tx(CATX[k]),k==='tW'?'bad':null)}
 
 const RIMG={inf:'img/room-inf.webp',aula:'img/room-aula.webp'};
 const PIMG={i3:'img/i3.webp',i4:'img/i4.webp',i5:'img/i5.webp',p1:'img/p1.webp',p2:'img/p2.webp',p3:'img/p3.webp',p4:'img/p4.webp',p5:'img/p5.webp',p6:'img/p6.webp',ef:'img/ef.webp',ing:'img/ing.webp',cons:'img/cons.webp',mus:'img/mus.webp',dir:'img/dir.webp'};
@@ -616,6 +664,22 @@ const PROV_N=(k,l)=>I[l][k];
 const t2=(k,l)=>I[l][k];
 function addDoc(n,u,due,rw){S.papers.push({id:S.uid++,n,u,done:0,due,rw:rw||null,late:false})}
 
+/* cartas según el estilo de la tutoría ({n} = tutor/a, {g} = grupo, {pt} = PT, {ori} = orientación) */
+C('innJaleo',{who:'prof',rep:14,tut:'i',cond:()=>tutStyle('i').length>0&&S.day>3,pick:pickTut('i'),tt:['Jaleo en el aula de {g}','Balbordo na aula de {g}'],tx:['En {g} están con un «proyecto de volcanes» y se oye desde Dirección. El aula de al lado ha venido a pedir, por favor, que la lava sea más silenciosa.','En {g} andan cun «proxecto de volcáns» e óese dende Dirección. A aula do lado veu pedir, por favor, que a lava sexa máis silenciosa.'],
+ op:[['Hablar con la tutoría sobre normas de aula','Falar coa titoría sobre normas de aula',{e:-4,c:1,tm:{'$':-5}}],['Dejarlo estar: están aprendiendo','Deixalo estar: están aprendendo',{c:-3,tm:{'$':4}}],['Que la erupción sea en el patio','Que a erupción sexa no patio',{f:1,tm:{'$':-1}}]],ign:{c:-2}});
+C('innPatio',{who:'alu',urg:1,rep:12,tut:'i',cond:()=>tutStyle('i').length>0,pick:pickTut('i'),tt:['Lío en el patio con los de {g}','Lea no patio cos de {g}'],tx:['«Estábamos jugando a la asamblea», explica uno de {g}. La asamblea ha acabado con dos rodillas raspadas y una portería sin red.','«Estabamos xogando á asemblea», explica un de {g}. A asemblea acabou con dous xeonllos esfolados e unha portería sen rede.'],
+ op:[['Mediar tú en Dirección','Mediar ti en Dirección',{e:-6,f:2}],['Que lo trabaje la tutoría en clase','Que o traballe a titoría na clase',{f:1,tm:{'$':-3}}],['Una semana de recreo vigilado','Unha semana de recreo vixiado',{c:-2,f:-1}]],ign:{f:-3}});
+C('innJuego',{who:'fam',rep:16,tut:'i',cond:()=>tutStyle('i').length>0&&S.day>8,pick:pickTut('i'),tt:['«En la clase de {n} se pasan el día jugando»','«Na clase de {n} pasan o día xogando»'],tx:['Unas familias de {g} piden reunión: sus hijos vuelven a casa felices, pero nadie sabe por qué página del libro van. Porque no hay libro.','Unhas familias de {g} piden reunión: os seus fillos volven á casa felices, pero ninguén sabe por que páxina do libro van. Porque non hai libro.'],
+ op:[['Respaldar a la tutoría','Apoiar a titoría',{f:-5,tm:{'$':8}}],['Pedirle más fichas y más libro','Pedirlle máis fichas e máis libro',{f:5,tm:{'$':-8}}],['Clase abierta para las familias','Clase aberta para as familias',{e:-8,f:4,tm:{'$':3}}]],ign:{f:-4}});
+C('innMotiv',{who:'fam',rep:20,tut:'i',cond:()=>tutStyle('i').length>0&&S.day>5,pick:pickTut('i'),tt:['En {g} nadie quiere faltar','En {g} ninguén quere faltar'],tx:['Una madre cuenta que su hija ha querido venir con 38 de fiebre «porque hoy tocaba huerto con {n}».','Unha nai conta que a súa filla quixo vir con 38 de febre «porque hoxe tocaba horta con {n}».'],
+ op:[['Felicitar a la tutoría en el claustro','Felicitar a titoría no claustro',{f:2,c:-1,tm:{'$':6}}],['Contarlo en el boletín de las familias','Contalo no boletín das familias',{f:4,e:-2}]],ign:{}});
+C('traBostezo',{who:'prof',rep:16,tut:'t',cond:()=>tutStyle('t',1).length>0&&S.day>6,pick:pickTut('t',1),tt:['Bostezos en {g}','Bocexos en {g}'],tx:['En {g} no se oye una mosca: media clase mira por la ventana. {n} va por el tema 4 y nadie pregunta nada desde septiembre.','En {g} non se oe unha mosca: media clase mira pola xanela. {n} vai polo tema 4 e ninguén pregunta nada dende setembro.'],
+ op:[['Proponerle un proyecto para el trimestre','Propoñerlle un proxecto para o trimestre',{f:3,tm:{'$':-5}}],['Si el temario avanza, que avance','Se o temario avanza, que avance',{f:-3,tm:{'$':2}}],['Pedir ideas a orientación','Pedirlle ideas a orientación',{f:2,tm:{ori:-3,'$':-1}}]],ign:{f:-2}});
+C('traDeberes',{who:'fam',rep:24,tut:'t',cond:()=>tutStyle('t',1).length>0&&S.day>10,pick:pickTut('t',1),tt:['Deberes hasta las diez en {g}','Deberes ata as dez en {g}'],tx:['Las familias de {g} han hecho cuentas: dos fichas, un resumen y «repasar el tema» cada día. {n} dice que «siempre se ha hecho así y así hemos salido».','As familias de {g} fixeron contas: dúas fichas, un resumo e «repasar o tema» cada día. {n} di que «sempre se fixo así e así saímos».'],
+ op:[['Pedirle que los reduzca','Pedirlle que os reduza',{f:5,tm:{'$':-7}}],['Respaldar a la tutoría','Apoiar a titoría',{f:-5,tm:{'$':6}}],['Política de deberes en el claustro','Política de deberes no claustro',{f:3,c:-2,p:P('Acuerdo de deberes','Acordo de deberes',4,7)}]],ign:{f:-4}});
+C('traRigido',{who:'fam',rep:26,tut:'t',cond:()=>tutStyle('t',1).length>0&&S.day>12,pick:pickTut('t',1),tt:['«En {g} no se le pasa ni una»','«En {g} non se lle pasa unha»'],tx:['Una familia de {g} se queja: su hijo, que va a apoyo con {pt}, se ha quedado sin recreo por no copiar el enunciado entero. {pt} dice que habían acordado otra cosa; {n}, que «las normas son para todos».','Unha familia de {g} quéixase: o seu fillo, que vai a apoio con {pt}, quedou sen recreo por non copiar o enunciado enteiro. {pt} di que acordaran outra cousa; {n}, que «as normas son para todos».'],
+ op:[['Reunir a la tutoría con PT','Reunir a titoría con PT',{e:-5,f:3,tm:{'$':-4,pt:4}}],['Respaldar a la tutoría','Apoiar a titoría',{f:-5,tm:{'$':6,pt:-5}}],['Que medie orientación','Que medie orientación',{f:2,tm:{ori:-5,pt:2}}]],ign:{f:-4,tm:{pt:-2}}});
+for(const id in STYLE){const c=CARDS[id];if(!c)continue;STYLE[id].forEach((s,i)=>{if(s&&c.op&&c.op[i])c.op[i][2]=Object.assign({},c.op[i][2],{sty:s})})}
 /* ================= EFECTOS ================= */
 function applyFx(fx,ctx,title){
  if(!fx)return;
@@ -642,7 +706,8 @@ function applyFx(fx,ctx,title){
  if(fx.sub&&ctx&&ctx.tid){const tt=teacher(ctx.tid);if(tt){tt.subReq=true;tt.sub=rnd(2,6)}}
  if(fx.fuel)orderFuel(fx.fuel);
  if(fx.fn==='cleanHalf')for(const r of ROOMS)S.rooms[r.id].dirt*=.5;
- if(fx.vet)S.teachers.filter(x=>x.tr==='vet').forEach(x=>{x.mood=clamp(x.mood+fx.vet)});
+ if(fx.vet)applySty({f:Math.abs(fx.vet)/6},fx);
+ if(fx.sty)applySty(fx.sty,fx);
  if(fx.prize&&!S.flags.premio&&Math.random()<fx.prize){S.flags.premio=1;S.sched.push({day:S.day+rnd(5,9),id:'premioInnov',ctx:{}})}
  if(fx.menuX){S.menuX=Math.round(((S.menuX||0)+fx.menuX)*100)/100}
  if(fx.insp){const b0=S.inspT||0;S.inspT=clamp(b0+fx.insp);if(b0<50&&S.inspT>=50)toast(t('inspHarto'),'bad')}
@@ -653,7 +718,7 @@ function applyFx(fx,ctx,title){
  if(fx.fixInc){const i=S.inc.find(x=>x.uid===fx.fixInc);if(i&&i.st!=='done'){i.st='done';toast(tx(INCM[i.type].n)+': '+t('fixed'),'good')}}
  if(fx.rnd){const ok=Math.random()<fx.rnd[0];applyFx(ok?fx.rnd[1]:fx.rnd[2],ctx,title);toast(ok?t('good'):t('bad'),ok?'good':'bad')}
 }
-function moodAdd(x,v){let k=v;if(v<0&&x.tr==='vet')k*=.7;if(x.tr==='nova')k*=1.25;if(v<0&&x.tr==='sind')k-=1;x.mood=clamp(x.mood+k)}
+function moodAdd(x,v){const p=persOf(x);let k=v*(v<0?p.neg:p.pos);if(v<0&&x.tr==='sind')k-=1;x.mood=clamp(x.mood+k)}
 
 function orderFuel(l){
  const g=prov('gas');l=Math.min(l,TANK-S.fuel-S.deliv.reduce((a,d)=>a+d.l,0));if(l<=0)return;
@@ -675,6 +740,7 @@ function cardView(it){
  if(c.dyn==='pap'){const x=teacher(it.ctx.tut),r=RM[it.ctx.tut],nm=x?x.n.split(' ')[0]:'',rn=r?r.n:['',''];tt=[`La limpieza se queja de ${rn[0]}`,`A limpeza quéixase de ${rn[1]}`];txx=[`La encargada de la contrata dice que el aula de ${rn[0]} queda cada tarde como si hubiera nevado papel: bolas, recortes, gomas mordidas y medio bocadillo en fase arqueológica. Pide que alguien hable con ${nm}, que «así no se puede barrer».`,`A encargada da contrata di que a aula de ${rn[1]} queda cada tarde coma se nevase papel: bólas, recortes, gomas trabadas e medio bocadillo en fase arqueolóxica. Pide que alguén fale con ${nm}, que «así non hai quen varra».`]}
  if(c.dyn==='baja'){const x=teacher(it.ctx.tid);const nm=x?x.n:'';tt=[`Baja de ${nm}`,`Baixa de ${nm}`];txx=[`${nm} ha avisado a las 8:05 con fiebre. Estará unos días fuera y su grupo se queda sin docente.`,`${nm} avisou ás 8:05 con febre. Estará uns días fóra e o seu grupo queda sen docente.`]}
  if(c.id==='lesion'&&it.ctx.cover){const cv=teacher(it.ctx.cover),co=teacher(TIC),a=cv?cv.n.split(' ')[0]:'',b=co.n.split(' ')[0];tt=c.tt;txx=[`Mientras ${b} arreglaba la pizarra digital, ${a} cubría su clase en el gimnasio. Un niño ha saltado del plinto sin colchoneta «porque ${b} siempre lo hace así». Esguince de tobillo.`,`Mentres ${b} arranxaba o encerado dixital, ${a} cubría a súa clase no ximnasio. Un neno saltou do plinto sen colchoneta «porque ${b} sempre o fai así». Escordadura de nocello.`]}
+ if(c.tut){const x=teacher(it.ctx.tid),fn=y=>y?y.n.split(' ')[0]:'',rp=(s,L)=>s.replace(/\{n\}/g,fn(x)).replace(/\{g\}/g,x&&RM[x.r]?RM[x.r].n[L]:'').replace(/\{pt\}/g,fn(teacher('pt'))).replace(/\{ori\}/g,fn(teacher('ori')));tt=c.tt.map(rp);txx=c.tx.map(rp)}
  if(c.dyn==='fuel'){const g=prov('gas');tt=c.tt;txx=[`Quedan ${Math.round(S.fuel)} litros, unas ${Math.floor(S.fuel/FUELH)} horas de calefacción. ${g.n} cobra ${g.c.toFixed(2)} € el litro.`,`Quedan ${Math.round(S.fuel)} litros, unhas ${Math.floor(S.fuel/FUELH)} horas de calefacción. ${g.n} cobra ${g.c.toFixed(2)} € o litro.`]}
  if(c.dyn==='insp2'){const r=it.ctx.r||{};const L=(ok,es,gl)=>(ok?'✔ ':'✘ ')+(lang==='gl'?gl:es);
   tt=['Visita sorpresa de Inspección','Visita sorpresa de Inspección'];
@@ -702,7 +768,7 @@ function chips(fx,ctx){
  if(fx.heat!=null)o.push(`<span class="ch">🔥 ${Math.floor(fx.heat/60)}:${pad(fx.heat%60)}</span>`.replace('🔥 ',t('n_cal')+' '));
  if(fx.cbusy)o.push(`<span class="ch">Manolo: ${fx.cbusy} ${t('days')}</span>`);
  if(fx.dirC)o.push(`<span class="ch d">${t('ene')} ▼▼ ${t('daily')}</span>`);
- if(fx.vet)o.push(`<span class="ch d">${t('vets')} ${Math.abs(fx.vet)>=6?'▼▼':'▼'}</span>`);
+ const sty=fx.sty||(fx.vet?{f:Math.abs(fx.vet)/6}:null);if(sty){const s2=v=>v>=.75?'▲▲':'▲',d2=v=>v>=.75?'▼▼':'▼';if(sty.i||sty.f){const v=Math.max(sty.i||0,sty.f||0);o.push(`<span class="ch u">${tx(CATX.innP)} ${s2(v)}</span>`);o.push(`<span class="ch d">${tx(CATX.traP)} ${d2(v)}</span>`)}if(sty.t){o.push(`<span class="ch u">${tx(CATX.traP)} ${s2(sty.t)}</span>`);o.push(`<span class="ch d">${tx(CATX.innP)} ${d2(sty.t)}</span>`)}if(sty.w)o.push(`<span class="ch d">${tx(CATX.defP)} ${d2(sty.w)}</span>`);if(sty.p&&!sty.t)o.push(`<span class="ch d">${tx(CATX.traP)} ${d2(sty.p)}</span>`)}
  if(fx.prize)o.push(`<span class="ch">${t('prizeCh')}</span>`);
  if(fx.menuX)o.push(`<span class="ch d">${t('menuSp')} +${fx.menuX.toFixed(2)} €${t('permenu')}</span>`);
  if(fx.insp)o.push(`<span class="ch d">${t('inspBar')} +${fx.insp}</span>`);
@@ -884,7 +950,7 @@ function hourly(h){
 function randomCard(){
  const pool=Object.values(CARDS).filter(c=>c.w>0&&!c.fixed&&(!c.cond||c.cond())&&!S.inbox.some(x=>x.id===c.id)&&(S.used[c.id]==null||(c.rep&&S.day-S.used[c.id]>=c.rep)));
  if(!pool.length)return;
- pushCard(pool[Math.floor(Math.random()*pool.length)].id);
+ const pc=pool[Math.floor(Math.random()*pool.length)];pushCard(pc.id,pc.pick?pc.pick():undefined);
 }
 function endDay(){
  const L=limpL(),came=Math.random()<L.rel;
@@ -1380,7 +1446,7 @@ function renderSheet(k){
   const wk=Math.floor(S.day/5);
   h=head(t('n_claustro'),t('cl_desc'))+`<div class="row"><div class="g"><b>${t('bfast')}</b><small>${t('bfastD')}</small></div><button class="btn" data-act="bfast" ${S.bfast===wk?'disabled':''}>☕</button></div>`+
   S.teachers.map(x=>{const role=x.r&&x.r!=='gym'?`${t('teacher')} · ${tx(RM[x.r].n)}`:tx(ROLE[x.id]);const st=x.st==='baja'?`<b class="neg">${t('onleave')} (${x.bd} ${t('days')})</b> · ${x.hasSub?t('sub'):(x.dirCover?t('dirCov')+' · ':'')+(x.subReq?t('subin')+' '+x.sub+' '+t('days'):t('guard'))}`:'';
-   return`<div class="row">${AVC(x.id)}<div class="g"><b>${x.n}${x.id===TIC?' · '+t('ticRole'):''}${x.jefa?(lang==='gl'?' · Xefa de estudos':' · Jefa de estudios'):''}</b><small>${role}</small><small><i>${tx(TRAIT[x.tr])}</i></small>${st?`<small>${st}</small>`:''}<div class="pb"><i style="width:${Math.round(x.mood)}%;background:${x.mood<35?'var(--co)':x.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${x.id}" ${x.talk===S.day||x.st==='baja'?'disabled':''}>${t('talk')}</button></div>`}).join('');
+   return`<div class="row">${AVC(x.id)}<div class="g"><b>${x.n}${x.id===TIC?' · '+t('ticRole'):''}${x.jefa?(lang==='gl'?' · Xefa de estudos':' · Jefa de estudios'):''}</b><small>${role}</small><small><i>${tx(TRAIT[x.tr])}</i></small>${catHTML(x)}${st?`<small>${st}</small>`:''}<div class="pb"><i style="width:${Math.round(x.mood)}%;background:${x.mood<35?'var(--co)':x.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${x.id}" ${x.talk===S.day||x.st==='baja'?'disabled':''}>${t('talk')}</button></div>`}).join('');
  }
  if(k==='familias'){
   const st=[t('ab1'),t('ab2'),t('ab3'),t('ab4')];
@@ -1430,7 +1496,7 @@ function renderSheet(k){
   h=head(tx(r.n),r.kids?`${r.kids} ${t('kids')}`:'')+(RIMG[r.k]?`<img src="${RIMG[r.k]}" alt="" style="width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;border:2px solid var(--line);display:block;margin-bottom:8px">`:'')+`<canvas id="zc" width="${(r.w+8)*5}" height="${(r.h+8)*5}" style="width:100%;height:auto;image-rendering:pixelated;border-radius:10px;border:2px solid var(--line);display:block;background:#0b1210"></canvas>`+
   `<div class="kv"><div><span>${t('temp')}</span><b class="${rs.temp<18?'neg':''}">${rs.temp.toFixed(1)} °C</b></div><div><span>${t('dirt')}</span><b class="${rs.dirt>50?'neg':''}">${Math.round(rs.dirt)} %</b></div><div><span>${t('incid')}</span><b class="${inc.length?'neg':''}">${inc.length}</b></div></div>`+
   inc.map(i=>`<div class="row"><div class="g"><b>${tx(INCM[i.type].n)}</b><small>${i.st==='open'?t('open'):(i.st==='rep'?t('inrep'):t('waitc'))+' · '+i.days+' '+t('days')}</small></div>${i.st==='open'?`<button class="btn" data-act="inc" data-u="${i.uid}">${t('resolve')}</button>`:''}</div>`).join('')+
-  extraAv+(tch?`<div class="row">${AVC(tch.id)}<div class="g"><b>${tch.n}</b><small>${tx(TRAIT[tch.tr])}</small>${tch.st==='baja'?`<small class="neg">${t('onleave')} · ${tch.hasSub?t('sub'):(tch.dirCover?t('dirCov')+' · ':'')+(tch.subReq?t('subin')+' '+tch.sub+' '+t('days'):t('guard'))}</small>`:''}<div class="pb"><i style="width:${Math.round(tch.mood)}%;background:${tch.mood<35?'var(--co)':tch.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${tch.id}" ${tch.talk===S.day||tch.st==='baja'?'disabled':''}>${t('talk')}</button></div>`:'')+
+  extraAv+(tch?`<div class="row">${AVC(tch.id)}<div class="g"><b>${tch.n}</b><small>${tx(TRAIT[tch.tr])}</small>${catHTML(tch)}${tch.st==='baja'?`<small class="neg">${t('onleave')} · ${tch.hasSub?t('sub'):(tch.dirCover?t('dirCov')+' · ':'')+(tch.subReq?t('subin')+' '+tch.sub+' '+t('days'):t('guard'))}</small>`:''}<div class="pb"><i style="width:${Math.round(tch.mood)}%;background:${tch.mood<35?'var(--co)':tch.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${tch.id}" ${tch.talk===S.day||tch.st==='baja'?'disabled':''}>${t('talk')}</button></div>`:'')+
   `<div class="row"><div class="g"><b>${t('cleanX')}</b><small>${t('cleanD')}</small></div><button class="btn s" data-act="clean" data-v="${r.id}" ${(S.cleaned||{})[r.id]===S.day||concOff()?'disabled':''}>${t('cleanBtn')}</button></div>`+
   (link?`<button class="btn" style="width:100%;margin-top:6px" data-act="nav" data-v="${link}">${t('goPanel')}: ${t(link==='cal'?'n_cal':link==='bur'?'n_bur':link==='prov'?'n_prov':'n_'+link)}</button>`:'');
  }
@@ -1575,6 +1641,10 @@ refreshUI(true);
 intro();
 requestAnimationFrame(loop);
 }
+</script>
+<script>
+/* app instalable: solo fuera de claude.ai (p. ej. GitHub Pages) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.self===window.top&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 </body>
 </html>

@@ -1,0 +1,56 @@
+/* Cole Tycoon: service worker para jugar sin conexión.
+   Cambia VERSION cada vez que se publique una versión nueva del juego. */
+const VERSION = 'cole-2026-12-15a';
+const CORE = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
+  "./img/cons.webp",
+  "./img/dir.webp",
+  "./img/ef.webp",
+  "./img/i3.webp",
+  "./img/i4.webp",
+  "./img/i5.webp",
+  "./img/ing.webp",
+  "./img/mus.webp",
+  "./img/p1.webp",
+  "./img/p2.webp",
+  "./img/p3.webp",
+  "./img/p4.webp",
+  "./img/p5.webp",
+  "./img/p6.webp",
+  "./img/room-aula.webp",
+  "./img/room-inf.webp"
+];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // Página del juego: primero la red (para recibir novedades), si no hay conexión, la copia guardada.
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(r => {
+      const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r;
+    }).catch(() => caches.match('./index.html', {ignoreSearch: true})));
+    return;
+  }
+  // Fuentes de Google y archivos del juego: copia guardada y se refresca por detrás.
+  if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+    e.respondWith(caches.open(VERSION).then(c => c.match(req).then(hit => {
+      const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => hit);
+      return hit || net;
+    })));
+  }
+});
