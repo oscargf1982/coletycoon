@@ -400,9 +400,13 @@ const RIMG={inf:'img/room-inf.webp',aula:'img/room-aula.webp',bib:'img/room-bib.
 const SC=3;cv.width=640*SC;cv.height=380*SC;
 const XI={};let XREADY=false;
 const FIGS={};['i3','i4','i5','p1','p2','p3','p4','p5','p6','ef','ing','mus','ori','pt','rel','dir','cons','coc','coc2','limp','limp2'].forEach(id=>FIGS['f_'+id]='img/fig-'+id+'.webp');
-{const L={montes:'img/ext-montes.webp',aspa:'img/ext-aspa.webp',colina:'img/ext-colina.webp',aldea:'img/ext-aldea.webp',tejado:'img/ext-tejado.webp',tejgym:'img/ext-tejado-gym.webp',granito:'img/ext-granito.webp',subsuelo:'img/ext-subsuelo.webp',arbol:'img/ext-arbol.webp',bus:'img/ext-bus.webp',patio:'img/ext-patio.webp',nubes:'img/ext-nubes.webp',...RIMG,...FIGS};
+/* alumnado ilustrado: atlas por hoja y, por curso, qué casillas usa y qué altura tiene */
+const KAT={k56:[[0,0,34,80],[36,0,36,80],[74,0,33,80],[109,0,31,80],[142,0,33,80],[177,0,37,80],[216,0,36,80],[254,0,34,80],[290,0,30,80],[322,0,33,80],[357,0,31,80],[390,0,33,80],[425,0,45,80],[472,0,30,80]],ki:[[0,0,38,80],[40,0,38,80],[80,0,35,80],[117,0,43,80],[162,0,36,80],[200,0,37,80],[239,0,34,80],[275,0,35,80],[312,0,30,80],[344,0,35,80],[381,0,30,80],[413,0,37,80],[452,0,30,80],[484,0,36,80],[522,0,31,80],[555,0,30,80],[587,0,52,80]],k34:[[0,0,33,80],[35,0,39,80],[76,0,32,80],[110,0,35,80],[147,0,32,80],[181,0,44,80],[227,0,34,80],[263,0,32,80],[297,0,31,80],[330,0,33,80],[365,0,31,80],[398,0,31,80],[431,0,29,80],[462,0,35,80]],k12:[[0,0,38,80],[40,0,39,80],[81,0,32,80],[115,0,35,80],[152,0,34,80],[188,0,46,80],[236,0,31,80],[269,0,37,80],[308,0,37,80],[347,0,34,80],[383,0,33,80],[418,0,36,80],[456,0,33,80],[491,0,34,80],[527,0,33,80],[562,0,30,80]],kg:[[0,0,42,80],[44,0,42,80],[88,0,32,80],[122,0,38,80],[162,0,37,80],[201,0,51,80],[254,0,31,80],[287,0,40,80],[329,0,44,80],[375,0,36,80],[413,0,36,80],[451,0,45,80],[498,0,35,80],[535,0,40,80],[577,0,38,80],[617,0,34,80],[653,0,45,80],[700,0,35,80],[737,0,39,80],[778,0,40,80],[820,0,36,80],[858,0,33,80],[893,0,34,80],[929,0,43,80]]};
+const KMAP={p1:['k12',[0,1,2,3,4,5,6]],p2:['k12',[8,9,10,11,12,13,14]],p3:['k34',[0,1,2,3,4,5,6]],p4:['k34',[7,8,9,10,11,12,13]],p5:['k56',[0,1,2,3,4,5,6]],p6:['k56',[7,8,9,10,11,12,13]],i3:['ki',[0,1,2,3,4,5]],i4:['ki',[6,7,8,9,10,11]],i5:['ki',[12,13,14,15,16,13]]};
+const KH={i3:9,i4:10,i5:11,p1:13,p2:14,p3:15,p4:16,p5:17.5,p6:19};
+{const L={montes:'img/ext-montes.webp',aspa:'img/ext-aspa.webp',colina:'img/ext-colina.webp',aldea:'img/ext-aldea.webp',tejado:'img/ext-tejado.webp',tejgym:'img/ext-tejado-gym.webp',granito:'img/ext-granito.webp',subsuelo:'img/ext-subsuelo.webp',arbol:'img/ext-arbol.webp',bus:'img/ext-bus.webp',patio:'img/ext-patio.webp',nubes:'img/ext-nubes.webp',...RIMG,...FIGS,k12:'img/kids-12.webp',k34:'img/kids-34.webp',k56:'img/kids-56.webp',ki:'img/kids-inf.webp'};
  const ks=Object.keys(L);let n=0;const done=()=>{if(++n>=ks.length)XREADY=true};
- ks.forEach(k=>{const im=new Image();im.onload=()=>{XI[k]=im;done()};im.onerror=done;im.src=L[k]+'?v=1215f'});setTimeout(()=>{XREADY=true},6000)}
+ ks.forEach(k=>{const im=new Image();im.onload=()=>{XI[k]=im;done()};im.onerror=done;im.src=L[k]+'?v=1215h'});setTimeout(()=>{XREADY=true},6000)}
 const PIMG={i3:'img/i3.webp',i4:'img/i4.webp',i5:'img/i5.webp',p1:'img/p1.webp',p2:'img/p2.webp',p3:'img/p3.webp',p4:'img/p4.webp',p5:'img/p5.webp',p6:'img/p6.webp',ef:'img/ef.webp',ing:'img/ing.webp',cons:'img/cons.webp',mus:'img/mus.webp',dir:'img/dir.webp',ori:'img/ori.webp',pt:'img/pt.webp',insp:'img/insp.webp',coc:'img/coc.webp',coc2:'img/coc2.webp',limp:'img/limp.webp',limp2:'img/limp2.webp'};
 const AVC=id=>PIMG[id]?`<img class="av" src="${PIMG[id]}" alt="">`:`<span class="av" style="background:${(TPAL[id]||{}).T||'#3a4f46'}">${(T0.find(x=>x.id===id)||{n:'?'}).n[0]}</span>`;
 const PROV={
@@ -1131,6 +1135,8 @@ const FONT={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553
 function txt(s,x,y,c,sc=1){G.fillStyle=c;let cx=x;for(const ch of s){const g=FONT[ch]||FONT[' '];for(let r=0;r<5;r++){const b=+g[r];for(let q=0;q<3;q++)if(b&(4>>q))G.fillRect(cx+q*sc,y+r*sc,sc,sc)}cx+=4*sc}}
 function spr(rows,x,y,pal){x=Math.round(x);y=Math.round(y);for(let r=0;r<rows.length;r++){const row=rows[r];for(let c=0;c<5;c++){const ch=row[c];if(ch!=='.'){G.fillStyle=pal[ch];G.fillRect(x+c,y+r,1,1)}}}}
 function drawKid(k,x,y,mode,ts){
+ const km=KMAP[k.c];if(km&&XI[km[0]]){const [sx,sy,sw,sh]=KAT[km[0]][km[1][k.j%km[1].length]],h=KH[k.c],w=sw/sh*h,bob=mode==='walk'?Math.abs(Math.sin(ts*8+k.ph))*1:0;
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x+2.5,y+.3,w*.3,.9,0,0,7);ctx.fill();ctx.drawImage(XI[km[0]],sx,sy,sw,sh,x+2.5-w/2,y-h-bob+.6,w,h);ctx.restore();return}
  const top=k.girl?SP.kidL:SP.kid;
  if(mode==='sit'){spr(top,x,y-11,k.pal);return}
  G.fillStyle='rgba(0,0,0,.2)';G.fillRect(Math.round(x),Math.round(y),5,1);
@@ -1527,7 +1533,7 @@ const oriDay=()=>{const w=pd(DAYS[Math.min(S.day,DAYS.length-1)]).getDay();retur
 function people(list,ts){
  for(const k in TPOS)delete TPOS[k];
  const m=S.min;if(m<500||m>=1025)return;
- const FH=21;
+ const FH=27;
  const F=(x,y,walk,ph,id)=>{const im=XI['f_'+id],w=im.width/im.height*FH,bob=walk?Math.abs(Math.sin(ts*7+(ph||0)))*1.2:0,gr=teacher(id)&&teacher(id).mood<35;TPOS[id]={x:x+2.5-2.5,y:y-FH-1};
   list.push({key:y,f:()=>{ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+2.5,y+.3,w*.32,1.1,0,0,7);ctx.fill();if(gr)ctx.filter='grayscale(.75) brightness(.9)';ctx.drawImage(im,x+2.5-w/2,y-FH-bob+.5,w,FH);ctx.restore()}})};
  const A=(x,y,pal,walk,ph,id)=>{if(id&&XI['f_'+id])return F(x,y,walk,ph,id);if(id)TPOS[id]={x,y:y-15};list.push({key:y,f:()=>drawAdult(x,y,pal,walk,ts,ph)})};
