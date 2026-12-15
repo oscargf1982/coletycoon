@@ -399,7 +399,8 @@ const RIMG={inf:'img/room-inf.webp',aula:'img/room-aula.webp',bib:'img/room-bib.
 /* vista ilustrada (casa de muñecas): imágenes de ChatGPT en alta resolución */
 const SC=3;cv.width=640*SC;cv.height=380*SC;
 const XI={};let XREADY=false;
-{const L={montes:'img/ext-montes.webp',aspa:'img/ext-aspa.webp',colina:'img/ext-colina.webp',aldea:'img/ext-aldea.webp',tejado:'img/ext-tejado.webp',tejgym:'img/ext-tejado-gym.webp',granito:'img/ext-granito.webp',subsuelo:'img/ext-subsuelo.webp',arbol:'img/ext-arbol.webp',bus:'img/ext-bus.webp',patio:'img/ext-patio.webp',nubes:'img/ext-nubes.webp',...RIMG};
+const FIGS={};['i3','i4','i5','p1','p2','p3','p4','p5','p6','ef','ing','mus'].forEach(id=>FIGS['f_'+id]='img/fig-'+id+'.webp');
+{const L={montes:'img/ext-montes.webp',aspa:'img/ext-aspa.webp',colina:'img/ext-colina.webp',aldea:'img/ext-aldea.webp',tejado:'img/ext-tejado.webp',tejgym:'img/ext-tejado-gym.webp',granito:'img/ext-granito.webp',subsuelo:'img/ext-subsuelo.webp',arbol:'img/ext-arbol.webp',bus:'img/ext-bus.webp',patio:'img/ext-patio.webp',nubes:'img/ext-nubes.webp',...RIMG,...FIGS};
  const ks=Object.keys(L);let n=0;const done=()=>{if(++n>=ks.length)XREADY=true};
  ks.forEach(k=>{const im=new Image();im.onload=()=>{XI[k]=im;done()};im.onerror=done;im.src=L[k]+'?v=1215d'});setTimeout(()=>{XREADY=true},6000)}
 const PIMG={i3:'img/i3.webp',i4:'img/i4.webp',i5:'img/i5.webp',p1:'img/p1.webp',p2:'img/p2.webp',p3:'img/p3.webp',p4:'img/p4.webp',p5:'img/p5.webp',p6:'img/p6.webp',ef:'img/ef.webp',ing:'img/ing.webp',cons:'img/cons.webp',mus:'img/mus.webp',dir:'img/dir.webp',ori:'img/ori.webp',pt:'img/pt.webp',insp:'img/insp.webp',coc:'img/coc.webp',coc2:'img/coc2.webp',limp:'img/limp.webp',limp2:'img/limp2.webp'};
@@ -1523,8 +1524,11 @@ const oriDay=()=>{const w=pd(DAYS[Math.min(S.day,DAYS.length-1)]).getDay();retur
 function people(list,ts){
  for(const k in TPOS)delete TPOS[k];
  const m=S.min;if(m<500||m>=1025)return;
- const A=(x,y,pal,walk,ph,id)=>{if(id)TPOS[id]={x,y:y-15};list.push({key:y,f:()=>drawAdult(x,y,pal,walk,ts,ph)})};
- const Sd=(x,y,pal,id)=>{if(id)TPOS[id]={x,y:y-11};list.push({key:y-1,f:()=>drawSeated(x,y,pal)})};
+ const FH=21;
+ const F=(x,y,walk,ph,id)=>{const im=XI['f_'+id],w=im.width/im.height*FH,bob=walk?Math.abs(Math.sin(ts*7+(ph||0)))*1.2:0,gr=teacher(id)&&teacher(id).mood<35;TPOS[id]={x:x+2.5-2.5,y:y-FH-1};
+  list.push({key:y,f:()=>{ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+2.5,y+.3,w*.32,1.1,0,0,7);ctx.fill();if(gr)ctx.filter='grayscale(.75) brightness(.9)';ctx.drawImage(im,x+2.5-w/2,y-FH-bob+.5,w,FH);ctx.restore()}})};
+ const A=(x,y,pal,walk,ph,id)=>{if(id&&XI['f_'+id])return F(x,y,walk,ph,id);if(id)TPOS[id]={x,y:y-15};list.push({key:y,f:()=>drawAdult(x,y,pal,walk,ts,ph)})};
+ const Sd=(x,y,pal,id)=>{if(id&&XI['f_'+id])return F(x,y+1,false,0,id);if(id)TPOS[id]={x,y:y-11};list.push({key:y-1,f:()=>drawSeated(x,y,pal)})};
  const tp=x=>x.mood<35?Object.assign({},TPAL[x.id],{T:'#7a7a7a',D:'#5a5a5a',B:'#9a9a9a'}):TPAL[x.id];
  const sw=(id,a)=>Math.round(Math.sin(ts*.7+id.length*2+id.charCodeAt(1))*a);
  if(m<900){
