@@ -419,7 +419,7 @@ const KMAP={p1:['k12',[0,1,2,3,4,5,6]],p2:['k12',[8,9,10,11,12,13,14]],p3:['k34'
 const KH={i3:9,i4:10,i5:11,p1:13,p2:14,p3:15,p4:16,p5:17.5,p6:19};
 {const L={montes:'img/ext-montes.webp',aspa:'img/ext-aspa.webp',colina:'img/ext-colina.webp',aldea:'img/ext-aldea.webp',tejado:'img/ext-tejado.webp',tejgym:'img/ext-tejado-gym.webp',granito:'img/ext-granito.webp',subsuelo:'img/ext-subsuelo.webp',arbol:'img/ext-arbol.webp',bus:'img/ext-bus.webp',patio:'img/ext-patio.webp',nubes:'img/ext-nubes.webp',...RIMG,...FIGS,k12:'img/kids-12.webp',k34:'img/kids-34.webp',k56:'img/kids-56.webp',ki:'img/kids-inf.webp'};
  const ks=Object.keys(L);let n=0;const done=()=>{if(++n>=ks.length)XREADY=true};
- ks.forEach(k=>{const im=new Image();im.onload=()=>{XI[k]=im;done()};im.onerror=done;im.src=L[k]+'?v=1216a'});setTimeout(()=>{XREADY=true},6000)}
+ ks.forEach(k=>{const im=new Image();im.onload=()=>{XI[k]=im;done()};im.onerror=done;im.src=L[k]+'?v=1216b'});setTimeout(()=>{XREADY=true},6000)}
 const PIMG={i3:'img/i3.webp',i4:'img/i4.webp',i5:'img/i5.webp',p1:'img/p1.webp',p2:'img/p2.webp',p3:'img/p3.webp',p4:'img/p4.webp',p5:'img/p5.webp',p6:'img/p6.webp',ef:'img/ef.webp',ing:'img/ing.webp',cons:'img/cons.webp',mus:'img/mus.webp',dir:'img/dir.webp',ori:'img/ori.webp',pt:'img/pt.webp',insp:'img/insp.webp',coc:'img/coc.webp',coc2:'img/coc2.webp',limp:'img/limp.webp',limp2:'img/limp2.webp'};
 const AVC=id=>PIMG[id]?`<img class="av" src="${PIMG[id]}" alt="">`:`<span class="av" style="background:${(TPAL[id]||{}).T||'#3a4f46'}">${(T0.find(x=>x.id===id)||{n:'?'}).n[0]}</span>`;
 const PROV={
