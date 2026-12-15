@@ -1372,6 +1372,8 @@ function buildHB(){
   gr=g.createLinearGradient(r.x,0,r.x+5,0);gr.addColorStop(0,'rgba(25,16,10,.38)');gr.addColorStop(1,'rgba(25,16,10,0)');g.fillStyle=gr;g.fillRect(r.x,r.y,5,r.h);
   gr=g.createLinearGradient(r.x+r.w,0,r.x+r.w-5,0);gr.addColorStop(0,'rgba(25,16,10,.38)');gr.addColorStop(1,'rgba(25,16,10,0)');g.fillStyle=gr;g.fillRect(r.x+r.w-5,r.y,5,r.h);
   g.fillStyle='rgba(25,16,10,.35)';g.fillRect(r.x,r.y+r.h-.7,r.w,.7)}
+ // tabiques negros gruesos entre salas (estilo Fallout Shelter)
+ g.strokeStyle='#120d09';g.lineWidth=2.6;g.lineJoin='miter';for(const r of ROOMS)g.strokeRect(r.x,r.y,r.w,r.h);
  // tejados
  if(XI.tejado)g.drawImage(XI.tejado,170,36,400,400*XI.tejado.height/XI.tejado.width);
  if(XI.tejgym)g.drawImage(XI.tejgym,552,199,96,96*XI.tejgym.height/XI.tejgym.width);
