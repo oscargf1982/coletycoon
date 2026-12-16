@@ -958,7 +958,7 @@ const fmt=n=>Math.round(n).toLocaleString('es-ES');
 function openCard(uid){
  const it=S.inbox.find(x=>x.uid===uid);if(!it)return;
  const c=CARDS[it.id],v=cardView(it),w=WHO[c.who]||WHO.dir;
- if(c.urg&&!it.seen)sfx('urgent');modalOpen={type:'card',uid};it.seen=true;ff=false;
+ if(c.urg&&!it.seen)sfx('urgent');modalOpen={type:'card',uid};it.seen=true;
  const pk=c.pp||it.ctx.tid||(c.id in CPORT?CPORT[c.id]:WPORT[c.who])||(c.who==='dir'?'dir':c.who==='conser'?'cons':c.who==='insp'?'insp':c.who==='limp'?'limp':c.who==='cat'?(c.id==='monitora'?null:'coc'):null);
  $('memo').innerHTML=`${c.urg?`<span class="sello">${t('urgent').toUpperCase()}</span>`:''}<div class="mh">${pk&&PIMG[pk]?`<img class="pt im" src="${PIMG[pk]}" alt="">`:`<canvas class="pt" id="pt" width="16" height="16"></canvas>`}<div><span class="who" style="background:${w[2]}">${lang==='gl'?w[1]:w[0]}</span>
  <h3>${v.tt}</h3></div></div><p>${v.tx}</p>
@@ -1361,7 +1361,7 @@ function radiator(x,y,w){R(x,y,w,7,'#e8e3d8');for(let i=1;i<w;i+=2)R(x+i,y+1,1,5
 function lamp(r){const cx=r.x+(r.w>>1);R(cx-8,r.y+1,16,1,'#8d877c');R(cx-8,r.y+2,16,2,'#f8f6ef');LAMPS.push([cx,r.y+4,r])}
 function roomStatic(r){
  const x=r.x,y=r.y,w=r.w,h=r.h,fy=y+h-4;
- const WALL={aula:'#efe3c6',inf:'#f7e7ad',bib:'#dfe8cc',prof:'#ddd6ee',dir:'#eed8c8',cons:'#d4e2e7',com:'#f4dccb',coc:'#eef2f3',cal:'#7a746c',alm:'#8e8372',arq:'#a39579',gym:'#ece3cc'}[r.k];
+ const WALL={aula:'#efe3c6',inf:'#f7e7ad',bib:'#dfe8cc',prof:'#ddd6ee',dir:'#eed8c8',cons:'#d4e2e7',com:'#f4dccb',coc:'#eef2f3',cal:'#7a746c',alm:'#8e8372',arq:'#a39579',gym:'#ece3cc'}[r.k]||'#ece3cc';
  R(x,y,w,h,WALL);
  if(XI[r.k]||XI[RFB[r.k]]||r.k==='wc'){LAMPS.push([x+(w>>1),y+4,r]);return}
  if(r.k==='coc'){for(let i=x;i<x+w;i+=5)R(i,y,1,h,'#dbe2e4');for(let j=y;j<fy;j+=5)R(x,j,w,1,'#dbe2e4')}
@@ -1891,8 +1891,9 @@ function renderSheet(k){
 const stars=q=>'★'.repeat(Math.round(q*5))+'☆'.repeat(5-Math.round(q*5));
 
 /* ===== modal, toasts ===== */
-function showModal(){$('modal').hidden=false;setTimeout(()=>$('memo').querySelector('button')?.focus(),30)}
-function closeModal(){$('modal').hidden=true;modalOpen=null}
+let modalPause=null;
+function showModal(){if(!modalPause){modalPause={sp:speed,ff};speed=0;ff=false;if(S)refreshUI()}$('modal').hidden=false;setTimeout(()=>$('memo').querySelector('button')?.focus(),30)}
+function closeModal(){$('modal').hidden=true;modalOpen=null;if(modalPause){speed=modalPause.sp;ff=modalPause.ff;modalPause=null;if(S&&!S.over)refreshUI()}}
 /* ===== sonido: música suave y efectos, generados con Web Audio (sin archivos) ===== */
 const SND={ctx:null,mg:null,sg:null,on:false,next:0,bar:0,tm:null,last:{},lastAny:0,
  cfg:(()=>{try{return Object.assign({m:.5,s:.7,mute:false},JSON.parse(localStorage.getItem('coleTycoon.snd')||'{}'))}catch(e){return{m:.5,s:.7,mute:false}}})()};
