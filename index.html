@@ -1317,7 +1317,7 @@ function cfAdd(id,v){if(!v)return;S.cf=S.cf||{};const b=cfv(id);if(v>0&&S.dp==='
 function moodAdd(x,v){const p=persOf(x);let k=v*(v<0?p.neg:p.pos);{const f=cfv(x.id);k*=v<0?(f>=70?.8:f<=30?1.25:1):(f<=30?.8:f>=70?1.1:1)}if(v<0&&x.tr==='sind')k-=1;x.mood=clamp(x.mood+k);emo(x,k);histAdd(x,k)}
 /* memoria corta de cada docente: qué decisión le subió o le bajó el ánimo (para la tarjeta del profesor) */
 let WHY=null;
-function histAdd(x,k){if(!WHY||Math.abs(k)<3||!S)return;x.hist=(x.hist||[]).filter(h=>S.day-h.d<6);const w=WHY.map(z=>String(z).replace(/<[^>]*>/g,''));const h=x.hist.find(q=>q.d===S.day&&q.w[0]===w[0]&&!q.ok);if(h)h.v+=k;else x.hist.push({d:S.day,v:k,w});if(x.hist.length>5)x.hist.shift()}
+function histAdd(x,k){if(!WHY||CARDREC||Math.abs(k)<2||!S)return;const w=WHY.map(z=>String(z).replace(/<[^>]*>/g,''));evAdd(x,'card',k,w,'w:'+w[0])}
 
 function orderFuel(l){
  const g=prov('gas');l=Math.min(l,TANK-S.fuel-S.deliv.reduce((a,d)=>a+d.l,0));if(l<=0)return;
@@ -1439,7 +1439,7 @@ function choose(uid,i){
  if(S.dp==='vet'&&c.urg)S.energy=clamp(S.energy-2);
  S.inbox=S.inbox.filter(x=>x!==it);
  S.energy=clamp(S.energy-3);
- applyFx(o[2],it.ctx,ttBoth(it));
+ cardRec(it,()=>applyFx(o[2],it.ctx,ttBoth(it)));
  closeModal();refreshUI(true);checkOver();
 }
 
@@ -1550,7 +1550,7 @@ function incOpt(uid,v){
  if(v==='man')cfAdd('cons',d.sev<=2?-3:-1);if(v==='cons')cfAdd('cons',2);
  if(v==='man'){const cost=Math.round(d.c*m.c);S.money-=cost;addLog([`${d.n[0]} (${m.n})`,`${d.n[1]} (${m.n})`],-cost);i.st='rep';i.days=m.d+(i.type==='pdi'?1:0);i.via='man'}
  if(v==='ticU'||v==='tic'){const co=teacher(TIC);if(!co||co.st==='baja')return;
-  if(v==='ticU'){if(i.room===co.r)moodAdd(co,3);else{const cv=ticCover(i);if(!cv)return;moodAdd(co,-5);moodAdd(cv,-5);const tut=teacher(i.room);if(tut)moodAdd(tut,6);toast(`${cv.n} ${t('covers')} ${co.n}`);if(S.min<900&&Math.random()<(S.inc.some(x=>x.type==='material'&&x.st!=='done')?.5:.3))S.pendLes={at:Math.min(S.min+60,900),cover:cv.id}}i.st='rep';i.days=1;i.via='ticU'}
+  if(v==='ticU'){if(i.room===co.r)moodAdd(co,3);else{const cv=ticCover(i);if(!cv)return;moodAdd(co,-5);moodAdd(cv,-5);evAdd(cv,'cover',-4,null,'tic');const tut=teacher(i.room);if(tut)moodAdd(tut,6);toast(`${cv.n} ${t('covers')} ${co.n}`);if(S.min<900&&Math.random()<(S.inc.some(x=>x.type==='material'&&x.st!=='done')?.5:.3))S.pendLes={at:Math.min(S.min+60,900),cover:cv.id}}i.st='rep';i.days=1;i.via='ticU'}
   else{i.st='rep';i.days=rnd(2,4);i.via='tic'}}
  if(v==='conc'){if(concOff())return;i.st='wait';i.days=rnd(3,12)+(S.day<(S.concSlow||0)?3:0);i.via='conc';i.nope=Math.random()<.25;S.energy=clamp(S.energy-2)}
  if(v==='cons'){if(d.sev>2||S.day<(S.consBusy||0)||consAway())return;i.st='rep';i.days=1;i.via='cons'}
@@ -1561,7 +1561,7 @@ function resolveInc(i){
  if(i.via==='conc'&&i.nope){i.st='open';i.via=null;toast(t('concNo'),'bad');addDoc(['Solicitud a la Consellería: '+tx([d.n[0],d.n[0]]),'Solicitude á Consellería: '+d.n[1]],3,S.day+8,{fixInc:i.uid});return}
  let p=i.via==='ticU'||i.via==='tic'?.92:i.via==='man'?prov('man').q:i.via==='cons'?(d.sev===1?.8:.45)+(cfv('cons')-50)/250:.92;
  if(S.flags.manoloTrucos&&i.via==='cons')p+=.1;if(i.via==='cons'&&(S.consH||0)>=70)p-=.1;
- if(Math.random()<p){i.st='done';toast(`${tx(d.n)} · ${tx(RM[i.room].n)}: ${t('fixed')}`,'good')}
+ if(Math.random()<p){i.st='done';{const ow=S.teachers.find(y=>tcRoom(y)===i.room);if(ow)evAdd(ow,'incRep',3,d.n,i.type)}toast(`${tx(d.n)} · ${tx(RM[i.room].n)}: ${t('fixed')}`,'good')}
  else{i.st='open';i.via=null;toast(`${tx(d.n)}: ${t('fail')}`,'bad')}
 }
 
@@ -1594,6 +1594,7 @@ function inspect(){
  return {a,b,c,d,pass,bonus:!!S.flags.carpetas};
 }
 function hourly(h){
+ evHourly(h);
  const out=S.weather.t,heating=heatOK()&&h*60>S.heatFrom&&h<=16;
  if(heating)S.fuel=Math.max(0,S.fuel-FUELH);
  for(const r of ROOMS){const rs=S.rooms[r.id];const tg=r.k==='gym'?(heating?(S.flags.gymHeat?20:17):out+2):heating?21:out+4;rs.temp+=(tg-rs.temp)*.35;
@@ -1639,11 +1640,11 @@ function endDay(){
   if(x.tr==='quem')x.mood=clamp(x.mood-.5);if(x.tr==='ent')x.mood=clamp(x.mood+.3);
   if(x.st==='baja'){
    x.bd--;if(x.subReq&&!x.hasSub){x.sub--;if(x.sub<=0){x.hasSub=true;toast(`${x.n}: ${t('subArr')}`,'good')}}
-   if(x.bd<=0){x.st='ok';x.hasSub=false;x.subReq=false;x.dirCover=false;toast(`${x.n} ${t('back')}`,'good')}
+   if(x.bd<=0){x.st='ok';x.hasSub=false;x.subReq=false;x.dirCover=false;evAdd(x,'back',-3);toast(`${x.n} ${t('back')}`,'good')}
   }else if(Math.random()<(x.tr==='pai'||x.tr==='quem'?.012:.008)&&S.day<DAYS.length-3){x.st='baja';x.bd=rnd(3,9);x.hasSub=false;x.subReq=false;x.dirCover=false;S.sched.push({day:S.day+1,id:'baja',ctx:{tid:x.id}})}
  }
  S.concH=Math.max(0,(S.concH||0)-3);S.consH=Math.max(0,(S.consH||0)-4);S.anpaH=Math.max(0,(S.anpaH||0)-2);S.xunH=Math.max(0,(S.xunH||0)-1.5);if(anpaOff())S.fam=clamp(S.fam-.5);if((S.concH||0)<40)S.flags.concAviso=0;
- {const bd=bibDuty();if(bd)bd.mood=clamp(bd.mood-1.6)}
+ {const bd=bibDuty();if(bd){bd.mood=clamp(bd.mood-1.6);if((S.day+1)%5===0)evAdd(bd,'bibPast',-3,null,'b',1)}}
  if(S.cf)for(const k in S.cf){const b0=S.cf0||50;S.cf[k]+=Math.sign(b0-S.cf[k])*Math.min(.25,Math.abs(b0-S.cf[k]))}
  for(const i of S.inc){if(i.st==='wait'&&concOff())continue;if(i.st==='rep'||i.st==='wait'){i.days--;if(i.days<=0)resolveInc(i)}}
  S.deliv=S.deliv.filter(d=>{if(d.day<=S.day+1){S.fuel=Math.min(TANK,S.fuel+d.l);toast(`${t('delivered')}: ${d.l} ${t('lit')}`,'good');return false}return true});
@@ -1696,7 +1697,7 @@ function loop(now){
 }
 function expire(it){
  S.inbox=S.inbox.filter(x=>x!==it);const c=CARDS[it.id];
- if(c.ign)applyFx(c.ign,it.ctx,ttBoth(it));
+ cardRec(it,()=>{if(c.ign)applyFx(c.ign,it.ctx,ttBoth(it))},1);
  cfAdd('p2',-1);if(S.dp==='vet')S.energy=clamp(S.energy-2);
  if(c.id==='baja'){}
  toast(`${t('expired')}: ${cardView(it).tt}`,'bad');
@@ -2410,6 +2411,47 @@ const stars=q=>'★'.repeat(Math.round(q*5))+'☆'.repeat(5-Math.round(q*5));
 /* ===== modal, toasts ===== */
 let modalPause=null;
 function showModal(){if(!modalPause){modalPause={sp:speed,ff};speed=0;ff=false;if(S)refreshUI()}$('modal').hidden=false;setTimeout(()=>$('memo').querySelector('button')?.focus(),30)}
+/* ===== sucesos de cada docente: lo que le ha pasado en el cole, con peso y caducidad (alimenta lo que piensa) ===== */
+let CARDREC=0;
+const evAgo=d=>{const n=S.day-d;return n<=0?['hoy','hoxe']:n===1?['ayer','onte']:[`hace ${n} días`,`hai ${n} días`]};
+const evCap=a=>[a[0].charAt(0).toUpperCase()+a[0].slice(1),a[1].charAt(0).toUpperCase()+a[1].slice(1)];
+const evQ=s=>String(s==null?'':s).replace(/<[^>]*>/g,'').replace(/«|»/g,'');
+/* ttl: días que dura el recuerdo · pr: urgencia base · th/tk: pensamiento y charla en [es,gl] · fx: efecto de la charla que encaja */
+const EVK={
+ card:{ttl:4,neg:{th:(e,a)=>[`Sigue dándole vueltas a lo de «${evQ(e.w[0])}» (${a[0]}). En la sala de profes ya lo ha contado tres veces.`,`Segue dándolle voltas ao de «${evQ(e.w[1])}» (${a[1]}). Na sala de mestres xa o contou tres veces.`],tk:()=>['Explicarle con calma por qué tomaste esa decisión','Explicarlle con calma por que tomaches esa decisión'],fx:{mo:10,cf:3}},
+  pos:{th:e=>[`Sigue de buen humor por lo de «${evQ(e.w[0])}». Hasta ha traído bizcocho.`,`Segue de bo humor polo de «${evQ(e.w[1])}». Mesmo trouxo biscoito.`],tk:()=>['Darle las gracias por el bizcocho y no estropearlo','Darlle as grazas polo biscoito e non estragalo'],fx:{mo:6}}},
+ fam:{ttl:5,neg:{th:(e,a)=>[`Lo de la familia (${a[0]}) le ha sentado fatal: «${evQ(e.w[0])}». Desde entonces repasa qué dijo exactamente.`,`O da familia (${a[1]}) sentoulle fatal: «${evQ(e.w[1])}». Dende entón repasa que dixo exactamente.`],tk:()=>['Dejarle claro que Dirección está de su parte ante las familias','Deixarlle claro que Dirección está da súa parte diante das familias'],fx:{mo:11,cf:3}},
+  pos:{th:(e,a,x)=>[`Se ha enterado de que le diste la razón en lo de «${evQ(e.w[0])}». Va contándolo por el pasillo.`,`Enterouse de que lle deches a razón no de «${evQ(e.w[1])}». Vai contándoo polo corredor.`],tk:()=>['Decirle que lo volverías a hacer','Dicirlle que o volverías facer'],fx:{mo:6}}},
+ clau:{ttl:5,neg:{th:(e,a)=>[`Salió del claustro (${a[0]}) con mal cuerpo: lo de «${evQ(e.w[0])}» no le gustó nada.`,`Saíu do claustro (${a[1]}) con mal corpo: o de «${evQ(e.w[1])}» non lle gustou nada.`],tk:e=>[`Escuchar sus argumentos sobre «${evQ(e.w[0])}», aunque ya esté votado`,`Escoitar os seus argumentos sobre «${evQ(e.w[1])}», aínda que xa estea votado`],fx:{mo:9,cf:2}},
+  pos:{th:(e,a,x)=>[`Salió ${tcG(x,'contento','contenta')} del claustro: lo de «${evQ(e.w[0])}» salió como quería.`,`Saíu ${tcG(x,'contento','contenta')} do claustro: o de «${evQ(e.w[1])}» saíu como quería.`],tk:()=>['Pedirle que te ayude a ponerlo en marcha','Pedirlle que che axude a poñelo en marcha'],fx:{mo:4,e:3}}},
+ ign:{ttl:5,neg:{th:(e,a,x)=>[`Le dejaste sin respuesta lo de «${evQ(e.w[0])}» (${a[0]}). Dice que en Dirección «los papeles se pierden».`,`${tcG(x,'Deixáchelo','Deixáchela')} sen resposta no de «${evQ(e.w[1])}» (${a[1]}). Di que en Dirección «os papeis pérdense».`],tk:()=>['Pedirle disculpas y darle una respuesta, aunque tarde','Pedirlle desculpas e darlle unha resposta, aínda que tarde'],fx:{mo:8,cf:3}}},
+ cover:{ttl:3,neg:{th:(e,a)=>[`${evCap(a)[0]} le tocó cubrir una clase que no era suya y se quedó sin su hora de preparar.`,`${evCap(a)[1]} tocoulle cubrir unha clase que non era súa e quedou sen a súa hora de preparar.`],tk:()=>['Agradecerle que cubriera y devolverle la hora en cuanto se pueda','Agradecerlle que cubrise e devolverlle a hora en canto se poida'],fx:{mo:9}}},
+ guard:{ttl:4,neg:{th:e=>[`Todavía arrastra el cansancio de las guardias por la baja de ${evQ(e.w[0])}.`,`Aínda arrastra o cansazo das gardas pola baixa de ${evQ(e.w[1])}.`],tk:()=>['Reconocerle el esfuerzo de esas guardias','Recoñecerlle o esforzo desas gardas'],fx:{mo:8}}},
+ cold:{ttl:2,neg:{th:(e,a)=>[`${evCap(a)[0]} dio clase con el abrigo puesto. Todavía tiene los pies fríos.`,`${evCap(a)[1]} deu clase co abrigo posto. Aínda ten os pés fríos.`],tk:()=>['Contarle qué has hecho con la calefacción','Contarlle que fixeches coa calefacción'],fx:{mo:7}}},
+ dirt:{ttl:2,neg:{th:(e,a)=>[`${evCap(a)[0]} encontró plastilina hasta en el borrador de la pizarra.`,`${evCap(a)[1]} atopou plastilina ata no borrador do encerado.`],tk:()=>['Decirle que hablarás con el Concello por la limpieza','Dicirlle que falarás co Concello pola limpeza'],fx:{mo:7}}},
+ rainP:{ttl:2,neg:{th:(e,a)=>[`${evCap(a)[0]} le tocó vigilar el recreo en el gimnasio, con lluvia y medio cole dentro. Aún le pitan los oídos.`,`${evCap(a)[1]} tocoulle vixiar o recreo no ximnasio, con chuvia e medio cole dentro. Aínda lle pitan os oídos.`],tk:(e,x)=>['Invitarle a un café y cinco minutos de silencio',tcG(x,'Convidalo','Convidala')+' a un café e cinco minutos de silencio'],fx:{mo:7}}},
+ bibPast:{ttl:3,neg:{th:()=>['La semana pasada tuvo la biblioteca de tarde. Nadie le ha dado ni las gracias.','A semana pasada tivo a biblioteca de tarde. Ninguén lle deu nin as grazas.'],tk:()=>['Darle las gracias por la semana de biblioteca','Darlle as grazas pola semana de biblioteca'],fx:{mo:7}}},
+ back:{ttl:3,neg:{th:()=>['Acaba de volver de la baja y se ha encontrado la clase patas arriba.','Acaba de volver da baixa e atopou a clase patas arriba.'],tk:(e,x)=>['Darle la bienvenida y ponerle al día sin agobiar','Darlle a benvida e '+tcG(x,'poñelo','poñela')+' ao día sen agobiar'],fx:{mo:9}}},
+ incRep:{ttl:2,pos:{th:e=>[`Por fin le han arreglado lo de «${evQ(e.w[0]).toLowerCase()}». Casi llora de la emoción.`,`Por fin lle arranxaron o de «${evQ(e.w[1]).toLowerCase()}». Case chora da emoción.`],tk:()=>['Preguntarle si ya está todo bien en el aula','Preguntarlle se xa está todo ben na aula'],fx:{mo:5}}},
+ talkOk:{ttl:3,pos:{th:(e,a)=>[`Todavía se acuerda de la charla de ${a[0]}: le vino bien.`,`Aínda se lembra da charla de ${a[1]}: veulle ben.`],tk:()=>['Preguntarle qué tal le va desde que hablasteis','Preguntarlle que tal lle vai dende que falastes'],fx:{mo:5}}},
+ talkBad:{ttl:6,neg:{th:e=>[`Aún no te perdona ${evQ(e.w[0])}. Lo ha contado en la sala de profes con todo detalle.`,`Aínda non che perdoa ${evQ(e.w[1])}. Contouno na sala de mestres con todo detalle.`],tk:e=>[`Pedirle perdón por ${evQ(e.w[0])}`,`Pedirlle perdón por ${evQ(e.w[1])}`],fx:{mo:10,cf:3}}}};
+function evAdd(x,k,v,w,key,once){if(!S||!x||!EVK[k]||!v)return;x.ev=(x.ev||[]).filter(e=>EVK[e.k]&&S.day-e.d<=EVK[e.k].ttl);key=key||k;
+ const h=x.ev.find(e=>e.d===S.day&&e.k===k&&e.key===key&&!e.ok);if(h){if(!once)h.v+=v;return}
+ x.ev.push({d:S.day,k,v:Math.round(v*10)/10,w:w||['',''],key});if(x.ev.length>12)x.ev.shift()}
+const evScore=e=>Math.abs(e.v)*(1-(S.day-e.d)/(EVK[e.k].ttl+1));
+function evList(x){return(x.ev||[]).filter(e=>!e.ok&&EVK[e.k]&&S.day-e.d<=EVK[e.k].ttl&&(e.v<0?EVK[e.k].neg:EVK[e.k].pos)).sort((a,b)=>evScore(b)-evScore(a))}
+/* registra lo que una carta ha hecho a cada docente (comparando el ánimo antes y después) */
+function cardRec(it,fn,ign){const c=CARDS[it.id]||{},m0={};S.teachers.forEach(x=>m0[x.id]=x.mood);CARDREC=1;try{fn()}finally{CARDREC=0}
+ const w=ttBoth(it).map(evQ),named=[it.ctx&&it.ctx.tid,it.ctx&&it.ctx.tut,c.pp].filter(Boolean),fam=c.who==='fam'||c.who==='anpa';
+ for(const x of S.teachers){let d=x.mood-m0[x.id];const nm=named.includes(x.id);if(nm&&ign&&d>-2)d=-2;if(Math.abs(d)<(nm?.8:1.5))continue;
+  evAdd(x,ign&&nm?'ign':c.clau?'clau':fam&&nm?'fam':'card',d,w,'c:'+it.id)}}
+/* sucesos que vienen del día a día del cole */
+function evHourly(h){if(!S)return;
+ for(const x of S.teachers){if(x.st!=='ok')continue;const z=tcRoom(x),rs=z&&S.rooms[z];if(!rs)continue;
+  if(h>=10&&h<=14&&rs.temp<17)evAdd(x,'cold',-2,null,'c',1);
+  if(h===14&&rs.dirt>60)evAdd(x,'dirt',-2,null,'d',1)}
+ if(h===12&&S.weather.rain){const {plan}=staffPlan(705);for(const id in plan)if(plan[id]==='patio')evAdd(teacher(id),'rainP',-3,null,'r',1)}
+ if(h===14){const L=S.teachers.filter(y=>y.st==='baja'&&!y.hasSub&&!y.dirCover);for(const y of L){const n=tcFirst(y);S.teachers.forEach(x=>{if(x.st==='ok')evAdd(x,'guard',-1.5,[n,n],n)})}}}
 /* ===== tarjeta del profesor: lo que está pensando y charla motivacional a medida ===== */
 const TKL={think:['Lo que está pensando','O que está pensando'],mood:['Ánimo','Ánimo'],
  talkH:['Charla motivacional · 20 min · −8 energía','Charla motivacional · 20 min · −8 enerxía'],
@@ -2421,10 +2463,10 @@ const TKL={think:['Lo que está pensando','O que está pensando'],mood:['Ánimo'
  dec:['{n} asiente por educación. No era eso, y los dos lo sabéis.','{n} asente por educación. Non era iso, e os dous o sabedes.']};
 const TKDEC=[['Comentar el partido del domingo','Comentar o partido do domingo'],['Preguntarle qué tal el fin de semana','Preguntarlle que tal a fin de semana'],['Hablarle del nuevo protocolo de fotocopias','Falarlle do novo protocolo de fotocopias'],['Comentar lo que ha llovido esta semana','Comentar o que choveu esta semana']];
 const TKBAD=[
- {tk:['Recordarle que tiene dos meses de vacaciones','Lembrarlle que ten dous meses de vacacións'],mo:-6,cf:-2,r:['Mala idea. {n} te explica, con ejemplos y en voz alta, lo que es julio para un maestro.','Mala idea. {n} explícache, con exemplos e en voz alta, o que é xullo para un mestre.']},
- {tk:['Mandarle por WhatsApp un vídeo motivacional de un coach','Mandarlle por WhatsApp un vídeo motivacional dun coach'],mo:-4,cf:-1,r:['{n} lo ha visto en el grupo de la sala de profes. Con subtítulos irónicos.','{n} viuno no grupo da sala de mestres. Con subtítulos irónicos.']},
- {tk:['Decirle que «en la privada estaríais peor»','Dicirlle que «na privada estariades peor»'],mo:-5,cf:-2,r:['{n} no contesta. Mañana lo sabrá todo el claustro.','{n} non contesta. Mañá saberao todo o claustro.']},
- {tk:['Hablarle de resiliencia durante veinte minutos','Falarlle de resiliencia durante vinte minutos'],mo:-4,cf:0,r:['A los cinco minutos {n} ya estaba corrigiendo cuadernos debajo de la mesa.','Aos cinco minutos {n} xa estaba corrixindo cadernos debaixo da mesa.']}];
+ {tk:['Recordarle que tiene dos meses de vacaciones','Lembrarlle que ten dous meses de vacacións'],mo:-6,cf:-2,sh:['lo de las vacaciones','o das vacacións'],r:['Mala idea. {n} te explica, con ejemplos y en voz alta, lo que es julio para un maestro.','Mala idea. {n} explícache, con exemplos e en voz alta, o que é xullo para un mestre.']},
+ {tk:['Mandarle por WhatsApp un vídeo motivacional de un coach','Mandarlle por WhatsApp un vídeo motivacional dun coach'],mo:-4,cf:-1,sh:['el vídeo del coach','o vídeo do coach'],r:['{n} lo ha visto en el grupo de la sala de profes. Con subtítulos irónicos.','{n} viuno no grupo da sala de mestres. Con subtítulos irónicos.']},
+ {tk:['Decirle que «en la privada estaríais peor»','Dicirlle que «na privada estariades peor»'],mo:-5,cf:-2,sh:['lo de «en la privada estaríais peor»','o de «na privada estariades peor»'],r:['{n} no contesta. Mañana lo sabrá todo el claustro.','{n} non contesta. Mañá saberao todo o claustro.']},
+ {tk:['Hablarle de resiliencia durante veinte minutos','Falarlle de resiliencia durante vinte minutos'],mo:-4,cf:0,sh:['la charla sobre resiliencia','a charla sobre resiliencia'],r:['A los cinco minutos {n} ya estaba corrigiendo cuadernos debajo de la mesa.','Aos cinco minutos {n} xa estaba corrixindo cadernos debaixo da mesa.']}];
 const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
 const tcFirst=x=>x.n.split(' ')[0];
 const tcG=(x,m,f)=>GEN[x.id]==='m'?m:f;
@@ -2435,10 +2477,11 @@ function thoughts(x){
  if(x.st==='baja')return[{k:'baja',pr:100,th:['De baja. Si le llamas, que sea para desearle que se mejore, no para preguntarle dónde están las fichas.','De baixa. Se o chamas, que sexa para desexarlle que mellore, non para preguntarlle onde están as fichas.']}];
  if(x.mood<25)A('quema',95,['Está a un correo electrónico de pedir la baja. Lleva tres días mirando la web de MUFACE.','Está a un correo electrónico de pedir a baixa. Leva tres días mirando a web de MUFACE.'],
   ['Ofrecerle una hora libre y un café de verdad, no de máquina','Ofrecerlle unha hora libre e un café de verdade, non de máquina'],{mo:15,e:-4});
- const hs=(x.hist||[]).filter(h=>S.day-h.d<=3&&!h.ok);
- const neg=hs.filter(h=>h.v<=-3).sort((a,b)=>a.v-b.v)[0];
- if(neg)A('dec',78+Math.min(15,-neg.v),[`Sigue dándole vueltas a lo de «${q(neg.w[0])}». En la sala de profes ya lo ha contado tres veces.`,`Segue dándolle voltas ao de «${q(neg.w[1])}». Na sala de mestres xa o contou tres veces.`],
-  ['Explicarle con calma por qué tomaste esa decisión','Explicarlle con calma por que tomaches esa decisión'],{mo:10,cf:3,cb:()=>{neg.ok=1}});
+ const EV=evList(x),stK=new Set();
+ EV.filter(e=>e.v<0).slice(0,2).forEach((e,n)=>{const K=EVK[e.k].neg,a=evAgo(e.d);A('ev:'+e.k,56+Math.min(32,evScore(e)*3)-n,K.th(e,a,x),K.tk(e,x),Object.assign({},K.fx,{cb:()=>{e.ok=1}}))});
+ {const e=EV.find(q=>q.v>0);if(e){const K=EVK[e.k].pos;A('ev:'+e.k,32+Math.min(8,evScore(e)),K.th(e,evAgo(e.d),x),K.tk(e,x),Object.assign({},K.fx,{cb:()=>{e.ok=1}}))}}
+ if(x.id==='p3'&&S.abs>0&&S.abs<4)A('abs',64,['Lucas sigue faltando. Ya ha llamado a su familia más veces que a su propia madre.','Lucas segue faltando. Xa chamou á súa familia máis veces que á súa propia nai.'],
+  ['Decirle que Dirección se encarga de los siguientes pasos del protocolo','Dicirlle que Dirección se encarga dos seguintes pasos do protocolo'],{mo:8});
  if(bibDuty()===x&&S.day<DAYS.length)A('bib',70,['Esta semana le toca la biblioteca de 15 a 16. Ya ha calculado que son cinco horas que no le paga nadie.','Esta semana tócalle a biblioteca de 15 a 16. Xa calculou que son cinco horas que non lle paga ninguén.'],
   ['Agradecerle la guardia y llevarle galletas a la biblioteca','Agradecerlle a garda e levarlle galletas á biblioteca'],{mo:11,m:-4,lg:['Galletas para la biblioteca','Galletas para a biblioteca']});
  if(cfv(x.id)<=30)A('cf',66,['No se fía de Dirección. Cuando entras en la sala de profes, cambia de tema.','Non se fía de Dirección. Cando entras na sala de mestres, cambia de tema.'],
@@ -2447,7 +2490,7 @@ function thoughts(x){
  if(rs&&rs.temp<17)A('frio',62,[`En su aula hay ${rs.temp.toFixed(0)} °C. Da clase con el abrigo puesto y los niños escriben con guantes.`,`Na súa aula hai ${rs.temp.toFixed(0)} °C. Dá clase co abrigo posto e os nenos escriben con luvas.`],
   ['Prometerle que hoy mismo miras la caldera','Prometerlle que hoxe mesmo miras a caldeira'],{mo:9});
  const inc=rz&&openInc().find(i=>i.room===rz&&i.st==='open');
- if(inc)A('inc',58,[`Espera que alguien arregle lo de «${lc(INCM[inc.type].n[0])}». Ya ha avisado dos veces y está a punto de hacer un cartel.`,`Espera que alguén arranxe o de «${lc(INCM[inc.type].n[1])}». Xa avisou dúas veces e está a piques de facer un cartel.`],
+ if(inc)A('inc',58,[`Espera que alguien arregle lo de «${lc(INCM[inc.type].n[0])}». ${S.day-(inc.born??S.day)>=2?` Lleva ${S.day-inc.born} días así.`:''} Ya ha avisado dos veces y está a punto de hacer un cartel.`,`Espera que alguén arranxe o de «${lc(INCM[inc.type].n[1])}». ${S.day-(inc.born??S.day)>=2?` Leva ${S.day-inc.born} días así.`:''} Xa avisou dúas veces e está a piques de facer un cartel.`],
   ['Contarle cuándo vendrán a arreglarlo','Contarlle cando virán arranxalo'],{mo:8});
  const unc=S.teachers.find(y=>y!==x&&y.st==='baja'&&!y.hasSub&&!y.dirCover);
  if(unc)A('guard',55,[`Con la baja de ${tcFirst(unc)} sin cubrir, las guardias le están comiendo las horas de preparar clase.`,`Coa baixa de ${tcFirst(unc)} sen cubrir, as gardas estanlle comendo as horas de preparar clase.`],
@@ -2471,12 +2514,10 @@ function thoughts(x){
   ori:[['Tres centros, dos días aquí y un coche con 300.000 km. Hoy ha comido en un semáforo.','Tres centros, dous días aquí e un coche con 300.000 km. Hoxe comeu nun semáforo.'],['Guardarle un hueco en el aparcamiento junto a la puerta','Gardarlle un oco no aparcadoiro xunto á porta'],{mo:9}]};
  if(x.tr==='pai'&&GEN[x.id]==='f')TR.pai[1]=['Librarla esta semana de la guardia de patio','Liberala esta semana da garda de patio'];
  const tr=TR[x.tr];if(tr)A('tr',30,tr[0],tr[1],tr[2]);
- const pos=hs.filter(h=>h.v>=4).sort((a,b)=>b.v-a.v)[0];
- if(pos)A('pos',36,[`Sigue de buen humor por lo de «${q(pos.w[0])}». Hasta ha traído bizcocho.`,`Segue de bo humor polo de «${q(pos.w[1])}». Mesmo trouxo biscoito.`],
-  ['Darle las gracias por el bizcocho y no estropearlo','Darlle as grazas polo biscoito e non estragalo'],{mo:6,cb:()=>{pos.ok=1}});
  if(x.mood>=78)A('fel',40,['Hoy está de buen humor: ha llegado a decir que el claustro del martes «no estuvo tan mal».','Hoxe está de bo humor: chegou a dicir que o claustro do martes «non estivo tan mal».'],
   ['Aprovechar para pedirle que te eche una mano con los papeles','Aproveitar para pedirlle que che bote unha man cos papeis'],{mo:-4,e:8});
- return L.sort((a,b)=>b.pr-a.pr)}
+ const dup={'ev:cold':'frio','ev:dirt':'suc','ev:guard':'guard','ev:bibPast':'bib'},has=new Set(L.map(q=>q.k));
+ return L.filter(q=>!dup[q.k]||!has.has(dup[q.k])).sort((a,b)=>b.pr-a.pr)}
 function tcOps(x){const T=thoughts(x);if(!T.length||!T[0].tk)return[];const h=tcHash(x.id+S.day);
  const o=[{k:'main',t:T[0]}],sec=T.slice(1).find(q=>q.tk);
  o.push(sec?{k:'sec',t:sec}:{k:'dec',t:{tk:TKDEC[h%TKDEC.length]}});
@@ -2490,7 +2531,7 @@ let tcRes=null;
 function tcTalk(id,i){const x=teacher(id);if(!x||x.talk===S.day||x.st==='baja')return;if(S.energy<8){toast(t('tired'),'bad');return}if(S.min+20>dayEnd()-1){toast(t('lateDay'),'bad');return}
  const o=tcOps(x)[i];if(!o)return;const pw=WHY;WHY=null;
  x.talk=S.day;S.energy=clamp(S.energy-8);S.min+=20;S.clock+=20;const m0=x.mood;let r;
- if(o.k==='main'){tcApply(x,o.t.fx,1);r=TKL.good}else if(o.k==='sec'){tcApply(x,o.t.fx,.55);r=TKL.part}else if(o.k==='dec'){moodAdd(x,2);r=TKL.dec}else{moodAdd(x,o.t.mo);if(o.t.cf)cfAdd(x.id,o.t.cf);r=o.t.r}
+ if(o.k==='main'){tcApply(x,o.t.fx,1);r=TKL.good;evAdd(x,'talkOk',3,null,'t')}else if(o.k==='sec'){tcApply(x,o.t.fx,.55);r=TKL.part}else if(o.k==='dec'){moodAdd(x,2);r=TKL.dec}else{moodAdd(x,o.t.mo);if(o.t.cf)cfAdd(x.id,o.t.cf);r=o.t.r;evAdd(x,'talkBad',o.t.mo,o.t.sh,'b')}
  WHY=pw;const d=x.mood-m0;tcRes={id,r,ok:d>0?1:d<0?-1:0};sfx(d>0?'good':'bad');openTeacher(id);refreshUI(true)}
 function openTeacher(id){const x=teacher(id);if(!x)return;
  if(tcRes&&tcRes.id!==id)tcRes=null;modalOpen={type:'tch',id};
@@ -2657,11 +2698,11 @@ document.addEventListener('click',e=>{
  if(a==='stamp'){const d=S.papers.find(x=>x.id===+v);if(!d||d.done>=d.u)return;if(S.energy<STAMPE){toast(t('tired'),'bad');return}if(S.min+10>dayEnd()-1){toast(t('lateDay'),'bad');return}
   S.energy=clamp(S.energy-STAMPE);S.min+=10;S.clock+=10;d.done++;sfx('stamp');b.animate&&b.animate([{transform:'scale(.92) rotate(-2deg)'},{transform:'none'}],{duration:160});
   if(d.done>=d.u){d.done=d.u;docDone(d)}refreshUI(true);return}
- if(a==='deleg'){const d=S.papers.find(x=>x.id===+v);if(!d)return;d.done=Math.min(d.u,d.done+Math.ceil((d.u-d.done)/2));moodAdd(teacher('p2'),-8);if(d.done>=d.u)docDone(d);refreshUI(true);return}
+ if(a==='deleg'){WHY=['Papeles que le delegaste','Papeis que lle delegaches'];setTimeout(()=>{WHY=null},0);const d=S.papers.find(x=>x.id===+v);if(!d)return;d.done=Math.min(d.u,d.done+Math.ceil((d.u-d.done)/2));moodAdd(teacher('p2'),-8);if(d.done>=d.u)docDone(d);refreshUI(true);return}
  if(a==='talk'){tcRes=null;openTeacher(v);return}
  if(a==='ttalk'){tcTalk(v,+b.dataset.i);return}
- if(a==='bfast'){const wk=Math.floor(S.day/5);if(S.bfast===wk)return;S.bfast=wk;S.money-=60;addLog(['Desayuno de claustro','Almorzo de claustro'],-60);S.teachers.forEach(x=>moodAdd(x,4));refreshUI(true);return}
- if(a==='news'){const tc=teacher(TIC);if(S.day-(S.webD??-99)<4||!tc||tc.st!=='ok')return;if(S.energy<2){toast(t('tired'),'bad');return}S.webD=S.day;S.energy=clamp(S.energy-2);S.fam=clamp(S.fam+3);moodAdd(tc,-5);cfAdd(TIC,-1);refreshUI(true);return}
+ if(a==='bfast'){WHY=['Desayuno de claustro','Almorzo de claustro'];setTimeout(()=>{WHY=null},0);const wk=Math.floor(S.day/5);if(S.bfast===wk)return;S.bfast=wk;S.money-=60;addLog(['Desayuno de claustro','Almorzo de claustro'],-60);S.teachers.forEach(x=>moodAdd(x,4));refreshUI(true);return}
+ if(a==='news'){WHY=['La web del cole','A web do cole'];setTimeout(()=>{WHY=null},0);const tc=teacher(TIC);if(S.day-(S.webD??-99)<4||!tc||tc.st!=='ok')return;if(S.energy<2){toast(t('tired'),'bad');return}S.webD=S.day;S.energy=clamp(S.energy-2);S.fam=clamp(S.fam+3);moodAdd(tc,-5);cfAdd(TIC,-1);refreshUI(true);return}
  if(a==='prov'){const c=b.dataset.c,mk=pd(DAYS[S.day]).getMonth();if(S.provCh[c]===mk)return;S.prov[c]=v;S.provCh[c]=mk;if(c==='limp'){}toast(`${t(c)}: ${prov(c).n}`,'good');refreshUI(true);return}
  if(a==='foodq'){S.foodQ=+v;toast(`${t('fqSet')}: ${t('fq'+v)}`,'good');refreshUI(true);return}
  if(a==='clean'){S.cleaned=S.cleaned||{};if(S.cleaned[v]===S.day)return;if(concOff()){toast(t('concNo'),'bad');return}S.cleaned[v]=S.day;S.rooms[v].dirt=0;toast(`${t('cleanX')}: ${tx(RM[v].n)}`,'good');concAdd(6);refreshUI(true);return}
