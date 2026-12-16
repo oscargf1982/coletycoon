@@ -2248,7 +2248,7 @@ function renderSheet(k){
  if(k==='claustro'){
   const wk=Math.floor(S.day/5);
   h=head(t('n_claustro'),t('cl_desc'))+`<div class="row"><div class="g"><b>${t('bfast')}</b><small>${t('bfastD')}</small></div><button class="btn" data-act="bfast" ${S.bfast===wk?'disabled':''}>☕</button></div>`+
-  S.teachers.map(x=>{const role=x.r&&x.r!=='gym'?`${t('teacher')} · ${tx(RM[x.r].n)}`:tx(ROLE[x.id]);const st=x.st==='baja'?`<b class="neg">${t('onleave')} (${x.bd} ${t('days')})</b> · ${x.hasSub?t('sub'):(x.dirCover?t('dirCov')+' · ':'')+(x.subReq?t('subin')+' '+x.sub+' '+t('days'):t('guard'))}`:'';
+  [...S.teachers].sort((a,b)=>a.mood-b.mood).map(x=>{const role=x.r&&x.r!=='gym'?`${t('teacher')} · ${tx(RM[x.r].n)}`:tx(ROLE[x.id]);const st=x.st==='baja'?`<b class="neg">${t('onleave')} (${x.bd} ${t('days')})</b> · ${x.hasSub?t('sub'):(x.dirCover?t('dirCov')+' · ':'')+(x.subReq?t('subin')+' '+x.sub+' '+t('days'):t('guard'))}`:'';
    return`<div class="row">${AVC(x.id)}<div class="g"><b>${x.n}${x.id===TIC?' · '+t('ticRole'):''}${x.jefa?(lang==='gl'?' · Xefa de estudos':' · Jefa de estudios'):''}</b><small>${role}</small><small><i>${tx(TRAIT[x.tr])}</i></small>${catRow(x)}${cfChip(x.id)}${bibDuty()===x?`<small class="cfc b">${t('bibC')}</small>`:''}${st?`<small>${st}</small>`:''}<div class="pb"><i style="width:${Math.round(x.mood)}%;background:${x.mood<35?'var(--co)':x.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${x.id}">${x.talk===S.day?'💭':t('talk')}</button></div>`}).join('');
  }
  if(k==='familias'){
