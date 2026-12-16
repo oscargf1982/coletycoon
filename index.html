@@ -420,7 +420,10 @@ const KH={i3:9,i4:10,i5:11,p1:13,p2:14,p3:15,p4:16,p5:17.5,p6:19};
 {const L={montes:'img/ext-montes.webp',aspa:'img/ext-aspa.webp',colina:'img/ext-colina.webp',aldea:'img/ext-aldea.webp',tejado:'img/ext-tejado.webp',tejgym:'img/ext-tejado-gym.webp',granito:'img/ext-granito.webp',subsuelo:'img/ext-subsuelo.webp',arbol:'img/ext-arbol.webp',bus:'img/ext-bus.webp',patio:'img/ext-patio.webp',nubes:'img/ext-nubes.webp',...RIMG,...FIGS,k12:'img/kids-12.webp',k34:'img/kids-34.webp',k56:'img/kids-56.webp',ki:'img/kids-inf.webp'};
  const ks=Object.keys(L);let n=0;const done=()=>{if(++n>=ks.length)XREADY=true};
  ks.forEach(k=>{const im=new Image();im.onload=()=>{XI[k]=im;done()};im.onerror=done;im.src=L[k]+'?v=1216b'});setTimeout(()=>{XREADY=true},6000)}
-const PIMG={i3:'img/i3.webp',i4:'img/i4.webp',i5:'img/i5.webp',p1:'img/p1.webp',p2:'img/p2.webp',p3:'img/p3.webp',p4:'img/p4.webp',p5:'img/p5.webp',p6:'img/p6.webp',ef:'img/ef.webp',ing:'img/ing.webp',cons:'img/cons.webp',mus:'img/mus.webp',dir:'img/dir.webp',ori:'img/ori.webp',pt:'img/pt.webp',insp:'img/insp.webp',coc:'img/coc.webp',coc2:'img/coc2.webp',limp:'img/limp.webp',limp2:'img/limp2.webp'};
+const PIMG={i3:'img/i3.webp',i4:'img/i4.webp',i5:'img/i5.webp',p1:'img/p1.webp',p2:'img/p2.webp',p3:'img/p3.webp',p4:'img/p4.webp',p5:'img/p5.webp',p6:'img/p6.webp',ef:'img/ef.webp',ing:'img/ing.webp',cons:'img/cons.webp',mus:'img/mus.webp',dir:'img/dir.webp',ori:'img/ori.webp',pt:'img/pt.webp',insp:'img/insp.webp',coc:'img/coc.webp',coc2:'img/coc2.webp',limp:'img/limp.webp',limp2:'img/limp2.webp',rel:'img/rel.webp',com:'img/com.webp',famw:'img/famw.webp',famp:'img/famp.webp',faml:'img/faml.webp',consf:'img/consf.webp',conc:'img/conc.webp',edu:'img/edu.webp',anpa:'img/anpa.webp'};
+/* retratos de quien envía la carta: por remitente (WPORT) y excepciones por carta (CPORT; null = sin retrato aún) */
+const WPORT={fam:'famw',prov:'com',cons:'consf',conc:'conc',anpa:'anpa'};
+const CPORT={pescado:'famp',notasRecl:'famp',padreEF:'famp',abs3:'faml',absRe:'edu',temporal:null};
 const AVC=id=>PIMG[id]?`<img class="av" src="${PIMG[id]}" alt="">`:`<span class="av" style="background:${(TPAL[id]||{}).T||'#3a4f46'}">${(T0.find(x=>x.id===id)||{n:'?'}).n[0]}</span>`;
 const PROV={
  limp:[{id:'l1',n:'Limpiezas Brillo Total',c:1650,q:.88,rel:.97},{id:'l2',n:'Limpezas O Faragullo',c:1250,q:.72,rel:.88},{id:'l3',n:'Multiservicios Chapuzas Express',c:880,q:.52,rel:.7}],
@@ -956,7 +959,7 @@ function openCard(uid){
  const it=S.inbox.find(x=>x.uid===uid);if(!it)return;
  const c=CARDS[it.id],v=cardView(it),w=WHO[c.who]||WHO.dir;
  if(c.urg&&!it.seen)sfx('urgent');modalOpen={type:'card',uid};it.seen=true;ff=false;
- const pk=c.pp||it.ctx.tid||(c.who==='dir'?'dir':c.who==='conser'?'cons':c.who==='insp'?'insp':c.who==='limp'?'limp':c.who==='cat'?(c.id==='monitora'?null:'coc'):null);
+ const pk=c.pp||it.ctx.tid||(c.id in CPORT?CPORT[c.id]:WPORT[c.who])||(c.who==='dir'?'dir':c.who==='conser'?'cons':c.who==='insp'?'insp':c.who==='limp'?'limp':c.who==='cat'?(c.id==='monitora'?null:'coc'):null);
  $('memo').innerHTML=`${c.urg?`<span class="sello">${t('urgent').toUpperCase()}</span>`:''}<div class="mh">${pk&&PIMG[pk]?`<img class="pt im" src="${PIMG[pk]}" alt="">`:`<canvas class="pt" id="pt" width="16" height="16"></canvas>`}<div><span class="who" style="background:${w[2]}">${lang==='gl'?w[1]:w[0]}</span>
  <h3>${v.tt}</h3></div></div><p>${v.tx}</p>
  ${opsOf(c).map((o,i)=>`<button class="op" data-act="choose" data-u="${uid}" data-i="${i}">${tx(o)}<div class="chs">${chips(o[2],it.ctx)}</div></button>`).join('')}
