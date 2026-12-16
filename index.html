@@ -202,6 +202,11 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;}
 .ch{font-size:12px;font-weight:800;padding:1px 7px;border-radius:5px;background:#e4ddcb;color:#3b3b32}
 .cats{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}.cat{font-size:11px;font-weight:800;padding:1px 7px;border-radius:9px;color:#fff;letter-spacing:.2px}.cat-v{background:#7a5a3a}.cat-n{background:#4f8a5b}.cat-d{background:#3d5a80}.cat-i{background:#b0662b}.cat-I{background:#8a3f8f}.cat-t{background:#6b6b5e}.row small.rx{font-size:11.5px}.row b.pn{display:inline}
 .ch.u{background:#cdeed3;color:#14532d}.ch.d{background:#ffd5cc;color:#7a1c0c}
+.think{background:#fff;border:2px solid #1d2522;border-radius:16px;padding:10px 12px;margin:10px 0 6px;position:relative}.think b{font-size:13px;color:#4c544f}.think p{margin:4px 0 2px!important;font-size:16px;font-weight:700}.think small{display:block;font-size:13px;color:#4c544f;margin-top:3px}
+.tctr{display:block;font-style:italic;color:#4c544f;font-size:13px;line-height:1.25}.tcch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tcch .cfc{margin-top:0}
+.tcmd{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800;font-size:13px}.tcmd .pb{flex:1;margin:0;background:#e4ddcb}
+.tch4{margin:12px 0 0;font-size:14px;color:#4c544f}.tcno{font-weight:700;color:#4c544f;margin-top:10px!important}
+.tcres{margin:8px 0 2px;padding:9px 12px;border-radius:10px;border:2px solid #1d2522;font-weight:800;background:#e4ddcb}.tcres.u{background:#cdeed3}.tcres.d{background:#ffd5cc}
 .lat{display:block;margin:12px auto 0;border:0;background:none;text-decoration:underline;color:#4c544f;font-weight:700;min-height:40px}
 .memo .sello{position:absolute;right:14px;top:12px;transform:rotate(8deg);border:3px solid #c33d2e;color:#c33d2e;font:700 13px var(--pix);padding:2px 8px;border-radius:6px;opacity:.75}
 .toasts{position:fixed;top:86px;left:112px;z-index:70;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100% - 28px));pointer-events:none}
@@ -405,7 +410,7 @@ const STYLE={pizarras:[{i:1},null,{t:.5}],robotica:[{i:1},{i:1},{t:1}],proyecto:
  efLenguas:[null,null,{t:1}],efAlimentacion:[null,null,{t:1}],efInfancia:[null,null,{t:1}],efConstitucion:[null,null,{t:1}],
  ptGuardias:[{w:1,p:1},null,null],relInnova:[{i:.5},{i:.5},null],relNadal:[{f:1},{t:.5},null],monitora:[null,{w:.5},null],baja:[null,null,{w:1}]};
 function applySty(s,fx){const own=fx&&fx.tm?Object.keys(fx.tm):[];
- for(const x of S.teachers){if(own.includes(x.id))continue;const p=persOf(x);const d=(s.i||0)*p.i+(s.t||0)*p.t+(s.w||0)*p.w+(s.f||0)*p.f+(s.p&&x.r&&x.r!=='gym'?s.p*p.p:0);if(d){x.mood=clamp(x.mood+d);emo(x,d)}}
+ for(const x of S.teachers){if(own.includes(x.id))continue;const p=persOf(x);const d=(s.i||0)*p.i+(s.t||0)*p.t+(s.w||0)*p.w+(s.f||0)*p.f+(s.p&&x.r&&x.r!=='gym'?s.p*p.p:0);if(d){x.mood=clamp(x.mood+d);emo(x,d);histAdd(x,d)}}
  const k=(s.f||0)>=.5?'tF':(s.i||0)>=.5?'tI':(s.t||0)>=.5?'tT':(s.w||0)>=.5?'tW':(s.p||0)>=.5?'tP':null;if(k)toast(tx(CATX[k]),k==='tW'?'bad':null)}
 
 const RIMG={inf:'img/room-inf.webp',aula:'img/room-aula.webp',bib:'img/room-bib.webp',dir:'img/room-dir.webp',prof:'img/room-prof.webp',com:'img/room-com.webp',cal:'img/room-cal.webp',alm:'img/room-alm.webp',arq:'img/room-arq.webp',gym:'img/room-gym.webp',cons:'img/room-cons.webp',coc:'img/room-coc.webp',ing:'img/room-ing.webp',mus:'img/room-mus.webp',pt:'img/room-pt.webp',ori:'img/room-ori.webp',tic:'img/room-tic.webp',wc:'img/room-wc.webp'};
@@ -1119,7 +1124,8 @@ function tryCard(id){const c=CARDS[id];if(!c||S.inbox.some(x=>x.id===id))return;
 function madCard(k){const L=Object.values(CARDS).filter(c=>c.mad===k&&!S.inbox.some(x=>x.id===c.id)&&(!c.cond||c.cond())&&(S.used[c.id]==null||(c.rep&&S.day-S.used[c.id]>=c.rep)));if(L.length)tryCard(L[Math.floor(Math.random()*L.length)].id)}
 for(const id in STYLE){const c=CARDS[id];if(!c)continue;STYLE[id].forEach((s,i)=>{if(s&&c.op&&c.op[i])c.op[i][2]=Object.assign({},c.op[i][2],{sty:s})})}
 /* ================= EFECTOS ================= */
-function applyFx(fx,ctx,title){
+function applyFx(fx,ctx,title){const p=WHY;if(title)WHY=Array.isArray(title)?title:[title,title];try{applyFx0(fx,ctx,title)}finally{WHY=p}}
+function applyFx0(fx,ctx,title){
  if(!fx)return;
  if(fx.m){S.money+=fx.m;addLog(title||['Decisión','Decisión'],fx.m)}
  if(fx.c)S.teachers.forEach(x=>moodAdd(x,fx.c));
@@ -1178,7 +1184,10 @@ function cfv(id){return (S.cf&&S.cf[id]!=null)?S.cf[id]:(S.cf0||50)}
 function cfAdd(id,v){if(!v)return;S.cf=S.cf||{};const b=cfv(id);if(v>0&&S.dp==='nov')v*=1.5;const a=clamp(b+v);S.cf[id]=a;
  const nm=CFN[id]||((teacher(id)||{n:'?'}).n.split(' ')[0]);
  if(b>30&&a<=30)toast(nm+': '+t('cfLow'),'bad');else if(b<70&&a>=70)toast(nm+': '+t('cfHigh'),'good')}
-function moodAdd(x,v){const p=persOf(x);let k=v*(v<0?p.neg:p.pos);{const f=cfv(x.id);k*=v<0?(f>=70?.8:f<=30?1.25:1):(f<=30?.8:f>=70?1.1:1)}if(v<0&&x.tr==='sind')k-=1;x.mood=clamp(x.mood+k);emo(x,k)}
+function moodAdd(x,v){const p=persOf(x);let k=v*(v<0?p.neg:p.pos);{const f=cfv(x.id);k*=v<0?(f>=70?.8:f<=30?1.25:1):(f<=30?.8:f>=70?1.1:1)}if(v<0&&x.tr==='sind')k-=1;x.mood=clamp(x.mood+k);emo(x,k);histAdd(x,k)}
+/* memoria corta de cada docente: qué decisión le subió o le bajó el ánimo (para la tarjeta del profesor) */
+let WHY=null;
+function histAdd(x,k){if(!WHY||Math.abs(k)<3||!S)return;x.hist=(x.hist||[]).filter(h=>S.day-h.d<6);const w=WHY.map(z=>String(z).replace(/<[^>]*>/g,''));const h=x.hist.find(q=>q.d===S.day&&q.w[0]===w[0]&&!q.ok);if(h)h.v+=k;else x.hist.push({d:S.day,v:k,w});if(x.hist.length>5)x.hist.shift()}
 
 function orderFuel(l){
  const g=prov('gas');l=Math.min(l,TANK-S.fuel-S.deliv.reduce((a,d)=>a+d.l,0));if(l<=0)return;
@@ -1968,7 +1977,7 @@ if(false){const g=RM.gym,fy=g.y+g.h-4;R(g.x+44,fy-18,1,18,'#555555');R(g.x+22,fy
  for(const [cx,cy,r] of LAMPS){if(S.inc.some(i=>i.type==='fluor'&&i.room===r.id&&i.st==='open')&&Math.random()<.4)continue;
   ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();const g=ctx.createRadialGradient(cx,cy,1,cx,cy+8,r.w*.6);g.addColorStop(0,`rgba(255,236,180,${.16+d*.5})`);g.addColorStop(1,'rgba(255,236,180,0)');ctx.fillStyle=g;ctx.fillRect(r.x,r.y,r.w,r.h);ctx.restore()}
  {const u=burUrg();if(u.length){const d=RM.dir;alertBubble(d.x+d.w-11,d.y+13,ts,'doc',u.length,'#e8871e')}}
- drawEmo();
+ drawEmo();drawThink(ts);
  // lluvia
  if(rain){ctx.fillStyle='rgba(205,225,240,.6)';for(const dr of DROPS){dr[1]+=4.5;dr[0]-=1.2;if(dr[1]>GY+2){dr[1]=-6;dr[0]=Math.random()*(W+60)}ctx.fillRect(dr[0]|0,dr[1]|0,1,3);ctx.fillRect((dr[0]|0)-1,(dr[1]|0)+3,1,2)}
   for(let i=0;i<10;i++){const x=Math.random()*W;R(x,GY-1,1,1,'#dbe9f2');R(x-1,GY-2,1,1,'#dbe9f2');R(x+1,GY-2,1,1,'#dbe9f2')}}
@@ -2149,7 +2158,7 @@ function renderSheet(k){
   const wk=Math.floor(S.day/5);
   h=head(t('n_claustro'),t('cl_desc'))+`<div class="row"><div class="g"><b>${t('bfast')}</b><small>${t('bfastD')}</small></div><button class="btn" data-act="bfast" ${S.bfast===wk?'disabled':''}>☕</button></div>`+
   S.teachers.map(x=>{const role=x.r&&x.r!=='gym'?`${t('teacher')} · ${tx(RM[x.r].n)}`:tx(ROLE[x.id]);const st=x.st==='baja'?`<b class="neg">${t('onleave')} (${x.bd} ${t('days')})</b> · ${x.hasSub?t('sub'):(x.dirCover?t('dirCov')+' · ':'')+(x.subReq?t('subin')+' '+x.sub+' '+t('days'):t('guard'))}`:'';
-   return`<div class="row">${AVC(x.id)}<div class="g"><b>${x.n}${x.id===TIC?' · '+t('ticRole'):''}${x.jefa?(lang==='gl'?' · Xefa de estudos':' · Jefa de estudios'):''}</b><small>${role}</small><small><i>${tx(TRAIT[x.tr])}</i></small>${catRow(x)}${cfChip(x.id)}${bibDuty()===x?`<small class="cfc b">${t('bibC')}</small>`:''}${st?`<small>${st}</small>`:''}<div class="pb"><i style="width:${Math.round(x.mood)}%;background:${x.mood<35?'var(--co)':x.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${x.id}" ${x.talk===S.day||x.st==='baja'?'disabled':''}>${t('talk')}</button></div>`}).join('');
+   return`<div class="row">${AVC(x.id)}<div class="g"><b>${x.n}${x.id===TIC?' · '+t('ticRole'):''}${x.jefa?(lang==='gl'?' · Xefa de estudos':' · Jefa de estudios'):''}</b><small>${role}</small><small><i>${tx(TRAIT[x.tr])}</i></small>${catRow(x)}${cfChip(x.id)}${bibDuty()===x?`<small class="cfc b">${t('bibC')}</small>`:''}${st?`<small>${st}</small>`:''}<div class="pb"><i style="width:${Math.round(x.mood)}%;background:${x.mood<35?'var(--co)':x.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${x.id}">${x.talk===S.day?'💭':t('talk')}</button></div>`}).join('');
  }
  if(k==='familias'){
   const st=[t('ab1'),t('ab2'),t('ab3'),t('ab4')];
@@ -2199,7 +2208,7 @@ function renderSheet(k){
   h=head(tx(r.n),r.kids?`${r.kids} ${t('kids')}`:'')+`<canvas id="zc" width="${(r.w+8)*5}" height="${(r.h+8)*5}" style="width:100%;height:auto;image-rendering:pixelated;border-radius:10px;border:2px solid var(--line);display:block;background:#0b1210"></canvas>`+
   `<div class="kv"><div><span>${t('temp')}</span><b class="${rs.temp<18?'neg':''}">${rs.temp.toFixed(1)} °C</b></div><div><span>${t('dirt')}</span><b class="${rs.dirt>50?'neg':''}">${Math.round(rs.dirt)} %</b></div><div><span>${t('incid')}</span><b class="${inc.length?'neg':''}">${inc.length}</b></div></div>`+
   inc.map(i=>`<div class="row"><div class="g"><b>${tx(INCM[i.type].n)}</b><small>${i.st==='open'?t('open'):(i.st==='rep'?t('inrep'):t('waitc'))+' · '+i.days+' '+t('days')}</small></div>${i.st==='open'?`<button class="btn" data-act="inc" data-u="${i.uid}">${t('resolve')}</button>`:''}</div>`).join('')+
-  extraAv+(tch?`<div class="row">${AVC(tch.id)}<div class="g"><b>${tch.n}</b><small>${tx(TRAIT[tch.tr])}</small>${catRow(tch)}${tch.st==='baja'?`<small class="neg">${t('onleave')} · ${tch.hasSub?t('sub'):(tch.dirCover?t('dirCov')+' · ':'')+(tch.subReq?t('subin')+' '+tch.sub+' '+t('days'):t('guard'))}</small>`:''}<div class="pb"><i style="width:${Math.round(tch.mood)}%;background:${tch.mood<35?'var(--co)':tch.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${tch.id}" ${tch.talk===S.day||tch.st==='baja'?'disabled':''}>${t('talk')}</button></div>`:'')+
+  extraAv+(tch?`<div class="row">${AVC(tch.id)}<div class="g"><b>${tch.n}</b><small>${tx(TRAIT[tch.tr])}</small>${catRow(tch)}${tch.st==='baja'?`<small class="neg">${t('onleave')} · ${tch.hasSub?t('sub'):(tch.dirCover?t('dirCov')+' · ':'')+(tch.subReq?t('subin')+' '+tch.sub+' '+t('days'):t('guard'))}</small>`:''}<div class="pb"><i style="width:${Math.round(tch.mood)}%;background:${tch.mood<35?'var(--co)':tch.mood<60?'var(--y)':'var(--ok)'}"></i></div></div><button class="btn s" data-act="talk" data-v="${tch.id}">${tch.talk===S.day?'💭':t('talk')}</button></div>`:'')+
   `<div class="row"><div class="g"><b>${t('cleanX')}</b><small>${t('cleanD')}</small></div><button class="btn s" data-act="clean" data-v="${r.id}" ${(S.cleaned||{})[r.id]===S.day||concOff()?'disabled':''}>${t('cleanBtn')}</button></div>`+
   (link?`<button class="btn" style="width:100%;margin-top:6px" data-act="nav" data-v="${link}">${t('goPanel')}: ${t(link==='cal'?'n_cal':link==='bur'?'n_bur':link==='prov'?'n_prov':'n_'+link)}</button>`:'');
  }
@@ -2210,6 +2219,114 @@ const stars=q=>'★'.repeat(Math.round(q*5))+'☆'.repeat(5-Math.round(q*5));
 /* ===== modal, toasts ===== */
 let modalPause=null;
 function showModal(){if(!modalPause){modalPause={sp:speed,ff};speed=0;ff=false;if(S)refreshUI()}$('modal').hidden=false;setTimeout(()=>$('memo').querySelector('button')?.focus(),30)}
+/* ===== tarjeta del profesor: lo que está pensando y charla motivacional a medida ===== */
+const TKL={think:['Lo que está pensando','O que está pensando'],mood:['Ánimo','Ánimo'],
+ talkH:['Charla motivacional · 20 min · −8 energía','Charla motivacional · 20 min · −8 enerxía'],
+ done:['Ya le has dado la charla hoy. Otra más y pide el traslado.','Xa lle deches a charla hoxe. Unha máis e pide o traslado.'],
+ leave:['Está de baja: hoy no toca charla.','Está de baixa: hoxe non toca charla.'],
+ back:['Volver al cole','Volver ao cole'],hint:['Toca para ver qué piensa','Toca para ver que pensa'],
+ good:['{n} sale del despacho con otra cara. Era justo lo que necesitaba oír.','{n} sae do despacho con outra cara. Era xusto o que precisaba oír.'],
+ part:['{n} lo agradece, aunque lo que de verdad le preocupa es otra cosa.','{n} agradéceo, aínda que o que de verdade lle preocupa é outra cousa.'],
+ dec:['{n} asiente por educación. No era eso, y los dos lo sabéis.','{n} asente por educación. Non era iso, e os dous o sabedes.']};
+const TKDEC=[['Comentar el partido del domingo','Comentar o partido do domingo'],['Preguntarle qué tal el fin de semana','Preguntarlle que tal a fin de semana'],['Hablarle del nuevo protocolo de fotocopias','Falarlle do novo protocolo de fotocopias'],['Comentar lo que ha llovido esta semana','Comentar o que choveu esta semana']];
+const TKBAD=[
+ {tk:['Recordarle que tiene dos meses de vacaciones','Lembrarlle que ten dous meses de vacacións'],mo:-6,cf:-2,r:['Mala idea. {n} te explica, con ejemplos y en voz alta, lo que es julio para un maestro.','Mala idea. {n} explícache, con exemplos e en voz alta, o que é xullo para un mestre.']},
+ {tk:['Mandarle por WhatsApp un vídeo motivacional de un coach','Mandarlle por WhatsApp un vídeo motivacional dun coach'],mo:-4,cf:-1,r:['{n} lo ha visto en el grupo de la sala de profes. Con subtítulos irónicos.','{n} viuno no grupo da sala de mestres. Con subtítulos irónicos.']},
+ {tk:['Decirle que «en la privada estaríais peor»','Dicirlle que «na privada estariades peor»'],mo:-5,cf:-2,r:['{n} no contesta. Mañana lo sabrá todo el claustro.','{n} non contesta. Mañá saberao todo o claustro.']},
+ {tk:['Hablarle de resiliencia durante veinte minutos','Falarlle de resiliencia durante vinte minutos'],mo:-4,cf:0,r:['A los cinco minutos {n} ya estaba corrigiendo cuadernos debajo de la mesa.','Aos cinco minutos {n} xa estaba corrixindo cadernos debaixo da mesa.']}];
+const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const tcFirst=x=>x.n.split(' ')[0];
+const tcG=(x,m,f)=>GEN[x.id]==='m'?m:f;
+const tcRoom=x=>x.id==='ef'?'gym':x.r&&RM[x.r]?x.r:RM[x.id]?x.id:null;
+const tcHash=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h};
+function thoughts(x){
+ const L=[],A=(k,pr,th,tk,fx)=>L.push({k,pr,th,tk,fx}),q=s=>String(s).replace(/«|»/g,'');
+ if(x.st==='baja')return[{k:'baja',pr:100,th:['De baja. Si le llamas, que sea para desearle que se mejore, no para preguntarle dónde están las fichas.','De baixa. Se o chamas, que sexa para desexarlle que mellore, non para preguntarlle onde están as fichas.']}];
+ if(x.mood<25)A('quema',95,['Está a un correo electrónico de pedir la baja. Lleva tres días mirando la web de MUFACE.','Está a un correo electrónico de pedir a baixa. Leva tres días mirando a web de MUFACE.'],
+  ['Ofrecerle una hora libre y un café de verdad, no de máquina','Ofrecerlle unha hora libre e un café de verdade, non de máquina'],{mo:15,e:-4});
+ const hs=(x.hist||[]).filter(h=>S.day-h.d<=3&&!h.ok);
+ const neg=hs.filter(h=>h.v<=-3).sort((a,b)=>a.v-b.v)[0];
+ if(neg)A('dec',78+Math.min(15,-neg.v),[`Sigue dándole vueltas a lo de «${q(neg.w[0])}». En la sala de profes ya lo ha contado tres veces.`,`Segue dándolle voltas ao de «${q(neg.w[1])}». Na sala de mestres xa o contou tres veces.`],
+  ['Explicarle con calma por qué tomaste esa decisión','Explicarlle con calma por que tomaches esa decisión'],{mo:10,cf:3,cb:()=>{neg.ok=1}});
+ if(bibDuty()===x&&S.day<DAYS.length)A('bib',70,['Esta semana le toca la biblioteca de 15 a 16. Ya ha calculado que son cinco horas que no le paga nadie.','Esta semana tócalle a biblioteca de 15 a 16. Xa calculou que son cinco horas que non lle paga ninguén.'],
+  ['Agradecerle la guardia y llevarle galletas a la biblioteca','Agradecerlle a garda e levarlle galletas á biblioteca'],{mo:11,m:-4,lg:['Galletas para la biblioteca','Galletas para a biblioteca']});
+ if(cfv(x.id)<=30)A('cf',66,['No se fía de Dirección. Cuando entras en la sala de profes, cambia de tema.','Non se fía de Dirección. Cando entras na sala de mestres, cambia de tema.'],
+  [tcG(x,'Escucharlo sin mirar el móvil ni una vez','Escucharla sin mirar el móvil ni una vez'),tcG(x,'Escoitalo sen mirar o móbil nin unha vez','Escoitala sen mirar o móbil nin unha vez')],{mo:7,cf:6});
+ const rz=tcRoom(x),rs=rz&&S.rooms[rz];
+ if(rs&&rs.temp<17)A('frio',62,[`En su aula hay ${rs.temp.toFixed(0)} °C. Da clase con el abrigo puesto y los niños escriben con guantes.`,`Na súa aula hai ${rs.temp.toFixed(0)} °C. Dá clase co abrigo posto e os nenos escriben con luvas.`],
+  ['Prometerle que hoy mismo miras la caldera','Prometerlle que hoxe mesmo miras a caldeira'],{mo:9});
+ const inc=rz&&openInc().find(i=>i.room===rz&&i.st==='open');
+ if(inc)A('inc',58,[`Espera que alguien arregle lo de «${lc(INCM[inc.type].n[0])}». Ya ha avisado dos veces y está a punto de hacer un cartel.`,`Espera que alguén arranxe o de «${lc(INCM[inc.type].n[1])}». Xa avisou dúas veces e está a piques de facer un cartel.`],
+  ['Contarle cuándo vendrán a arreglarlo','Contarlle cando virán arranxalo'],{mo:8});
+ const unc=S.teachers.find(y=>y!==x&&y.st==='baja'&&!y.hasSub&&!y.dirCover);
+ if(unc)A('guard',55,[`Con la baja de ${tcFirst(unc)} sin cubrir, las guardias le están comiendo las horas de preparar clase.`,`Coa baixa de ${tcFirst(unc)} sen cubrir, as gardas estanlle comendo as horas de preparar clase.`],
+  ['Contarle que ya has reclamado el sustituto a Jefatura','Contarlle que xa reclamaches o substituto á Xefatura'],{mo:9});
+ if(rs&&rs.dirt>60)A('suc',50,['Su aula parece el día después de un cumpleaños: hay plastilina en sitios que no sabía que existían.','A súa aula parece o día despois dun aniversario: hai plastilina en sitios que non sabía que existían.'],
+  ['Decirle que hablarás con el Concello por la limpieza','Dicirlle que falarás co Concello pola limpeza'],{mo:8});
+ if(x.jefa&&S.papers.filter(d=>!d.done||d.done<d.u).length>=3)A('pap',52,['Tiene la mesa llena de papeles de la Consellería. Dice que los sellos ya le hablan.','Ten a mesa chea de papeis da Consellería. Di que os selos xa lle falan.'],
+  ['Decirle que esta semana sellas tú','Dicirlle que esta semana selas ti'],{mo:10,e:-3});
+ if(x.id===TIC&&(S.day-(S.webD??-99)<=3||ticBusy()))A('tic',50,['Le han vuelto a pedir cosas de informática. Es maestro de Educación Física y empieza a recordarlo en voz alta.','Pedíronlle outra vez cousas de informática. É mestre de Educación Física e empeza a lembralo en voz alta.'],
+  ['Reconocerle delante del claustro su trabajo de coordinador TIC','Recoñecerlle diante do claustro o seu traballo de coordinador TIC'],{mo:10,cf:2});
+ const TR={
+  quem:[[`Quedan ${Math.max(1,DAYS.length-S.day)} días lectivos para Navidad. Lo sabe porque los tacha cada mañana en el calendario.`,`Quedan ${Math.max(1,DAYS.length-S.day)} días lectivos para o Nadal. Sábeo porque os risca cada mañá no calendario.`],['Recordarle por qué se hizo maestro','Lembrarlle por que se fixo mestre'],{mo:10}],
+  pai:[['Ha dormido cuatro horas. Ayer corrigió con el bebé en brazos y le puso un siete a una mancha de papilla.','Durmiu catro horas. Onte corrixiu co bebé no colo e púxolle un sete a unha mancha de papilla.'],['Librarle esta semana de la guardia de patio','Liberalo esta semana da garda de patio'],{mo:12,oth:2}],
+  nova:[['Se pregunta si hizo bien en elegir este cole. Todavía no sabe dónde está la llave del armario de las tizas.','Pregúntase se fixo ben en escoller este cole. Aínda non sabe onde está a chave do armario do xiz.'],['Decirle que lo está haciendo muy bien (y enseñarle dónde está la llave)','Dicirlle que o está facendo moi ben (e ensinarlle onde está a chave)'],{mo:10}],
+  vet:[['Ha visto pasar tres leyes educativas y cinco directores. Está esperando a ver cuánto duras tú.','Viu pasar tres leis educativas e cinco directores. Está esperando a ver canto duras ti.'],['Pedirle consejo, aunque ya sepas lo que te va a decir','Pedirlle consello, aínda que xa saibas o que che vai dicir'],{mo:9,cf:2}],
+  ent:[['Tiene un proyecto nuevo: un huerto vertical con sensores. Solo necesita dinero, tiempo y que nadie le diga que no.','Ten un proxecto novo: unha horta vertical con sensores. Só precisa cartos, tempo e que ninguén lle diga que non.'],['Escuchar el proyecto entero y prometer estudiarlo','Escoitar o proxecto enteiro e prometer estudalo'],{mo:10,e:-2}],
+  sind:[['Está repasando el DOG por si alguna guardia de este mes no cuadra con la normativa.','Está repasando o DOG por se algunha garda deste mes non cadra coa normativa.'],['Darle la razón en lo del horario (en lo que la tenga)','Darlle a razón no do horario (no que a teña)'],{mo:9,cf:3}],
+  gai:[['Quiere montar una banda de gaitas para el festival de Navidad. Ya ha comprado veintidós flautas con su dinero.','Quere montar unha banda de gaitas para o festival de Nadal. Xa mercou vinte e dúas frautas co seu diñeiro.'],['Dejarle ensayar en el gimnasio los viernes','Deixarlle ensaiar no ximnasio os venres'],{mo:10,oth2:{ef:-2}}],
+  pt:[['Ha rehecho el horario de apoyos por cuarta vez. La hoja de cálculo ya tiene una pestaña que se llama «NO TOCAR».','Refixo o horario de apoios por cuarta vez. A folla de cálculo xa ten unha lapela que se chama «NON TOCAR».'],['Defender su horario de apoyos delante de las tutorías','Defender o seu horario de apoios diante das titorías'],{mo:10}],
+  rel:[['Se ha apuntado a la comisión de Navidad, a la de convivencia y a la del huerto. En ninguna le han preguntado si quería.','Apuntouse á comisión de Nadal, á de convivencia e á da horta. En ningunha lle preguntaron se quería.'],['Agradecerle que siempre se apunte, sin peros','Agradecerlle que sempre se apunte, sen peros'],{mo:11}],
+  ori:[['Tres centros, dos días aquí y un coche con 300.000 km. Hoy ha comido en un semáforo.','Tres centros, dous días aquí e un coche con 300.000 km. Hoxe comeu nun semáforo.'],['Guardarle un hueco en el aparcamiento junto a la puerta','Gardarlle un oco no aparcadoiro xunto á porta'],{mo:9}]};
+ if(x.tr==='pai'&&GEN[x.id]==='f')TR.pai[1]=['Librarla esta semana de la guardia de patio','Liberala esta semana da garda de patio'];
+ const tr=TR[x.tr];if(tr)A('tr',30,tr[0],tr[1],tr[2]);
+ const pos=hs.filter(h=>h.v>=4).sort((a,b)=>b.v-a.v)[0];
+ if(pos)A('pos',36,[`Sigue de buen humor por lo de «${q(pos.w[0])}». Hasta ha traído bizcocho.`,`Segue de bo humor polo de «${q(pos.w[1])}». Mesmo trouxo biscoito.`],
+  ['Darle las gracias por el bizcocho y no estropearlo','Darlle as grazas polo biscoito e non estragalo'],{mo:6,cb:()=>{pos.ok=1}});
+ if(x.mood>=78)A('fel',40,['Hoy está de buen humor: ha llegado a decir que el claustro del martes «no estuvo tan mal».','Hoxe está de bo humor: chegou a dicir que o claustro do martes «non estivo tan mal».'],
+  ['Aprovechar para pedirle que te eche una mano con los papeles','Aproveitar para pedirlle que che bote unha man cos papeis'],{mo:-4,e:8});
+ return L.sort((a,b)=>b.pr-a.pr)}
+function tcOps(x){const T=thoughts(x);if(!T.length||!T[0].tk)return[];const h=tcHash(x.id+S.day);
+ const o=[{k:'main',t:T[0]}],sec=T.slice(1).find(q=>q.tk);
+ o.push(sec?{k:'sec',t:sec}:{k:'dec',t:{tk:TKDEC[h%TKDEC.length]}});
+ o.push({k:'bad',t:TKBAD[(h>>3)%TKBAD.length]});
+ const r=h%6,ord=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]][r];return ord.map(i=>o[i])}
+function tcApply(x,fx,mul){if(!fx)return;moodAdd(x,fx.mo*(fx.mo>0?mul:1));if(fx.cf)cfAdd(x.id,Math.round(fx.cf*mul));if(fx.e)S.energy=clamp(S.energy+fx.e);if(fx.m){S.money+=fx.m;addLog(fx.lg||['Charla','Charla'],fx.m)}
+ if(fx.oth){const P=S.teachers.filter(y=>y!==x&&y.st==='ok'&&y.id!=='ori');for(let k=0;k<fx.oth&&P.length;k++)moodAdd(P.splice(tcHash(x.id+k+S.day)%P.length,1)[0],-2)}
+ if(fx.oth2)for(const k in fx.oth2){const y=teacher(k);if(y&&y!==x)moodAdd(y,fx.oth2[k])}
+ if(fx.cb)fx.cb()}
+let tcRes=null;
+function tcTalk(id,i){const x=teacher(id);if(!x||x.talk===S.day||x.st==='baja')return;if(S.energy<8){toast(t('tired'),'bad');return}if(S.min+20>dayEnd()-1){toast(t('lateDay'),'bad');return}
+ const o=tcOps(x)[i];if(!o)return;const pw=WHY;WHY=null;
+ x.talk=S.day;S.energy=clamp(S.energy-8);S.min+=20;S.clock+=20;const m0=x.mood;let r;
+ if(o.k==='main'){tcApply(x,o.t.fx,1);r=TKL.good}else if(o.k==='sec'){tcApply(x,o.t.fx,.55);r=TKL.part}else if(o.k==='dec'){moodAdd(x,2);r=TKL.dec}else{moodAdd(x,o.t.mo);if(o.t.cf)cfAdd(x.id,o.t.cf);r=o.t.r}
+ WHY=pw;const d=x.mood-m0;tcRes={id,r,ok:d>0?1:d<0?-1:0};sfx(d>0?'good':'bad');openTeacher(id);refreshUI(true)}
+function openTeacher(id){const x=teacher(id);if(!x)return;
+ if(tcRes&&tcRes.id!==id)tcRes=null;modalOpen={type:'tch',id};
+ const T=thoughts(x),ops=tcOps(x),nm=tcFirst(x),role=x.r&&x.r!=='gym'?`${t('teacher')} · ${tx(RM[x.r].n)}`:tx(ROLE[x.id]),res=tcRes;
+ const bar=`<div class="tcmd"><span>${tx(TKL.mood)}</span><div class="pb"><i style="width:${Math.round(x.mood)}%;background:${x.mood<35?'var(--co)':x.mood<60?'var(--y)':'var(--ok)'}"></i></div><b>${Math.round(x.mood)}</b></div>`;
+ const why=x.st==='baja'?TKL.leave:x.talk===S.day?TKL.done:null;
+ $('memo').innerHTML=`<div class="mh">${PIMG[x.id]?`<img class="pt im" src="${PIMG[x.id]}" alt="">`:AVC(x.id)}<div><span class="who" style="background:#8fd3ff">${role}${x.id===TIC?' · '+t('ticRole'):''}${x.jefa?(lang==='gl'?' · Xefa de estudos':' · Jefa de estudios'):''}</span>
+ <h3>${x.n}</h3><small class="tctr">${tx(TRAIT[x.tr])}</small></div></div>
+ <div class="tcch">${catRow(x)}${cfChip(x.id)}${bibDuty()===x?`<small class="cfc b">${t('bibC')}</small>`:''}</div>${bar}
+ <div class="think"><b>💭 ${tx(TKL.think)}</b><p>${tx(T[0].th)}</p>${T.slice(1,3).map(q=>`<small>· ${tx(q.th)}</small>`).join('')}</div>
+ ${res?`<div class="tcres ${res.ok>0?'u':res.ok<0?'d':''}">${tx(res.r).replace(/\{n\}/g,nm)}</div>`:''}
+ ${why?(res?'':`<p class="tcno">${tx(why)}</p>`):`<h4 class="tch4">${tx(TKL.talkH)}</h4>${ops.map((o,i)=>`<button class="op" data-act="ttalk" data-v="${x.id}" data-i="${i}">${tx(o.t.tk)}</button>`).join('')}`}
+ <button class="lat" data-act="mclose">${tx(TKL.back)}</button>`;
+ showModal()}
+/* toque sobre un docente dibujado en la vista del cole */
+function teacherAt(ev){if(!S)return null;const r=cv.getBoundingClientRect(),sc=r.width/W,x=(ev.clientX-r.left)/sc,y=(ev.clientY-r.top)/sc,tol=Math.max(5,12/sc);let best=null,bd=1e9;
+ for(const t0 of S.teachers){if(t0.st!=='ok')continue;const p=TPOS[t0.id];if(!p)continue;const cx=p.x+2.5;if(Math.abs(x-cx)>tol||y<p.y-tol*.6||y>p.y+29+tol*.4)continue;const d=Math.abs(x-cx)+Math.abs(y-(p.y+14))*.5;if(d<bd){bd=d;best=t0}}
+ return best}
+function nearAlert(ev){const r=cv.getBoundingClientRect(),sc=r.width/W,x=(ev.clientX-r.left)/sc,y=(ev.clientY-r.top)/sc,k=cv.clientWidth<760?1.6:1;
+ const pts=openInc().filter(i=>i.st==='open').map(i=>RM[i.room]).filter(Boolean).map(q=>[q.x+q.w-11,q.y+13]);if(burUrg().length){const d=RM.dir;pts.push([d.x+d.w-11,d.y+13])}
+ return pts.some(([px,py])=>Math.hypot(x-px,y-py)<9*k)}
+/* burbuja de pensamiento sobre los docentes con el ánimo por los suelos */
+function drawThink(ts){if(!S)return;for(const x of S.teachers){if(x.st!=='ok'||x.mood>=40||x.talk===S.day||EMO[x.id])continue;const p=TPOS[x.id];if(!p)continue;
+ const cx=p.x+6.5,cy=p.y-5+Math.sin(ts*2+x.id.length)*.6;ctx.save();ctx.imageSmoothingEnabled=true;ctx.globalAlpha=.92;ctx.fillStyle='#fff';ctx.strokeStyle='#2a1a10';ctx.lineWidth=.45;
+ ctx.beginPath();ctx.ellipse(cx,cy,4.6,3.2,0,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(cx-3.6,cy+3.6,.9,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(cx-5,cy+5.2,.55,0,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#c33d2e';for(let k=-1;k<=1;k++){ctx.beginPath();ctx.arc(cx+k*1.6,cy,.55,0,7);ctx.fill()}ctx.restore()}}
+
 function closeModal(){$('modal').hidden=true;modalOpen=null;if(modalPause){speed=modalPause.sp;ff=modalPause.ff;modalPause=null;if(S&&!S.over)refreshUI()}}
 /* ===== sonido: música suave y efectos, generados con Web Audio (sin archivos) ===== */
 const SND={ctx:null,mg:null,sg:null,on:false,next:0,bar:0,tm:null,last:{},lastAny:0,
@@ -2318,7 +2435,7 @@ function renderFinal(){
 /* ===== acciones ===== */
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
- if(a==='lang'){lang=v;try{localStorage.setItem('coleTycoon.lang',v)}catch(er){}buildStatic();if(S)refreshUI(true);if(!started||ovMode==='intro'&&!$('ov').hidden)intro();else if(!$('ov').hidden&&ovMode==='menu')menu(true);else if(!$('ov').hidden&&ovMode==='guia')guia();else if(!$('ov').hidden&&ovMode==='dirpick')dirPick();else if(!$('ov').hidden&&ovMode.startsWith('over:'))renderOver(ovMode.slice(5));else if(!$('ov').hidden&&ovMode==='final')renderFinal();else if(modalOpen){const mo=modalOpen;closeModal();mo.type==='card'?openCard(mo.uid):showInc(mo.uid)}return}
+ if(a==='lang'){lang=v;try{localStorage.setItem('coleTycoon.lang',v)}catch(er){}buildStatic();if(S)refreshUI(true);if(!started||ovMode==='intro'&&!$('ov').hidden)intro();else if(!$('ov').hidden&&ovMode==='menu')menu(true);else if(!$('ov').hidden&&ovMode==='guia')guia();else if(!$('ov').hidden&&ovMode==='dirpick')dirPick();else if(!$('ov').hidden&&ovMode.startsWith('over:'))renderOver(ovMode.slice(5));else if(!$('ov').hidden&&ovMode==='final')renderFinal();else if(modalOpen){const mo=modalOpen;closeModal();mo.type==='card'?openCard(mo.uid):mo.type==='tch'?openTeacher(mo.id):showInc(mo.uid)}return}
  if(a==='start'){if((ovMode==='menu'||(ovMode==='intro'&&hasSave()))&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=t('sure');return}dirPick();return}
  if(a==='back'){intro();return}
  if(a==='dirp'){newGame(v);started=true;speed=1;ovMode='';$('ov').hidden=true;refreshUI(true);return}
@@ -2349,7 +2466,8 @@ document.addEventListener('click',e=>{
   S.energy=clamp(S.energy-2);S.min+=10;S.clock+=10;d.done++;sfx('stamp');b.animate&&b.animate([{transform:'scale(.92) rotate(-2deg)'},{transform:'none'}],{duration:160});
   if(d.done>=d.u){d.done=d.u;docDone(d)}refreshUI(true);return}
  if(a==='deleg'){const d=S.papers.find(x=>x.id===+v);if(!d)return;d.done=Math.min(d.u,d.done+Math.ceil((d.u-d.done)/2));moodAdd(teacher('p2'),-8);if(d.done>=d.u)docDone(d);refreshUI(true);return}
- if(a==='talk'){const x=teacher(v);if(!x||x.talk===S.day)return;if(S.energy<8){toast(t('tired'),'bad');return}if(S.min+20>dayEnd()-1){toast(t('lateDay'),'bad');return}x.talk=S.day;S.energy=clamp(S.energy-8);moodAdd(x,9);S.min+=20;S.clock+=20;refreshUI(true);return}
+ if(a==='talk'){tcRes=null;openTeacher(v);return}
+ if(a==='ttalk'){tcTalk(v,+b.dataset.i);return}
  if(a==='bfast'){const wk=Math.floor(S.day/5);if(S.bfast===wk)return;S.bfast=wk;S.money-=60;addLog(['Desayuno de claustro','Almorzo de claustro'],-60);S.teachers.forEach(x=>moodAdd(x,4));refreshUI(true);return}
  if(a==='news'){const tc=teacher(TIC);if(S.day-(S.webD??-99)<4||!tc||tc.st!=='ok')return;if(S.energy<2){toast(t('tired'),'bad');return}S.webD=S.day;S.energy=clamp(S.energy-2);S.fam=clamp(S.fam+3);moodAdd(tc,-5);cfAdd(TIC,-1);refreshUI(true);return}
  if(a==='prov'){const c=b.dataset.c,mk=pd(DAYS[S.day]).getMonth();if(S.provCh[c]===mk)return;S.prov[c]=v;S.provCh[c]=mk;if(c==='limp'){}toast(`${t(c)}: ${prov(c).n}`,'good');refreshUI(true);return}
@@ -2371,11 +2489,12 @@ document.addEventListener('keydown',e=>{
 });
 /* lienzo: tooltip y clic */
 function roomAt(ev){const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,y=(ev.clientY-r.top)/r.height*H;return ROOMS.find(q=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h)}
-cv.addEventListener('mousemove',ev=>{if(!S||matchMedia('(hover:none)').matches)return;const r=roomAt(ev);hover=r?r.id:null;showTip(r,ev)});
+cv.addEventListener('mousemove',ev=>{if(!S||matchMedia('(hover:none)').matches)return;const tc=teacherAt(ev);if(tc){hover=null;tchTip(tc,ev);return}const r=roomAt(ev);hover=r?r.id:null;showTip(r,ev)});
+function tchTip(x,ev){const tip=$('tip');tip.innerHTML=`<b>${x.n}</b>💭 ${tx(TKL.hint)}`;const sr=cv.parentElement.getBoundingClientRect();let px=ev.clientX-sr.left+14,py=ev.clientY-sr.top+14;tip.style.display='block';if(px+tip.offsetWidth>sr.width)px=ev.clientX-sr.left-tip.offsetWidth-10;tip.style.left=Math.max(4,px)+'px';tip.style.top=Math.max(4,py)+'px'}
 cv.addEventListener('mouseleave',()=>{hover=null;$('tip').style.display='none'});
 $('cvw').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=$('cvw').getBoundingClientRect();PLX.mouse=true;PLX.tx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);PLX.ty=clamp((e.clientY-r.top)/r.height*2-1,-1,1)});
 $('cvw').addEventListener('pointerleave',()=>{PLX.mouse=false});
-cv.addEventListener('click',ev=>{if(dragMoved){dragMoved=false;return}if(!S||!started)return;const r=roomAt(ev);if(!r)return;hover=r.id;$('tip').style.display='none';const oi=openInc().find(q=>q.room===r.id&&q.st==='open');if(oi){showInc(oi.uid);return}if(r.id==='dir'&&burUrg().length){renderSheet('bur');return}renderSheet('room:'+r.id)});
+cv.addEventListener('click',ev=>{if(dragMoved){dragMoved=false;return}if(!S||!started)return;{const tc=!nearAlert(ev)&&teacherAt(ev);if(tc){$('tip').style.display='none';tcRes=null;openTeacher(tc.id);return}}const r=roomAt(ev);if(!r)return;hover=r.id;$('tip').style.display='none';const oi=openInc().find(q=>q.room===r.id&&q.st==='open');if(oi){showInc(oi.uid);return}if(r.id==='dir'&&burUrg().length){renderSheet('bur');return}renderSheet('room:'+r.id)});
 function showTip(r,ev){const tip=$('tip');if(!r){tip.style.display='none';return}
  const rs=S.rooms[r.id],inc=openInc().filter(i=>i.room===r.id);const tch=CLASSES.includes(r.id)?teacher(r.id):r.id==='gym'||r.id==='tic'?teacher('ef'):['ing','mus','pt','ori'].includes(r.id)?teacher(r.id):null;
  tip.innerHTML=`<b>${tx(r.n)}</b>${r.kids?r.kids+' '+t('kids')+'<br>':''}${tch?`${t('teacher')}: ${tch.n}${tch.st==='baja'?' ('+t('onleave')+')':''}<br>`:''}${t('temp')}: ${rs.temp.toFixed(1)} °C · ${t('dirt')}: ${Math.round(rs.dirt)} %${inc.length?'<br><span style="color:#ff8b7b">'+inc.map(i=>tx(INCM[i.type].n)).join(', ')+'</span>':''}`;
