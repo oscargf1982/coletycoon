@@ -1,6 +1,6 @@
 /* Cole Tycoon: service worker para jugar sin conexión.
    Cambia VERSION cada vez que se publique una versión nueva del juego. */
-const VERSION = 'cole-2026-12-16-horizontal-2';
+const VERSION = 'cole-2026-12-16-horizontal-3';
 const CORE = [
   './img/insp.webp',
   './img/coc.webp',

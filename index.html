@@ -2610,12 +2610,12 @@ sndBtn();
  const bk=document.createElement('div');bk.className='lsBk';bk.hidden=true;document.body.appendChild(bk);
  const ab=document.createElement('button');ab.className='lsAv';ab.setAttribute('aria-label','Avisos');
  ab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><em></em>';
- const els=[document.querySelector('.bar'),$('stats'),document.querySelector('.tools'),$('nav')];
+ const els=[document.querySelector('.bar'),$('stats'),document.querySelector('.tools'),$('nav'),document.querySelector('.right')];
  const mk=els.map(e=>{const m=document.createComment('ls');e.parentNode.insertBefore(m,e);return m});
  const drw=o=>{document.body.classList.toggle('lsav',o);bk.hidden=!o};
  let was=null;
  function lsApply(){const on=LSQ.matches;if(on===was)return;was=on;document.body.classList.toggle('ls',on);
-  if(on){L.append(els[0],els[1],els[2]);R.append(els[3],ab)}else{els.forEach((e,i)=>mk[i].after(e));ab.remove();drw(false)}
+  if(on){L.append(els[0],els[1],els[2]);R.append(els[3],ab);document.body.insertBefore(els[4],bk)}else{els.forEach((e,i)=>mk[i].after(e));ab.remove();drw(false)}
   zl=on?0:(matchMedia('(max-width:760px)').matches?1:0);applyZoom(true);hdrOff()}
  ab.addEventListener('click',()=>{const o=!document.body.classList.contains('lsav');if(o){$('sheet').hidden=true;sheetOpen=null}drw(o)});
  bk.addEventListener('click',()=>drw(false));
