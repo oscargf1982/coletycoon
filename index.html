@@ -1314,7 +1314,11 @@ function cfv(id){return (S.cf&&S.cf[id]!=null)?S.cf[id]:(S.cf0||50)}
 function cfAdd(id,v){if(!v)return;S.cf=S.cf||{};const b=cfv(id);if(v>0&&S.dp==='nov')v*=1.5;const a=clamp(b+v);S.cf[id]=a;
  const nm=CFN[id]||((teacher(id)||{n:'?'}).n.split(' ')[0]);
  if(b>30&&a<=30)toast(nm+': '+t('cfLow'),'bad');else if(b<70&&a>=70)toast(nm+': '+t('cfHigh'),'good')}
-function moodAdd(x,v){const p=persOf(x);let k=v*(v<0?p.neg:p.pos);{const f=cfv(x.id);k*=v<0?(f>=70?.8:f<=30?1.25:1):(f<=30?.8:f>=70?1.1:1)}if(v<0&&x.tr==='sind')k-=1;x.mood=clamp(x.mood+k);emo(x,k);histAdd(x,k)}
+/* mdK: lo que sube o baja de verdad el ánimo de x (lo usan moodAdd y las cifras de los chips) */
+function mdK(x,v){const p=persOf(x);let k=v*(v<0?p.neg:p.pos);{const f=cfv(x.id);k*=v<0?(f>=70?.8:f<=30?1.25:1):(f<=30?.8:f>=70?1.1:1)}if(v<0&&x.tr==='sind')k-=1;return k}
+const sgn=v=>{const r=Math.round(v);const a=r?Math.abs(r):Math.abs(Math.round(v*10)/10).toLocaleString('es-ES');return (v>0?'+':'−')+a};
+const cfK=v=>v>0&&S&&S.dp==='nov'?v*1.5:v;
+function moodAdd(x,v){const k=mdK(x,v);x.mood=clamp(x.mood+k);emo(x,k);histAdd(x,k)}
 /* memoria corta de cada docente: qué decisión le subió o le bajó el ánimo (para la tarjeta del profesor) */
 let WHY=null;
 function histAdd(x,k){if(!WHY||CARDREC||Math.abs(k)<2||!S)return;const w=WHY.map(z=>String(z).replace(/<[^>]*>/g,''));evAdd(x,'card',k,w,'w:'+w[0])}
@@ -1361,18 +1365,18 @@ function cardView(it){
 }
 const ttBoth=it=>{const L0=lang;lang='es';const a=cardView(it).tt;lang='gl';const b=cardView(it).tt;lang=L0;return[a,b]};
 function chips(fx,ctx){
- if(!fx)return '';const o=[];const ar=(v,l)=>o.push(`<span class="ch ${v>0?'u':'d'}">${l} ${v>0?'▲':'▼'}${Math.abs(v)>=6?(v>0?'▲':'▼'):''}</span>`);
+ if(!fx)return '';const o=[];const ar=(v,l)=>o.push(`<span class="ch ${v>0?'u':'d'}">${l} ${sgn(v)}</span>`);
  if(fx.m)o.push(`<span class="ch ${fx.m>0?'u':'d'}">${fx.m>0?'+':'−'}${fmt(Math.abs(fx.m))} €</span>`);
  if(fx.fuel){const g=prov('gas');o.push(`<span class="ch d">−${fmt(Math.round(fx.fuel*g.c))} €</span>`)}
- if(fx.c)ar(fx.c,t('cla'));if(fx.f)ar(fx.f,t('fam'));if(fx.e)ar(fx.e,t('ene'));
- if(fx.tm)for(const k in fx.tm){const x=teacher(k==='$'?ctx&&ctx.tid:k==='@'?ctx&&ctx.tut:k);if(x)ar(fx.tm[k],x.n.split(' ')[0])}
- {const cc={};if(fx.cf)for(const k in fx.cf){const id=k==='$'?ctx&&ctx.tid:k;if(id)cc[id]=(cc[id]||0)+fx.cf[k]}if(fx.lab)cc.p6=(cc.p6||0)+fx.lab;if(fx.imp)cc.p2=(cc.p2||0)-1;if(fx.plan)cc.p2=(cc.p2||0)+1;
-  for(const id in cc){if(!cc[id])continue;const nm=CFN[id]||((teacher(id)||{n:'?'}).n.split(' ')[0]);o.push(`<span class="ch cf ${cc[id]>0?'u':'d'}">${nm} · ${t('cfS')} ${cc[id]>0?'▲':'▼'}</span>`)}}
+ if(fx.c&&S&&S.teachers.length)ar(S.teachers.reduce((a,x)=>a+mdK(x,fx.c),0)/S.teachers.length,t('cla'));if(fx.f)ar(fx.f,t('fam'));if(fx.e)ar(fx.e,t('ene'));
+ if(fx.tm)for(const k in fx.tm){const x=teacher(k==='$'?ctx&&ctx.tid:k==='@'?ctx&&ctx.tut:k);if(x)ar(mdK(x,fx.tm[k]),x.n.split(' ')[0])}
+ {/* confianza: mismas cuentas que applyFx0 y cfAdd */const cc={},ad=(id,v)=>{if(id&&v)cc[id]=(cc[id]||0)+cfK(v)};if(fx.tm)for(const k in fx.tm){const x=teacher(k==='$'?ctx&&ctx.tid:k==='@'?ctx&&ctx.tut:k);if(x&&Math.abs(fx.tm[k])>=6)ad(x.id,fx.tm[k]>0?2:-2)}if(fx.cf)for(const k in fx.cf)ad(k==='$'?ctx&&ctx.tid:k,fx.cf[k]);if(fx.lab)ad('p6',fx.lab*5);if(fx.imp)ad('p2',S&&S.dp==='vet'?-6:-4);if(fx.plan)ad('p2',3);if(fx.sty&&fx.sty.w)ad('p6',-3*fx.sty.w);
+  for(const id in cc){if(!cc[id])continue;const nm=CFN[id]||((teacher(id)||{n:'?'}).n.split(' ')[0]);o.push(`<span class="ch cf ${cc[id]>0?'u':'d'}">${nm} · ${t('cfS')} ${sgn(cc[id])}</span>`)}}
  if(fx.concH)o.push(`<span class="ch ${fx.concH>0?'d':'u'}">${t('concH')} ${fx.concH>0?'+':''}${fx.concH}</span>`);
  if(fx.anpaH)o.push(`<span class="ch ${fx.anpaH>0?'d':'u'}">${t('anpaH')} ${fx.anpaH>0?'+':''}${fx.anpaH}</span>`);
  if(fx.xunH)o.push(`<span class="ch ${fx.xunH>0?'d':'u'}">${t('xunH')} ${fx.xunH>0?'+':''}${fx.xunH}</span>`);
- if(fx.limpMad)o.push(`<span class="ch d">${t('limp')} ▼</span>`);
- if(fx.lten)o.push(`<span class="ch ${fx.lten>0?'d':'u'}">${t('lten')} ${fx.lten>0?'▲':'▼'}${Math.abs(fx.lten)>=25?(fx.lten>0?'▲':'▼'):''}</span>`);
+ if(fx.limpMad)o.push(`<span class="ch d">${t('limp')} ▼ · ${fx.limpMad} ${t('days')}</span>`);
+ if(fx.lten)o.push(`<span class="ch ${fx.lten>0?'d':'u'}">${t('lten')} ${sgn(fx.lten)}</span>`);
  if(fx.huelga==='ext')o.push(`<span class="ch d">${t('hExtD')}</span>`);
  if(fx.p)o.push(`<span class="ch">${t('paper')} +${fx.p.u}</span>`);
  if(fx.fn==='xunReq')o.push(`<span class="ch">${t('paper')} +5</span>`);
@@ -1380,15 +1384,15 @@ function chips(fx,ctx){
  if(fx.cbusy)o.push(`<span class="ch">Manolo: ${fx.cbusy} ${t('days')}</span>`);
  if(fx.consH)o.push(`<span class="ch ${fx.consH>0?'d':'u'}">${t('consH')} ${fx.consH>0?'+':''}${fx.consH}</span>`);
  if(fx.cold)o.push(`<span class="ch d">${lang==='gl'?'Aulas frías':'Aulas frías'}</span>`);
- if(fx.dirC)o.push(`<span class="ch d">${t('ene')} ▼▼ ${t('daily')}</span>`);
+ if(fx.dirC)o.push(`<span class="ch d">${t('ene')} −12 ${t('daily')}</span>`);
  const sty=fx.sty||(fx.vet?{f:Math.abs(fx.vet)/6}:null);if(sty){/* flechas calculadas con la reacción real de cada docente (persOf), para que nunca digan lo contrario de lo que pasa */
   const own=fx.tm?Object.keys(fx.tm):[],tl=(S&&S.teachers)||[];const av=k=>{const L=tl.filter(x=>CATS[x.id]&&CATS[x.id][2]===k&&!own.includes(x.id));return L.length?L.reduce((a,x)=>{const p=persOf(x);return a+(sty.i||0)*p.i+(sty.t||0)*p.t+(sty.f||0)*p.f+(sty.p&&x.r&&x.r!=='gym'?sty.p*p.p:0)},0)/L.length:0};
-  [[av('i'),CATX.innP],[av('t'),CATX.traP]].filter(z=>Math.abs(z[0])>=.5).sort((a,b)=>b[0]-a[0]).forEach(([v,l])=>o.push(`<span class="ch ${v>0?'u':'d'}">${tx(l)} ${v>0?'▲':'▼'}${Math.abs(v)>=3?(v>0?'▲':'▼'):''}</span>`));
-  if(sty.w)o.push(`<span class="ch d">${tx(CATX.defP)} ${sty.w>=.75?'▼▼':'▼'}</span>`)}
+  [[av('i'),CATX.innP],[av('t'),CATX.traP]].filter(z=>Math.abs(z[0])>=.5).sort((a,b)=>b[0]-a[0]).forEach(([v,l])=>o.push(`<span class="ch ${v>0?'u':'d'}">${tx(l)} ${sgn(v)}</span>`));
+  if(sty.w){const L=tl.filter(x=>CATS[x.id]&&CATS[x.id][1]==='d'&&!own.includes(x.id)),v=L.length?L.reduce((a,x)=>a+sty.w*persOf(x).w,0)/L.length:0;if(Math.abs(v)>=.5)o.push(`<span class="ch ${v>0?'u':'d'}">${tx(CATX.defP)} ${sgn(v)}</span>`)}}
  if(fx.prize)o.push(`<span class="ch">${t('prizeCh')}</span>`);
  if(fx.menuX)o.push(`<span class="ch d">${t('menuSp')} +${fx.menuX.toFixed(2)} €${t('permenu')}</span>`);
  if(fx.insp)o.push(`<span class="ch ${fx.insp>0?'d':'u'}">${t('inspBar')} ${fx.insp>0?'+':''}${fx.insp}</span>`);
- if(fx.cov)o.push(`<span class="ch d">${fx.cov[0]} ${t('teachersW')} ▼▼</span>`);
+ if(fx.cov){const pl=((S&&S.teachers)||[]).filter(x=>x.st==='ok'&&x.id!=='mus'),v=pl.length?pl.reduce((a,x)=>a+mdK(x,fx.cov[1]),0)/pl.length:fx.cov[1];o.push(`<span class="ch d">${fx.cov[0]} ${t('teachersW')} ${sgn(v)}</span>`)}
  if(fx.min)o.push(`<span class="ch">+${fx.min} ${t('time')}</span>`);
  if(fx.rnd)o.push(`<span class="ch">${t('rnd')}</span>`);
  return o.join('');
@@ -1473,7 +1477,7 @@ function ticCover(i){const co=teacher(TIC),tut=teacher(i.room);if(i.room===teach
  const fr=staffPlan(S.min).free.map(teacher).filter(x=>x&&x.id!==TIC&&x.id!==i.room&&x.st==='ok'),pool=fr.length?fr:['ing','mus'].map(teacher).filter(x=>x&&x.st==='ok');const alt=S.teachers.filter(x=>x.st==='ok'&&x.id!==TIC&&x.id!==i.room&&!pool.includes(x));const c=pool.length?pick(pool):alt.length?pick(alt):null;i.cover=c?c.id:null;return c}
 function ticOpts(i,uid,cost,m){const co=teacher(TIC),tut=teacher(i.room),fn=x=>x.n.split(' ')[0];const off=co.st==='baja',cv=off?null:ticCover(i),own=i.room===co.r;
  const dis=off||(!own&&!cv)?'disabled style="opacity:.45"':'';
- const ch=own?`<span class="ch">${t('ownRoom')}</span><span class="ch u">${fn(co)} ▲</span>`:cv?`<span class="ch">${t('ticUD')}</span><span class="ch d">${fn(co)} ▼</span><span class="ch d">${fn(cv)} ▼</span>${tut?`<span class="ch u">${fn(tut)} ▲</span>`:''}<span class="ch">${t('injRisk')}</span>`:'';
+ const ch=own?`<span class="ch">${t('ownRoom')}</span><span class="ch u">${fn(co)} ${sgn(mdK(co,3))}</span>`:cv?`<span class="ch">${t('ticUD')}</span><span class="ch d">${fn(co)} ${sgn(mdK(co,-5))}</span><span class="ch d">${fn(cv)} ${sgn(mdK(cv,-5))}</span>${tut?`<span class="ch u">${fn(tut)} ${sgn(mdK(tut,6))}</span>`:''}<span class="ch">${t('injRisk')}</span>`:'';
  return `<button class="op" data-act="incopt" data-u="${uid}" data-v="ticU" ${dis}>${t('ticU')} (${co.n})<div class="chs">${off?`<span class="ch">${co.n} ${t('onleave')}</span>`:ch}</div></button>
  <button class="op" data-act="incopt" data-u="${uid}" data-v="man">${t('tecn')}<div class="chs"><span class="ch d">−${fmt(cost)} €</span><span class="ch">${m.n}</span><span class="ch">${m.d+1} ${t('days')}</span></div></button>
  <button class="op" data-act="incopt" data-u="${uid}" data-v="tic" ${off?'disabled style="opacity:.45"':''}>${t('ticL')}<div class="chs"><span class="ch">${off?co.n+' '+t('onleave'):t('ticLD')}</span></div></button>
@@ -1481,8 +1485,8 @@ function ticOpts(i,uid,cost,m){const co=teacher(TIC),tut=teacher(i.room),fn=x=>x
 function incFlavor(k){const F={grifo:['Plic. Plic. Plic. Toda la mañana.','Plic. Plic. Plic. Toda a mañá.'],cisterna:['Suena como una cascada. La factura del agua, también.','Soa coma unha fervenza. O recibo da auga, tamén.'],fluor:['La clase parece una discoteca de los 90.','A clase parece unha discoteca dos 90.'],pers:['Un tercio de la clase vive en penumbra.','Un terzo da clase vive en penumbra.'],puerta:['Cada corriente de aire es un portazo.','Cada corrente de aire é un portazo.'],vater:['Nadie quiere hablar de ello.','Ninguén quere falar diso.'],enchufe:['Media aula sin cargadores. Pánico.','Media aula sen cargadores. Pánico.'],pdi:['La pizarra digital vuelve a ser pizarra a secas.','O encerado dixital volve ser encerado a secas.'],horno:['Sin horno, la comida sale tibia y la cocinera, de mal humor.','Sen forno, a comida sae morna e a cociñeira, de mal humor.'],goteraGym:['Tres cubos en la pista. Fermín los usa de conos.','Tres baldes na pista. Fermín úsaos de conos.'],material:['Los balones botan como piedras y la colchoneta tiene más cinta americana que colchoneta.','Os balóns botan coma pedras e a colchoneta ten máis cinta americana ca colchoneta.'],gotera:['Hay un cubo con nombre propio: «Paquito».','Hai un balde con nome propio: «Paquiño».'],caldera:['Sin calefacción hasta nuevo aviso.','Sen calefacción ata novo aviso.']};return tx(F[k]||['',''])}
 const concOff=()=>S.day<(S.concBlock||0);
 function concPress(i,uid){if(concOff())return `<p><b>${t('concBlk')}</b> · ${S.concBlock-S.day} ${t('days')}</p>`;const h=`<span class="ch">${t('concH')}: ${Math.round(S.concH||0)} %</span>`;
- return (i.pA?'':anpaOff()?`<p><b>${t('anpaBlk')}</b> · ${S.anpaBlock-S.day} ${t('days')}</p>`:`<button class="op" data-act="press" data-u="${uid}" data-v="anpa">${t('pANPA')}<div class="chs"><span class="ch">${t('pANPAD')}</span><span class="ch d">${t('ene')} ▼</span><span class="ch d">${t('concH')} +25</span><span class="ch d">${t('anpaH')} +18</span>${h}</div></button>`)+
- (i.pP?'':`<button class="op" data-act="press" data-u="${uid}" data-v="prensa">${t('pPress')}<div class="chs"><span class="ch">${t('pPressD')}</span><span class="ch u">${t('fam')} ▲</span><span class="ch d">${t('ene')} ▼▼</span><span class="ch d">${t('concH')} +40</span>${h}</div></button>`)}
+ return (i.pA?'':anpaOff()?`<p><b>${t('anpaBlk')}</b> · ${S.anpaBlock-S.day} ${t('days')}</p>`:`<button class="op" data-act="press" data-u="${uid}" data-v="anpa">${t('pANPA')}<div class="chs"><span class="ch">${t('pANPAD')}</span><span class="ch u">${t('fam')} +1</span><span class="ch d">${t('ene')} −4</span><span class="ch d">${t('concH')} +25</span><span class="ch d">${t('anpaH')} +18</span>${h}</div></button>`)+
+ (i.pP?'':`<button class="op" data-act="press" data-u="${uid}" data-v="prensa">${t('pPress')}<div class="chs"><span class="ch">${t('pPressD')}</span><span class="ch u">${t('fam')} +2</span><span class="ch d">${t('ene')} −6</span><span class="ch d">${t('concH')} +40</span>${h}</div></button>`)}
 function pressConc(uid,v){const i=S.inc.find(x=>x.uid===uid);if(!i||i.st!=='wait'||i.via!=='conc'||concOff())return;
  const ec=v==='anpa'?4:6;if(S.energy<ec){toast(t('tired'),'bad');return}S.energy=clamp(S.energy-ec);
  if(v==='anpa'){if(i.pA||anpaOff())return;i.pA=1;i.days=Math.max(1,Math.ceil(i.days/2));S.fam=clamp(S.fam+1);S.concH=clamp((S.concH||0)+25);anpaAdd(18)}
@@ -2335,7 +2339,7 @@ function huelgaBox(){const h=S.huelga,v=Math.round(S.limpTen||0);
  if(!h)return`<div class="kv"><div><span>${t('lten')}</span><b class="${v>=50?'neg':''}">${v} %</b><div class="pb"><i style="width:${v}%;background:${v>=50?'var(--co)':'var(--y)'}"></i></div></div></div>`;
  const how=h.ext?t('hExt'):h.self?t('hSelf'):t('hNone');
  return`<div class="row" style="background:#5a2a22;flex-wrap:wrap"><div class="g"><b>${t('huelgaT')} · ${h.d} ${t('days')}</b><small>${how}</small><small>${t('huelgaD')}</small></div>${h.ext?'':`<button class="btn s" data-act="hext">${t('hExt')}</button>`}</div>`+
- (concOff()?`<p><b>${t('concBlk')}</b> · ${S.concBlock-S.day} ${t('days')}</p>`:(h.pA||anpaOff()?'':`<button class="op" data-act="hpress" data-v="anpa">${t('pANPA')}<div class="chs"><span class="ch">${t('pANPAD')}</span><span class="ch d">${t('ene')} ▼</span><span class="ch d">${t('concH')} +25</span><span class="ch d">${t('anpaH')} +18</span></div></button>`)+(h.pP?'':`<button class="op" data-act="hpress" data-v="prensa">${t('pPress')}<div class="chs"><span class="ch">${t('pPressD')}</span><span class="ch u">${t('fam')} ▲</span><span class="ch d">${t('ene')} ▼▼</span><span class="ch d">${t('concH')} +40</span></div></button>`))}
+ (concOff()?`<p><b>${t('concBlk')}</b> · ${S.concBlock-S.day} ${t('days')}</p>`:(h.pA||anpaOff()?'':`<button class="op" data-act="hpress" data-v="anpa">${t('pANPA')}<div class="chs"><span class="ch">${t('pANPAD')}</span><span class="ch u">${t('fam')} +1</span><span class="ch d">${t('ene')} −4</span><span class="ch d">${t('concH')} +25</span><span class="ch d">${t('anpaH')} +18</span></div></button>`)+(h.pP?'':`<button class="op" data-act="hpress" data-v="prensa">${t('pPress')}<div class="chs"><span class="ch">${t('pPressD')}</span><span class="ch u">${t('fam')} +2</span><span class="ch d">${t('ene')} −6</span><span class="ch d">${t('concH')} +40</span></div></button>`))}
 function renderSheet(k){
  sheetOpen=k;document.querySelectorAll('.side button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));
  const head=(ti,d)=>`<div class="sh-h"><h2>${ti}</h2><button class="ib" data-act="sclose" aria-label="${t('close')}">✕</button></div><p>${d}</p>`;
@@ -2624,7 +2628,7 @@ function guia(){ovMode='guia';$('ov').hidden=false;const L=lang==='gl';
  $('ovb').innerHTML=`<h1>${L?'Guía do claustro':'Guía del claustro'}</h1><p>${L?'Cada docente ten tres eixes: <b>veterano/novato</b>, <b>interino/definitivo</b> e <b>innovador/tradicional</b>. A combinación dálle unha personalidade que cambia como lle afectan as túas decisións.':'Cada docente tiene tres ejes: <b>veterano/novato</b>, <b>interino/definitivo</b> e <b>innovador/tradicional</b>. La combinación le da una personalidad que cambia cómo le afectan tus decisiones.'}</p>
  <ul><li>${L?'<b>Tradicionais:</b> orde e temario, pero alumnado desmotivado. As familias case non chegan a Dirección, agás por deberes ou rixidez. Non se levan ben con PT e as celebracións báixanlles o ánimo (o dobre se son veteranos).':'<b>Tradicionales:</b> orden y temario, pero alumnado desmotivado. Las familias casi no llegan a Dirección, salvo por deberes o rigidez. No se llevan bien con PT y las celebraciones les bajan el ánimo (el doble si son veteranos).'}</li>
  <li>${L?'<b>Innovadores:</b> alumnado motivado, pero aula e patio máis movidos e familias que cren que «só xogan». As celebracións súbenlles o ánimo (o dobre se son novatos).':'<b>Innovadores:</b> alumnado motivado, pero aula y patio más movidos y familias que creen que «solo juegan». Las celebraciones les suben el ánimo (el doble si son novatos).'}</li>
- <li>${L?'Os chips das cartas avisan: «Innovadores ▲ · Tradicionais ▼», «Definitivos ▼».':'Los chips de las cartas avisan: «Innovadores ▲ · Tradicionales ▼», «Definitivos ▼».'}</li></ul>
+ <li>${L?'Os chips das cartas din canto sobe ou baixa cada cousa: «Innovadores +4 · Tradicionais −2», «Rosa +3», «Paco · confianza −4».':'Los chips de las cartas dicen cuánto sube o baja cada cosa: «Innovadores +4 · Tradicionales −2», «Rosa +3», «Paco · confianza −4».'}</li></ul>
  ${S?`<h2>${L?'Confianza':'Confianza'}</h2><p>${t('cfD')}</p>`+(S.dp?`<p><b>${L?'O teu perfil':'Tu perfil'}: ${DP[S.dp][0][L?1:0]}.</b> ${DP[S.dp][1][L?1:0]}</p>`:'')+`<div class="row">${AVC('cons')}<div class="g"><b>Manolo (${L?'conserxe':'conserje'})</b>${cfBar('cons')}${consBar()}</div></div>`:''}${S?S.teachers.map(x=>`<div class="row">${AVC(x.id)}<div class="g"><b>${x.n}</b>${cfBar(x.id)}${catHTML(x)}</div></div>`).join(''):''}
  <div class="acts"><button class="btn" data-act="menuBack">${L?'Volver':'Volver'}</button></div>`;
  $('ovb').scrollTop=0}
