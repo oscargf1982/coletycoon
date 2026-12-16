@@ -216,6 +216,7 @@ body.ls #sheet .relbt{font-size:11px;line-height:1.2;min-height:26px;padding:3px
 .op .chs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .ch{font-size:12px;font-weight:800;padding:1px 7px;border-radius:5px;background:#e4ddcb;color:#3b3b32}
 .cats{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}.cat{font-size:11px;font-weight:800;padding:1px 7px;border-radius:9px;color:#fff;letter-spacing:.2px}.cat-v{background:#7a5a3a}.cat-n{background:#4f8a5b}.cat-d{background:#3d5a80}.cat-i{background:#b0662b}.cat-I{background:#8a3f8f}.cat-t{background:#6b6b5e}.row small.rx{font-size:11.5px}.row b.pn{display:inline}
+.mrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:-4px 0 8px;font-size:12.5px;font-weight:800}.mrow>b{color:#4c544f;font-weight:800}.mtag{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1.5px solid #1d2522;border-radius:9px;padding:1px 8px}.mtag>i{display:block;width:32px;height:6px;border-radius:3px;background:#e4ddcb;overflow:hidden}.mtag>i>i{display:block;height:100%}.mtag small{font-weight:700;color:#7a1c0c}
 .ch.u{background:#cdeed3;color:#14532d}.ch.d{background:#ffd5cc;color:#7a1c0c}
 .think{background:#fff;border:2px solid #1d2522;border-radius:16px;padding:10px 12px;margin:10px 0 6px;position:relative}.think b{font-size:13px;color:#4c544f}.think p{margin:4px 0 2px!important;font-size:16px;font-weight:700}.think small{display:block;font-size:13px;color:#4c544f;margin-top:3px}
 .tctr{display:block;font-style:italic;color:#4c544f;font-size:13px;line-height:1.25}.tcch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tcch .cfc{margin-top:0}
@@ -323,7 +324,7 @@ body.ls .memo.m2 .mcol>*{grid-column:1/-1}
 body.ls .memo.m2 .mcol>.op{grid-column:auto;margin:0}
 body.ls .memo.m2 .mcol>.op:only-of-type,body.ls .memo.m2 .mcol>.op:last-of-type:nth-of-type(odd){grid-column:1/-1}
 body.ls .memo.mi .mcol>.op{grid-column:1/-1}
-body.ls .memo.m2 .mcol>p,body.ls .memo.m2 .mcol>h3,body.ls .memo.m2 .mcol>h4,body.ls .memo.m2 .mcol>.think{margin:0}
+body.ls .memo.m2 .mcol>.mrow{margin:0}body.ls .memo.m2 .mcol>p,body.ls .memo.m2 .mcol>h3,body.ls .memo.m2 .mcol>h4,body.ls .memo.m2 .mcol>.think{margin:0}
 body.ls .memo.m2 .think{padding:7px 10px}body.ls .memo .think p{font-size:14px}body.ls .memo .think small{font-size:12px}
 body.ls .memo h3{font-size:19px;margin:6px 0 4px}body.ls .memo p{font-size:14px;margin-bottom:8px}
 body.ls .op{padding:7px 10px;margin-top:6px;font-size:13.5px;line-height:1.3}body.ls .op .chs{margin-top:4px}body.ls .ch{font-size:11px}
@@ -1400,7 +1401,7 @@ function openCard(uid){
  if(c.urg&&!it.seen)sfx('urgent');modalOpen={type:'card',uid};it.seen=true;
  const pk=c.pp||it.ctx.tid||(c.id in CPORT?CPORT[c.id]:WPORT[c.who])||(c.who==='dir'?'dir':c.who==='conser'?'cons':c.who==='insp'?'insp':c.who==='limp'?'limp':c.who==='cat'?(c.id==='monitora'?null:'coc'):null);
  $('memo').innerHTML=`${c.urg?`<span class="sello">${t('urgent').toUpperCase()}</span>`:''}<div class="mh">${pk&&PIMG[pk]?`<img class="pt im" src="${PIMG[pk]}" alt="">`:`<canvas class="pt" id="pt" width="16" height="16"></canvas>`}<div><span class="who" style="background:${w[2]}">${lang==='gl'?w[1]:w[0]}</span>
- <h3>${v.tt}</h3></div></div><p>${v.tx}</p>
+ <h3>${v.tt}</h3></div></div><p>${v.tx}</p>${moodRow(c,it.ctx)}
  ${opsOf(c).map((o,i)=>`<button class="op" data-act="choose" data-u="${uid}" data-i="${i}">${tx(o).replace(/\{n\}/g,(teacher(it.ctx.tid)||{n:''}).n.split(' ')[0])}<div class="chs">${chips(o[2],it.ctx)}</div></button>`).join('')}
  ${opsOf(c).length>1&&!c.fixed?`<button class="lat" data-act="mclose">${t('later')}</button>`:''}`;
  if($('pt'))portrait($('pt'),c.who,it.id+(it.ctx.tid||''),it.ctx.tid?TPAL[it.ctx.tid]:null,w[2]);
@@ -1426,6 +1427,11 @@ function portrait(cv2,who,seed,tp,bgc){
  if(who==='prov'){F(5,6,6,2,'#111111')}
 }
 const opsOf=c=>c.opf?c.opf():c.op;
+/* ánimo actual de los docentes a los que afectan las opciones de una carta (Oscar) */
+function moodRow(c,ctx){const ids=[];const add=k=>{const id=k==='$'?ctx&&ctx.tid:k==='@'?ctx&&ctx.tut:k;if(id&&teacher(id)&&!ids.includes(id))ids.push(id)};
+ for(const o of opsOf(c)||[]){const fx=o&&o[2];if(!fx)continue;if(fx.tm)Object.keys(fx.tm).forEach(add);if(fx.cf)Object.keys(fx.cf).forEach(add)}
+ if(!ids.length)return '';const L=lang==='gl';
+ return `<div class="mrow"><b>${L?'Ánimo agora:':'Ánimo ahora:'}</b>${ids.map(id=>{const x=teacher(id),m=Math.round(x.mood);return`<span class="mtag">${x.n.split(' ')[0]}${x.st==='baja'?` <small>(${L?'de baixa':'de baja'})</small>`:''} <i><i style="width:${m}%;background:${m<35?'#e5533d':m<60?'#e0a800':'#3fa463'}"></i></i>${m}</span>`}).join('')}</div>`}
 function choose(uid,i){
  const it=S.inbox.find(x=>x.uid===uid);if(!it)return;
  const c=CARDS[it.id],o=opsOf(c)[i];if(!o)return;
