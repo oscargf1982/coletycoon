@@ -268,6 +268,34 @@ body.ls #sheet .relbt{font-size:11px;line-height:1.2;min-height:26px;padding:3px
 .grade{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .final{font:700 40px/1 var(--pix);color:var(--y);margin:14px 0 6px}
 
+/* ===== ordenador (body.pc): barra izquierda de datos, cole en el centro, barra derecha de secciones y avisos ===== */
+body.pc{overflow:hidden;height:100dvh}
+body.pc .top,body.pc .hint{display:none}
+body.pc .lsL{display:flex;flex-direction:column;gap:10px;position:fixed;left:0;top:0;bottom:0;width:190px;padding:12px 9px;background:var(--ui);border-right:2px solid var(--line);overflow-y:auto;scrollbar-width:thin;z-index:30}
+body.pc .lsL .logo{padding:0 2px 2px}body.pc .lsL .logo b{font-size:16px;white-space:nowrap}body.pc .lsL .logo small{font-size:11px}
+body.pc .lsL .bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 0;background:none;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none}
+body.pc .clock{grid-column:span 2}body.pc .clock b{font-size:28px}body.pc .clock span{display:block;font-size:13px;white-space:nowrap}
+body.pc .wx{border:0;padding:0;display:flex;flex-direction:column;gap:2px;justify-content:center;align-items:flex-end;text-align:right}body.pc .wx svg{width:26px;height:26px}body.pc .wx b{font-size:15px;white-space:nowrap}body.pc .wx span{display:none}
+body.pc #spd{display:contents}body.pc #spd button{min-width:0;height:38px;order:1;padding:0;margin:0}
+body.pc .cafe{order:2;height:38px;padding:0;justify-content:center}body.pc #cafeL{display:none}
+body.pc .lsL .stats{display:flex;flex-direction:column;gap:6px;overflow:visible;flex:none;justify-content:flex-start}
+body.pc .lsL .st{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;row-gap:5px;padding:8px 10px;background:var(--ui2);border-radius:9px;align-items:center}
+body.pc .lsL .st svg{width:22px;height:22px}
+body.pc .lsL .st>div{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+body.pc .lsL .st span{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.pc .lsL .st b{font-size:16px;white-space:nowrap}
+body.pc .sbar{display:block;grid-column:1/-1;height:5px;background:#0f1715;border-radius:3px;overflow:hidden}
+body.pc .sbar i{display:block;height:100%;background:var(--ok)}body.pc .st.bad .sbar i{background:var(--co)}
+body.pc .lsL .tools{display:flex;gap:6px;margin-top:auto;flex:none}
+body.pc .lsL .tools .ib{flex:1;min-width:0;padding:0}body.pc .lsL .lang button{padding:0 7px}
+body.pc #lsR{display:flex;flex-direction:column;gap:10px;position:fixed;right:0;top:0;bottom:0;width:300px;padding:8px;background:var(--bg);border-left:2px solid var(--line);z-index:30}
+body.pc .side{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;flex:none;border-radius:14px}
+body.pc .side button{padding:6px 2px;font-size:11.5px}
+body.pc .right{position:static;display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
+body.pc .right .card{flex:none}
+body.pc .app{position:fixed;left:190px;right:300px;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:8px;max-width:none;margin:0;gap:0}
+body.pc main{width:min(100%,calc((100dvh - 16px)*1.684));max-width:none;justify-self:auto}
+body.pc .toasts{left:206px;top:14px}
 /* ===== móvil en horizontal (body.ls) ===== */
 .lsL,#lsR,.lsBk,.sbar{display:none}
 body.ls{overflow:hidden;height:100dvh}
@@ -2744,7 +2772,7 @@ function showTip(r,ev){const tip=$('tip');if(!r){tip.style.display='none';return
 const LSQ=matchMedia('(orientation:landscape) and (max-height:500px)');
 const ZL=[1,1.6,2.4];let zl=matchMedia('(max-width:760px)').matches?1:0,dragMoved=false;
 function applyZoom(center){const w=$('cvw'),c=cv;const fx=(w.scrollLeft+w.clientWidth/2)/Math.max(1,c.clientWidth),fy=(w.scrollTop+w.clientHeight/2)/Math.max(1,c.clientHeight);
- c.style.width=(ZL[zl]*100)+'%';w.style.maxHeight=zl?(LSQ.matches?'calc(100dvh - 8px)':'min(64vh,560px)'):'';
+ c.style.width=(ZL[zl]*100)+'%';w.style.maxHeight=zl?(LSQ.matches||document.body.classList.contains('pc')?'calc(100dvh - 16px)':'min(64vh,560px)'):'';
  requestAnimationFrame(()=>{const cx=center?(370/640):fx,cy=center?(230/380):fy;w.scrollLeft=cx*c.clientWidth-w.clientWidth/2;w.scrollTop=cy*c.clientHeight-w.clientHeight/2})}
 {const w=$('cvw');let d=null;w.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||!zl)return;d={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop};dragMoved=false});
  addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>5)dragMoved=true;w.scrollLeft=d.l-dx;w.scrollTop=d.t-dy});
@@ -2757,19 +2785,24 @@ sndBtn();
  const bk=document.createElement('div');bk.className='lsBk';bk.hidden=true;document.body.appendChild(bk);
  const ab=document.createElement('button');ab.className='lsAv';ab.setAttribute('aria-label','Avisos');
  ab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><em></em>';
- const els=[document.querySelector('.bar'),$('stats'),document.querySelector('.tools'),$('nav'),document.querySelector('.right')];
+ const els=[document.querySelector('.bar'),$('stats'),document.querySelector('.tools'),$('nav'),document.querySelector('.right'),document.querySelector('.logo')];
+ const PCQ=matchMedia('(min-width:1181px)');
  const mk=els.map(e=>{const m=document.createComment('ls');e.parentNode.insertBefore(m,e);return m});
  const drw=o=>{document.body.classList.toggle('lsav',o);bk.hidden=!o};
  let was=null;
- function lsApply(){const on=LSQ.matches;if(on===was)return;was=on;document.body.classList.toggle('ls',on);
-  if(on){L.append(els[0],els[1],els[2]);R.append(els[3],ab);document.body.insertBefore(els[4],bk)}else{els.forEach((e,i)=>mk[i].after(e));ab.remove();drw(false)}
-  zl=on?0:(matchMedia('(max-width:760px)').matches?1:0);applyZoom(true);hdrOff()}
+ function lsApply(){const m=LSQ.matches?'ls':PCQ.matches?'pc':'';if(m===was)return;was=m;
+  document.body.classList.toggle('ls',m==='ls');document.body.classList.toggle('pc',m==='pc');
+  els.forEach((e,i)=>mk[i].after(e));ab.remove();drw(false);
+  if(m==='ls'){L.append(els[0],els[1],els[2]);R.append(els[3],ab);document.body.insertBefore(els[4],bk)}
+  /* ordenador: columna izquierda (logo, hora, velocidad, indicadores) y derecha (secciones + incidencias, bandeja y objetivos siempre visibles) */
+  if(m==='pc'){L.append(els[5],els[0],els[1],els[2]);R.append(els[3],els[4])}
+  zl=m?0:(matchMedia('(max-width:760px)').matches?1:0);applyZoom(true);hdrOff()}
  ab.addEventListener('click',()=>{const o=!document.body.classList.contains('lsav');if(o){$('sheet').hidden=true;sheetOpen=null}drw(o)});
  bk.addEventListener('click',()=>drw(false));
  $('nav').addEventListener('click',()=>drw(false));
  document.querySelector('.right').addEventListener('click',e=>{if(e.target.closest('[data-act]'))drw(false)});
- setInterval(()=>{if(!was)return;const n=(+$('incN').textContent||0)+(+$('inbN').textContent||0),e=ab.querySelector('em');const tx=n?String(n):'';if(e.textContent!==tx)e.textContent=tx;e.classList.toggle('u',!!document.querySelector('.right .it.urg'))},400);
- LSQ.addEventListener('change',lsApply);addEventListener('resize',lsApply);lsApply();
+ setInterval(()=>{if(was!=='ls')return;const n=(+$('incN').textContent||0)+(+$('inbN').textContent||0),e=ab.querySelector('em');const tx=n?String(n):'';if(e.textContent!==tx)e.textContent=tx;e.classList.toggle('u',!!document.querySelector('.right .it.urg'))},400);
+ LSQ.addEventListener('change',lsApply);PCQ.addEventListener('change',lsApply);addEventListener('resize',lsApply);lsApply();
  /* cartas y tarjetas: ilustración a la izquierda, texto y opciones a la derecha */
  const memo=$('memo');
  function mUnwrap(){const w=memo.querySelectorAll(':scope>.mleft,:scope>.mcol');if(!w.length)return;const ns=[];w.forEach(x=>ns.push(...x.childNodes));ns.sort((p,q)=>(p._o||0)-(q._o||0));w.forEach(x=>x.remove());memo.append(...ns);memo.classList.remove('m2','tc','mi')}
