@@ -1,6 +1,6 @@
 /* Cole Tycoon: service worker para jugar sin conexión.
    Cambia VERSION cada vez que se publique una versión nueva del juego. */
-const VERSION = 'cole-2026-12-16-cifras-etiquetas';
+const VERSION = 'cole-2026-12-16-retratos3';
 const CORE = [
   './img/insp.webp',
   './img/coc.webp',
@@ -16,6 +16,14 @@ const CORE = [
   './img/conc.webp',
   './img/edu.webp',
   './img/anpa.webp',
+  './img/pili.webp',
+  './img/cond.webp',
+  './img/moni.webp',
+  './img/prac.webp',
+  './img/aluinf.webp',
+  './img/alu2.webp',
+  './img/alu6.webp',
+  './img/claus.webp',
   './img/fig-i3.webp',
   './img/fig-i4.webp',
   './img/fig-i5.webp',
