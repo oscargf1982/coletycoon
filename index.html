@@ -271,31 +271,35 @@ body.ls #sheet .relbt{font-size:11px;line-height:1.2;min-height:26px;padding:3px
 /* ===== ordenador (body.pc): barra izquierda de datos, cole en el centro, barra derecha de secciones y avisos ===== */
 body.pc{overflow:hidden;height:100dvh}
 body.pc .top,body.pc .hint{display:none}
-body.pc .lsL{display:flex;flex-direction:column;gap:10px;position:fixed;left:0;top:0;bottom:0;width:190px;padding:12px 9px;background:var(--ui);border-right:2px solid var(--line);overflow-y:auto;scrollbar-width:thin;z-index:30}
-body.pc .lsL .logo{padding:0 2px 2px}body.pc .lsL .logo b{font-size:16px;white-space:nowrap}body.pc .lsL .logo small{font-size:11px}
-body.pc .lsL .bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 0;background:none;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none}
-body.pc .clock{grid-column:span 2}body.pc .clock b{font-size:28px}body.pc .clock span{display:block;font-size:13px;white-space:nowrap}
-body.pc .wx{border:0;padding:0;display:flex;flex-direction:column;gap:2px;justify-content:center;align-items:flex-end;text-align:right}body.pc .wx svg{width:26px;height:26px}body.pc .wx b{font-size:15px;white-space:nowrap}body.pc .wx span{display:none}
-body.pc #spd{display:contents}body.pc #spd button{min-width:0;height:38px;order:1;padding:0;margin:0}
-body.pc .cafe{order:2;height:38px;padding:0;justify-content:center}body.pc #cafeL{display:none}
-body.pc .lsL .stats{display:flex;flex-direction:column;gap:6px;overflow:visible;flex:none;justify-content:flex-start}
-body.pc .lsL .st{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;row-gap:5px;padding:8px 10px;background:var(--ui2);border-radius:9px;align-items:center}
-body.pc .lsL .st svg{width:22px;height:22px}
-body.pc .lsL .st>div{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-body.pc .lsL .st span{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.pc .lsL .st b{font-size:16px;white-space:nowrap}
-body.pc .sbar{display:block;grid-column:1/-1;height:5px;background:#0f1715;border-radius:3px;overflow:hidden}
+body.pc .lsL{display:flex;flex-direction:row;align-items:center;gap:12px;position:fixed;left:0;top:0;right:0;height:var(--pcT);padding:0 12px;background:var(--ui);border-bottom:2px solid var(--line);overflow:hidden;z-index:31}
+body.pc{--pcT:58px}
+body.pc .lsL .logo{flex:none;display:flex;align-items:center;gap:8px}body.pc .lsL .logo b{font-size:16px;white-space:nowrap;display:block}body.pc .lsL .logo small{font-size:11px;display:block;white-space:nowrap}
+body.pc .lsL .bar{display:flex;align-items:center;gap:6px;padding:0 12px;background:none;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);flex:none;height:42px}
+body.pc .clock{min-width:84px}body.pc .clock b{font-size:24px;line-height:1}body.pc .clock span{display:block;font-size:12px;white-space:nowrap}
+body.pc .wx{border:0;padding:0 6px 0 0;display:flex;flex-direction:row;gap:5px;align-items:center}body.pc .wx svg{width:24px;height:24px}body.pc .wx b{font-size:14px;white-space:nowrap}body.pc .wx span{display:none}
+body.pc #spd{display:flex;gap:4px}body.pc #spd button{min-width:0;width:36px;height:36px;padding:0;margin:0}
+body.pc .cafe{width:38px;height:36px;padding:0;justify-content:center;order:3}body.pc #cafeL{display:none}
+body.pc .lsL .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;overflow:visible;flex:1 1 auto;min-width:0}
+body.pc .lsL .st{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:6px;row-gap:3px;padding:5px 8px;background:var(--ui2);border-radius:9px;align-items:center;min-width:0}
+body.pc .lsL .st svg{width:20px;height:20px}
+body.pc .lsL .st>div{display:flex;justify-content:space-between;align-items:baseline;gap:5px;min-width:0}
+body.pc .lsL .st span{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.pc .lsL .st b{font-size:15px;white-space:nowrap}
+body.pc .sbar{display:block;grid-column:1/-1;height:4px;background:#0f1715;border-radius:3px;overflow:hidden}
 body.pc .sbar i{display:block;height:100%;background:var(--ok)}body.pc .st.bad .sbar i{background:var(--co)}
-body.pc .lsL .tools{display:flex;gap:6px;margin-top:auto;flex:none}
-body.pc .lsL .tools .ib{flex:1;min-width:0;padding:0}body.pc .lsL .lang button{padding:0 7px}
-body.pc #lsR{display:flex;flex-direction:column;gap:10px;position:fixed;right:0;top:0;bottom:0;width:300px;padding:8px;background:var(--bg);border-left:2px solid var(--line);z-index:30}
+/* idioma, sonido, guardar y menú: panel flotante sobre el cielo del cole */
+body.pc>.tools{display:flex;gap:5px;position:fixed;left:12px;top:calc(var(--pcT) + 12px);z-index:29;padding:5px;background:rgba(20,30,27,.72);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(3px)}
+body.pc>.tools .ib{width:38px;height:38px;padding:0}body.pc>.tools .lang button{padding:0 9px}
+@media (max-width:1700px){body.pc .lsL .logo small{display:none}body.pc .lsL .logo b{font-size:14px}}@media (max-width:1560px){body.pc .lsL .st span{display:none}body.pc .lsL .st>div{justify-content:flex-end}}
+@media (max-width:1360px){body.pc .lsL .logo>div{display:none}}
+body.pc #lsR{display:flex;flex-direction:column;gap:10px;position:fixed;right:0;top:var(--pcT);bottom:0;width:300px;padding:8px;background:var(--bg);border-left:2px solid var(--line);z-index:30}
 body.pc .side{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;flex:none;border-radius:14px}
 body.pc .side button{padding:6px 2px;font-size:11.5px}
 body.pc .right{position:static;display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
 body.pc .right .card{flex:none}
-body.pc .app{position:fixed;left:190px;right:300px;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:8px;max-width:none;margin:0;gap:0}
-body.pc main{width:min(100%,calc((100dvh - 16px)*1.684));max-width:none;justify-self:auto}
-body.pc .toasts{left:206px;top:14px}
+body.pc .app{position:fixed;left:0;right:300px;top:var(--pcT);bottom:0;display:flex;align-items:center;justify-content:center;padding:8px;max-width:none;margin:0;gap:0}
+body.pc main{width:min(100%,calc((100dvh - var(--pcT) - 16px)*1.684));max-width:none;justify-self:auto}
+body.pc .toasts{left:14px;top:calc(var(--pcT) + 66px)}
 /* ===== móvil en horizontal (body.ls) ===== */
 body.ls .lsL{padding-left:calc(6px + env(safe-area-inset-left)) !important;width:calc(150px + env(safe-area-inset-left)) !important}
 body.ls #lsR{padding-right:calc(4px + env(safe-area-inset-right)) !important;width:calc(54px + env(safe-area-inset-right)) !important}
@@ -2335,7 +2339,7 @@ const setH=(el,h,force)=>{if(!el||(pressing&&!force))return;if(el._h!==h){el.inn
 function refreshUI(full){
  const cl=claustro(),ed=edificio(),pend=docsPending();
  const stats=[['money',fmt(S.money)+' €',S.money<0],['cla',Math.round(cl)+' %',cl<40,cl],['fam',Math.round(S.fam)+' %',S.fam<40,S.fam],['edi',ed+' %',ed<50,ed],['bur',pend.length+(S.req?` · ${S.req}⚠`:''),pend.some(d=>d.due-S.day<=1)],['ene',Math.round(S.energy)+' %',S.energy<25,S.energy]];
- setH($('stats'),stats.map(([k,v,b,p])=>`<div class="st${b?' bad':''}">${IC[k]}<div><span>${t(k)}</span><b>${v}</b></div>${p!=null?`<i class="sbar"><i style="width:${Math.round(clamp(p))}%"></i></i>`:''}</div>`).join(''),full);
+ setH($('stats'),stats.map(([k,v,b,p])=>`<div class="st${b?' bad':''}" title="${t(k)}">${IC[k]}<div><span>${t(k)}</span><b>${v}</b></div>${p!=null?`<i class="sbar"><i style="width:${Math.round(clamp(p))}%"></i></i>`:''}</div>`).join(''),full);
  const hh=Math.floor(S.min/60),mm=Math.floor(S.min%60);$('clk').textContent=pad(Math.min(hh,17))+':'+pad(hh>=17?0:mm);
  $('dt').textContent=dateLbl(S.day);
  $('wxt').textContent=S.weather.t+' °C';$('wxp').textContent=S.weather.storm?(lang==='gl'?'Temporal':'Temporal'):S.weather.rain?(lang==='gl'?'Chuvia':'Lluvia'):(lang==='gl'?'Ceo limpo':'Despejado');
@@ -2816,7 +2820,7 @@ sndBtn();
   els.forEach((e,i)=>mk[i].after(e));ab.remove();drw(false);
   if(m==='ls'){L.append(els[0],els[1],els[2]);R.append(els[3],ab);document.body.insertBefore(els[4],bk)}
   /* ordenador: columna izquierda (logo, hora, velocidad, indicadores) y derecha (secciones + incidencias, bandeja y objetivos siempre visibles) */
-  if(m==='pc'){L.append(els[5],els[0],els[1],els[2]);R.append(els[3],els[4])}
+  if(m==='pc'){L.append(els[5],els[0],els[1]);document.body.appendChild(els[2]);R.append(els[3],els[4])}
   zl=0;applyZoom(true);hdrOff()}
  ab.addEventListener('click',()=>{const o=!document.body.classList.contains('lsav');if(o){$('sheet').hidden=true;sheetOpen=null}drw(o)});
  bk.addEventListener('click',()=>drw(false));
